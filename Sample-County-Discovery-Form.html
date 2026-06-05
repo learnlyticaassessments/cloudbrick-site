@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Services Agent — Discovery & Feasibility Intake</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#0B1F2A;--gov:#1B4D8C;--gov-d:#143a6b;--gov-l:#3C91E6;--teal:#0E9384;--teal-l:#14B8A6;
+    --amber:#B7841A;--slate:#33505f;--mute:#6B8494;--bg:#EEF3F7;--paper:#FFFFFF;--soft:#F3F7FA;
+    --line:#DCE6EC;--line2:#C5D6DF;--green:#0E9F6E;--red:#D14343;--yellow:#B7841A;
+    --serif:'Fraunces',Georgia,serif;--sans:'Outfit',system-ui,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:var(--sans);background:linear-gradient(180deg,#E7EEF3,#F4F8FB 400px);color:var(--ink);min-height:100vh;font-size:15px;line-height:1.5}
+  .shell{max-width:840px;margin:0 auto;padding:0 18px 60px}
+  /* header */
+  header{background:var(--gov);color:#fff;border-radius:0 0 20px 20px;padding:22px 24px;margin-bottom:22px;border-bottom:4px solid var(--amber)}
+  .htop{display:flex;align-items:center;gap:13px;max-width:840px;margin:0 auto}
+  .bricks{display:flex;gap:4px}.bricks i{width:13px;height:13px;border-radius:3px;background:var(--teal-l)}.bricks i:last-child{background:#FBBF24}
+  header h1{font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.15}
+  header p{font-size:12.5px;color:#bcd4ea;margin-top:3px}
+  .powered{margin-left:auto;font-size:11px;color:#bcd4ea;text-align:right}.powered b{color:#fff}
+  /* progress */
+  .steps{display:flex;gap:6px;margin:0 auto 18px;flex-wrap:wrap}
+  .pstep{flex:1;min-width:90px;display:flex;flex-direction:column;gap:5px;cursor:pointer}
+  .pstep .pb{height:5px;border-radius:4px;background:var(--line2)}
+  .pstep.done .pb,.pstep.cur .pb{background:var(--gov)}
+  .pstep .pl{font-size:10.5px;color:var(--mute);font-weight:600}
+  .pstep.cur .pl{color:var(--gov)}
+  /* card */
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 30px rgba(20,58,107,.07);overflow:hidden}
+  .step{display:none;padding:26px 26px 8px}
+  .step.active{display:block;animation:fade .25s both}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .step h2{font-family:var(--serif);font-size:20px;font-weight:600;margin-bottom:4px}
+  .step .intro{font-size:13px;color:var(--mute);margin-bottom:20px;line-height:1.5}
+  .field{margin-bottom:18px}
+  .field>label.q{display:block;font-size:14px;font-weight:600;margin-bottom:7px}
+  .field .hint{font-size:11.5px;color:var(--mute);font-weight:400;display:block;margin-top:1px}
+  input[type=text],input[type=email],input[type=date],select,textarea{width:100%;border:1px solid var(--line2);border-radius:10px;padding:11px 13px;font-family:var(--sans);font-size:14px;outline:none;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{border-color:var(--gov-l);box-shadow:0 0 0 3px rgba(60,145,230,.12)}
+  textarea{resize:vertical;min-height:74px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opts.inline{flex-direction:row;flex-wrap:wrap}
+  .opt{display:flex;align-items:center;gap:9px;border:1px solid var(--line2);border-radius:10px;padding:10px 13px;cursor:pointer;font-size:13.5px;transition:.12s}
+  .opt:hover{border-color:var(--gov-l);background:var(--soft)}
+  .opt input{accent-color:var(--gov);width:16px;height:16px;flex:none}
+  .opt.sel{border-color:var(--gov);background:#eef4fb}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line2);border-radius:20px;padding:8px 14px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:7px}
+  .chip input{accent-color:var(--gov)}
+  .chip.sel{border-color:var(--gov);background:#eef4fb;color:var(--gov);font-weight:600}
+  /* nav */
+  .nav{display:flex;gap:10px;padding:18px 26px 24px;border-top:1px solid var(--line);background:var(--soft);align-items:center}
+  .btn{font-family:var(--sans);font-weight:600;font-size:14px;padding:11px 20px;border-radius:10px;border:none;cursor:pointer}
+  .btn.primary{background:var(--gov);color:#fff}.btn.primary:hover{background:var(--gov-d)}
+  .btn.ghost{background:#fff;border:1.5px solid var(--line2)!important;color:var(--gov)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .nav .sp{flex:1;font-size:12px;color:var(--mute)}
+  /* review */
+  .score{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:18px}
+  .sc{border-radius:12px;padding:14px;text-align:center;border:1px solid var(--line2)}
+  .sc .n{font-family:var(--serif);font-size:26px;font-weight:700}
+  .sc.g{background:#eafaf2;border-color:#bfe8d4}.sc.g .n{color:var(--green)}
+  .sc.y{background:#fdf6e7;border-color:#f0e0b8}.sc.y .n{color:var(--yellow)}
+  .sc.r{background:#fdecec;border-color:#f3c9c9}.sc.r .n{color:var(--red)}
+  .sc small{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;display:block;margin-top:2px}
+  .rec{border-radius:12px;padding:14px 16px;font-size:14px;margin-bottom:18px;font-weight:500;line-height:1.5}
+  .rec.go{background:#eafaf2;border:1px solid #bfe8d4;color:#0a6b4a}
+  .rec.caution{background:#fdf6e7;border:1px solid #f0e0b8;color:#7a5a13}
+  .rec.risk{background:#fdecec;border:1px solid #f3c9c9;color:#9b2c2c}
+  .spinerow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+  .dot{width:11px;height:11px;border-radius:50%;flex:none}
+  .dot.g{background:var(--green)}.dot.y{background:var(--yellow)}.dot.r{background:var(--red)}.dot.n{background:var(--line2)}
+  .spinerow .sl{flex:1}.spinerow .sv{font-size:12px;color:var(--mute)}
+  .exp{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+  .summary{margin-top:18px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:12.5px;white-space:pre-wrap;font-family:ui-monospace,monospace;max-height:300px;overflow-y:auto;color:#243b48}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;border-radius:11px;padding:11px 18px;font-size:13px;opacity:0;transition:.3s;z-index:90;box-shadow:0 14px 40px rgba(0,0,0,.3)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:20px;line-height:1.6}
+  footer b{color:var(--teal)}
+  @media(max-width:640px){.row,.score{grid-template-columns:1fr}.powered{display:none}}
+  @media print{header,.steps,.nav,.exp,.instructions{display:none}.step{display:block!important}.card{box-shadow:none;border:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="htop">
+    <div>
+      <div class="bricks" style="margin-bottom:8px"><i></i><i></i><i></i><i></i></div>
+      <h1>AI Services Agent — Discovery &amp; Feasibility Intake</h1>
+      <p>A short intake to scope a governed AI services pilot for your county. ~10 minutes.</p>
+    </div>
+    <div class="powered">powered by<br><b>CloudBrick</b></div>
+  </div>
+</header>
+
+<div class="shell">
+  <div class="steps" id="steps"></div>
+
+  <div class="card">
+    <!-- STEP 1 -->
+    <div class="step active" data-step="0">
+      <h2>1 · About the engagement</h2>
+      <p class="intro">Who you are and what you're exploring. Nothing here is binding — it just helps us scope a realistic first step.</p>
+      <div class="row">
+        <div class="field" data-label="Organization / county"><label class="q">Organization / county</label><input type="text" name="org" placeholder="e.g., Sample County, TX"></div>
+        <div class="field" data-label="Date"><label class="q">Date</label><input type="date" name="date"></div>
+      </div>
+      <div class="row">
+        <div class="field" data-label="Your name"><label class="q">Your name</label><input type="text" name="name"></div>
+        <div class="field" data-label="Your role"><label class="q">Your role / title</label><input type="text" name="role"></div>
+      </div>
+      <div class="field" data-label="Email"><label class="q">Email</label><input type="email" name="email" placeholder="name@county.gov"></div>
+      <div class="field" data-label="Completed by"><label class="q">This form is being completed by</label>
+        <div class="opts inline">
+          <label class="opt"><input type="radio" name="by" value="County / client directly"> County / client</label>
+          <label class="opt"><input type="radio" name="by" value="CloudBrick after a discovery call"> CloudBrick (after a call)</label>
+        </div>
+      </div>
+      <div class="field" data-label="Services of interest"><label class="q">Which services are you interested in? <span class="hint">Select any that apply.</span></label>
+        <div class="chips" data-group>
+          <label class="chip"><input type="checkbox" name="svc" value="Property tax"> Property tax</label>
+          <label class="chip"><input type="checkbox" name="svc" value="Official records"> Official records</label>
+          <label class="chip"><input type="checkbox" name="svc" value="Vital records"> Vital records</label>
+          <label class="chip"><input type="checkbox" name="svc" value="Emergency / hurricane"> Emergency / hurricane</label>
+          <label class="chip"><input type="checkbox" name="svc" value="Courts & jury"> Courts &amp; jury</label>
+          <label class="chip"><input type="checkbox" name="svc" value="Voter info"> Voter info</label>
+          <label class="chip"><input type="checkbox" name="svc" value="Other"> Other</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step" data-step="1">
+      <h2>2 · Priority &amp; accountability</h2>
+      <p class="intro">What you most want to fix — and how you think about being accountable when an automated answer is wrong.</p>
+      <div class="field" data-label="What prompted this now"><label class="q">What prompted you to look at this now? <span class="hint">A specific incident, a complaint trend, a budget, a board priority?</span></label><textarea name="trigger"></textarea></div>
+      <div class="field" data-label="Top problem to solve (90 days)"><label class="q">If we could fix exactly one thing in 90 days, what would help most?</label><textarea name="topproblem"></textarea></div>
+      <div class="field" data-label="Highest-volume service"><label class="q">Which service drives the most calls, walk-ins, or staff frustration today?</label><input type="text" name="volume_svc"></div>
+      <div class="field" data-label="Internal champion / owner"><label class="q">Who is the internal champion or decision owner?</label><input type="text" name="champion"></div>
+      <div class="field" data-label="Error posture"><label class="q">When the agent is occasionally wrong, which do you prefer?</label>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="posture" value="Answer less, defer more to staff (most cautious)"> Answer less, defer more to staff (most cautious)</label>
+          <label class="opt"><input type="radio" name="posture" value="Balanced"> Balanced</label>
+          <label class="opt"><input type="radio" name="posture" value="Answer more, accept some edge-case risk"> Answer more, accept some edge-case risk</label>
+        </div>
+      </div>
+      <div class="field" data-label="Who owns accountability"><label class="q">Who would be accountable for the answers the agent gives residents?</label><input type="text" name="accountable"></div>
+      <div class="field" data-label="Public-records obligations"><label class="q">Any open-records / public-records obligations the audit trail must support?</label>
+        <div class="opts inline"><label class="opt"><input type="radio" name="records" value="Yes"> Yes</label><label class="opt"><input type="radio" name="records" value="No"> No</label><label class="opt"><input type="radio" name="records" value="Unsure"> Unsure</label></div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step" data-step="2">
+      <h2>3 · Procurement &amp; operations</h2>
+      <p class="intro">How you actually buy software like this, and who would run it after launch.</p>
+      <div class="field" data-label="Buying path"><label class="q">How do you typically buy software like this?</label>
+        <select name="buying" id="f_buying">
+          <option value="">Select…</option>
+          <option value="Pilot under a spending threshold">Pilot under a spending threshold</option>
+          <option value="Cooperative contract (DIR / Sourcewell / GSA)">Cooperative contract (DIR / Sourcewell / GSA)</option>
+          <option value="Sole-source">Sole-source</option>
+          <option value="Formal RFP only">Formal RFP only</option>
+          <option value="Not sure">Not sure</option>
+        </select>
+      </div>
+      <div class="field" data-label="Budget"><label class="q">Is budget identified for this?</label>
+        <select name="budget" id="f_budget">
+          <option value="">Select…</option>
+          <option value="Yes — this fiscal year">Yes — this fiscal year</option>
+          <option value="Yes — next fiscal year">Yes — next fiscal year</option>
+          <option value="Exploratory — no budget yet">Exploratory — no budget yet</option>
+        </select>
+      </div>
+      <div class="row">
+        <div class="field" data-label="No-RFP threshold"><label class="q">Approx. amount approvable without an RFP</label><input type="text" name="threshold" placeholder="e.g., $50,000"></div>
+        <div class="field" data-label="Time to signed pilot"><label class="q">Realistic time from “yes” to a signed pilot</label>
+          <select name="timeline"><option value="">Select…</option><option>Weeks</option><option>1–3 months</option><option>3–6 months</option><option>6+ months</option><option>Unsure</option></select>
+        </div>
+      </div>
+      <div class="field" data-label="Who runs approvals/escalations"><label class="q">Who would handle the approval queue and resident escalations?</label><input type="text" name="ops_owner"></div>
+      <div class="field" data-label="Who owns config/content after launch"><label class="q">After launch, who owns the guardrail config and keeps content current?</label><input type="text" name="config_owner"></div>
+      <div class="field" data-label="Support hours / 24-7 ok"><label class="q">Support hours today — and is 24/7 self-service (with daytime humans) acceptable?</label><input type="text" name="hours" placeholder="e.g., 8–5 Mon–Fri; 24/7 self-service is fine"></div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="step" data-step="3">
+      <h2>4 · Residents, equity &amp; accessibility</h2>
+      <p class="intro">Who your residents are, so the service actually reaches them.</p>
+      <div class="row">
+        <div class="field" data-label="% Spanish-dominant / limited English"><label class="q">Approx. % Spanish-dominant or limited-English</label>
+          <select name="spanish"><option value="">Select…</option><option>Under 25%</option><option>25–50%</option><option>50–75%</option><option>Over 75%</option><option>Unsure</option></select>
+        </div>
+        <div class="field" data-label="Other languages"><label class="q">Other languages needed?</label><input type="text" name="langs"></div>
+      </div>
+      <div class="field" data-label="How residents reach you today"><label class="q">How do residents reach you today? <span class="hint">Select any that apply.</span></label>
+        <div class="chips" data-group>
+          <label class="chip"><input type="checkbox" name="channels" value="Phone"> Phone</label>
+          <label class="chip"><input type="checkbox" name="channels" value="Walk-in"> Walk-in</label>
+          <label class="chip"><input type="checkbox" name="channels" value="Website"> Website</label>
+          <label class="chip"><input type="checkbox" name="channels" value="Email"> Email</label>
+          <label class="chip"><input type="checkbox" name="channels" value="Mail"> Mail</label>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field" data-label="% with smartphone/internet"><label class="q">Approx. % of residents with a smartphone / reliable internet</label>
+          <select name="smartphone"><option value="">Select…</option><option>Most</option><option>About half</option><option>A minority</option><option>Unsure</option></select>
+        </div>
+        <div class="field" data-label="ADA standard"><label class="q">ADA / accessibility standard required</label><input type="text" name="ada" placeholder="e.g., WCAG 2.1 AA"></div>
+      </div>
+      <div class="field" data-label="AI-replacing-staff a concern"><label class="q">Is “AI replacing county staff” a political or board concern?</label>
+        <div class="opts inline"><label class="opt"><input type="radio" name="optics" value="Yes"> Yes</label><label class="opt"><input type="radio" name="optics" value="No"> No</label><label class="opt"><input type="radio" name="optics" value="Unsure"> Unsure</label></div>
+      </div>
+    </div>
+
+    <!-- STEP 5 -->
+    <div class="step" data-step="4">
+      <h2>5 · Technical feasibility</h2>
+      <p class="intro">The integration reality. If your IT lead can help with this section, even better.</p>
+      <div class="row">
+        <div class="field" data-label="CAMA / tax system & vendor"><label class="q">Tax / CAMA system &amp; vendor</label><input type="text" name="cama" placeholder="e.g., Tyler, Harris/Govern…"></div>
+        <div class="field" data-label="Version"><label class="q">Version (if known)</label><input type="text" name="cama_ver"></div>
+      </div>
+      <div class="field" data-label="Read-only access to tax system"><label class="q">Can we get <b>read-only</b> access to the tax system? <span class="hint">This is the single biggest feasibility factor.</span></label>
+        <select name="readaccess" id="f_read">
+          <option value="">Select…</option>
+          <option value="Yes — via a documented API">Yes — via a documented API</option>
+          <option value="Yes — via a read replica or scheduled export">Yes — via a read replica or scheduled export</option>
+          <option value="Possible, but the vendor must be involved">Possible, but the vendor must be involved</option>
+          <option value="No read path available">No read path available</option>
+          <option value="Unsure">Unsure</option>
+        </select>
+      </div>
+      <div class="row">
+        <div class="field" data-label="Data freshness"><label class="q">How fresh is the tax data?</label>
+          <select name="fresh"><option value="">Select…</option><option>Real-time</option><option>Near real-time</option><option>Nightly batch</option><option>Unsure</option></select>
+        </div>
+        <div class="field" data-label="System administered by"><label class="q">Administered by</label>
+          <select name="admin"><option value="">Select…</option><option>In-house</option><option>The vendor</option><option>Both</option></select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field" data-label="Payment gateway"><label class="q">Payment gateway / processor (for tax payments)</label><input type="text" name="gateway"></div>
+        <div class="field" data-label="Staff identity provider"><label class="q">Staff identity provider</label><input type="text" name="idp" placeholder="Entra/AD, Okta, Google…"></div>
+      </div>
+      <div class="row">
+        <div class="field" data-label="Cloud used/approved"><label class="q">Cloud you use or approve</label>
+          <select name="cloud"><option value="">Select…</option><option>AWS</option><option>Azure</option><option>Google Cloud</option><option>AWS GovCloud / Azure Gov</option><option>On-prem only</option><option>Unsure</option></select>
+        </div>
+        <div class="field" data-label="Data residency"><label class="q">Data-residency requirement</label><input type="text" name="residency" placeholder="e.g., must stay in US / in Texas"></div>
+      </div>
+      <div class="field" data-label="Security review required"><label class="q">What security review / certification must a vendor pass?</label><input type="text" name="security" placeholder="e.g., Texas DIR, StateRAMP, SOC 2"></div>
+      <div class="field" data-label="CJIS / IRS-1075 in scope"><label class="q">Does the pilot touch federal tax info (IRS Pub 1075) or court/criminal data (CJIS)?</label>
+        <select name="compliance" id="f_comp">
+          <option value="">Select…</option>
+          <option value="No — neither">No — neither</option>
+          <option value="Yes — IRS Pub 1075">Yes — IRS Pub 1075</option>
+          <option value="Yes — CJIS">Yes — CJIS</option>
+          <option value="Yes — both">Yes — both</option>
+          <option value="Unsure">Unsure</option>
+        </select>
+      </div>
+      <div class="field" data-label="Where official content lives"><label class="q">Where do your official statements, policies, deadlines &amp; FAQs live?</label><input type="text" name="content"></div>
+    </div>
+
+    <!-- STEP 6 -->
+    <div class="step" data-step="5">
+      <h2>6 · Baseline, IT &amp; review</h2>
+      <p class="intro">A few numbers so a pilot can be measured — then your readiness summary.</p>
+      <div class="row">
+        <div class="field" data-label="Monthly volume (pilot service)"><label class="q">Current monthly volume for the pilot service <span class="hint">Calls, walk-ins, web sessions</span></label><input type="text" name="vol"></div>
+        <div class="field" data-label="Handle time / cost per interaction"><label class="q">Avg. handle time or cost per interaction</label><input type="text" name="aht"></div>
+      </div>
+      <div class="row">
+        <div class="field" data-label="Website / CMS"><label class="q">Website / CMS the resident app would embed into</label><input type="text" name="cms"></div>
+        <div class="field" data-label="IT team size / capacity"><label class="q">IT team size &amp; capacity for a pilot</label><input type="text" name="itteam"></div>
+      </div>
+      <div class="field" data-label="Existing chatbot / AI tools"><label class="q">Any existing chatbot or AI tools / policies we should know about?</label><input type="text" name="existing"></div>
+      <div class="field" data-label="Anything else"><label class="q">Anything else we should know?</label><textarea name="notes"></textarea></div>
+
+      <div id="review" style="display:none;margin-top:24px;border-top:1px solid var(--line);padding-top:20px">
+        <h2 style="font-size:18px">Readiness summary</h2>
+        <p class="intro">Auto-generated from the answers above. This is a quick signal, not a verdict.</p>
+        <div class="score" id="scoreCards"></div>
+        <div class="rec" id="rec"></div>
+        <div id="spines"></div>
+        <div class="exp">
+          <button class="btn primary" id="copyBtn">Copy summary</button>
+          <button class="btn ghost" id="dlBtn">Download (.txt)</button>
+          <button class="btn ghost" id="jsonBtn">Download (.json)</button>
+          <button class="btn ghost" id="printBtn">Print / Save PDF</button>
+          <button class="btn ghost" id="emailBtn">Email it</button>
+        </div>
+        <div class="summary" id="summaryText"></div>
+      </div>
+    </div>
+
+    <!-- nav -->
+    <div class="nav">
+      <button class="btn ghost" id="backBtn" disabled>‹ Back</button>
+      <span class="sp" id="stepInfo">Step 1 of 6</span>
+      <button class="btn primary" id="nextBtn">Next ›</button>
+    </div>
+  </div>
+
+  <footer class="instructions">
+    Responses stay in your browser until you export them — nothing is sent automatically.<br>
+    To collect submissions automatically, this form can be wired to your CRM or a service like Formspree / Google Forms.<br>
+    Discovery &amp; feasibility intake · powered by <b>CloudBrick</b>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const STEP_LABELS=["Engagement","Priority","Procurement","Residents","Technical","Review"];
+let cur=0;const TOTAL=6;
+
+// build progress
+const stepsEl=$("steps");
+STEP_LABELS.forEach((l,i)=>{
+  const d=document.createElement("div");d.className="pstep";d.innerHTML=`<div class="pb"></div><div class="pl">${i+1}. ${l}</div>`;
+  d.onclick=()=>goto(i);stepsEl.appendChild(d);
+});
+function render(){
+  document.querySelectorAll(".step").forEach(s=>s.classList.toggle("active",+s.dataset.step===cur));
+  document.querySelectorAll(".pstep").forEach((p,i)=>{p.classList.toggle("cur",i===cur);p.classList.toggle("done",i<cur);});
+  $("backBtn").disabled=cur===0;
+  $("nextBtn").textContent=cur===TOTAL-1?"See readiness summary":"Next ›";
+  $("stepInfo").textContent=`Step ${cur+1} of ${TOTAL}`;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function goto(i){if(i<0||i>TOTAL-1)return;cur=i;render();}
+$("backBtn").onclick=()=>goto(cur-1);
+$("nextBtn").onclick=()=>{
+  if(cur===TOTAL-1){buildReview();return;}
+  goto(cur+1);
+};
+// option visual selection
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.type==="radio"){t.closest(".field").querySelectorAll(".opt").forEach(o=>o.classList.remove("sel"));if(t.closest(".opt"))t.closest(".opt").classList.add("sel");}
+  if(t.type==="checkbox"&&t.closest(".chip")){t.closest(".chip").classList.toggle("sel",t.checked);}
+  if(t.type==="checkbox"&&t.closest(".opt")){t.closest(".opt").classList.toggle("sel",t.checked);}
+});
+
+function collect(){
+  const out=[];
+  document.querySelectorAll(".field").forEach(f=>{
+    const label=f.dataset.label;if(!label)return;
+    let val="";
+    const radios=f.querySelectorAll("input[type=radio]");
+    const checks=f.querySelectorAll("input[type=checkbox]");
+    if(radios.length){const c=[...radios].find(r=>r.checked);val=c?c.value:"";}
+    else if(checks.length){val=[...checks].filter(c=>c.checked).map(c=>c.value).join(", ");}
+    else{const inp=f.querySelector("input,select,textarea");val=inp?inp.value.trim():"";}
+    out.push({label,val});
+  });
+  return out;
+}
+function val(name){const e=document.querySelector(`[name="${name}"]`);if(!e)return"";if(e.tagName==="SELECT"||e.type==="text"||e.type==="email")return e.value;return"";}
+
+function score(){
+  const spines=[];
+  const read=$("f_read").value, comp=$("f_comp").value, budget=$("f_budget").value, buying=$("f_buying").value;
+  const priority=document.querySelector('[name=topproblem]').value.trim();
+  const champ=document.querySelector('[name=champion]').value.trim();
+  // priority
+  spines.push({k:"Priority & fit",v:priority?(priority.length>3?"A clear problem named":""):"",g:priority?"g":"n",note:priority?"clear":"not captured"});
+  // accountability (champion + posture)
+  const acc=document.querySelector('[name=accountable]').value.trim();
+  spines.push({k:"Accountability",g:acc?"g":"n",note:acc?"owner named":"no owner yet"});
+  // procurement
+  let pg="n",pn="not captured";
+  if(buying){
+    if(/threshold|Cooperative|Sole/.test(buying)){pg="g";pn="workable path"}
+    else if(/RFP|Not sure/.test(buying)){pg="y";pn="RFP / unclear"}
+  }
+  if(budget==="Exploratory — no budget yet")pg=(pg==="g"?"y":"r"),pn="no budget yet";
+  spines.push({k:"Procurement & budget",g:pg,note:pn});
+  // operations
+  const opso=document.querySelector('[name=ops_owner]').value.trim();
+  spines.push({k:"Operations / who runs it",g:opso?"g":"n",note:opso?"owner named":"not captured"});
+  // equity
+  spines.push({k:"Equity / champion",g:champ?"g":"n",note:champ?"champion named":"no champion yet"});
+  // integration (read access)
+  let rg="n",rn="not captured";
+  if(read){
+    if(/Yes/.test(read)){rg="g";rn="read path available"}
+    else if(/vendor|Unsure/.test(read)){rg="y";rn="needs vendor / unclear"}
+    else if(/No read path/.test(read)){rg="r";rn="no read path — rescope"}
+  }
+  spines.push({k:"Integration (tax system)",g:rg,note:rn});
+  // compliance
+  let cg="n",cn="not captured";
+  if(comp){
+    if(/No — neither/.test(comp)){cg="g";cn="clear of CJIS/1075"}
+    else if(/Unsure/.test(comp)){cg="y";cn="confirm"}
+    else{cg="r";cn="heavy compliance lift"}
+  }
+  spines.push({k:"Compliance (CJIS / 1075)",g:cg,note:cn});
+  return spines;
+}
+function buildReview(){
+  $("review").style.display="block";
+  const spines=score();
+  let G=0,Y=0,R=0;
+  spines.forEach(s=>{if(s.g==="g")G++;else if(s.g==="y")Y++;else if(s.g==="r")R++;});
+  $("scoreCards").innerHTML=`
+    <div class="sc g"><div class="n">${G}</div><small>Green</small></div>
+    <div class="sc y"><div class="n">${Y}</div><small>Yellow</small></div>
+    <div class="sc r"><div class="n">${R}</div><small>Red / missing</small></div>`;
+  // recommendation
+  const intRed=spines.find(s=>s.k.startsWith("Integration")).g==="r";
+  const compRed=spines.find(s=>s.k.startsWith("Compliance")).g==="r";
+  const procRed=spines.find(s=>s.k.startsWith("Procurement")).g==="r";
+  let rec,cls;
+  if(intRed||compRed){cls="risk";rec="Feasibility risk to resolve first. There's a red on integration or compliance — confirm the read path into the tax system and the CJIS/IRS-1075 question before proposing a pilot. The opportunity may need a rescope (e.g., start document-grounded).";}
+  else if(procRed||R>=2){cls="caution";rec="Promising, but qualify hard. Procurement/budget or a couple of unknowns need clearing before investing more. Nail down the buying path and budget, then push for a scoping session.";}
+  else if(G>=5){cls="go";rec="Strong signal. Most spines are green — propose a scoped pilot now: one service (likely Property Tax), wired to the tax roll, guardrails agreed together in a short working session.";}
+  else{cls="caution";rec="Partial picture. Several answers are still missing — finish discovery (especially the integration and procurement questions) before drafting a proposal.";}
+  $("rec").className="rec "+cls;$("rec").textContent=rec;
+  $("spines").innerHTML=spines.map(s=>`<div class="spinerow"><span class="dot ${s.g}"></span><span class="sl">${s.k}</span><span class="sv">${s.note||""}</span></div>`).join("");
+  // text summary
+  const data=collect();
+  const org=val("org")||"(organization)";
+  let txt=`AI SERVICES AGENT — DISCOVERY & FEASIBILITY INTAKE\n${org}\nGenerated ${new Date().toLocaleString()}\n\nREADINESS: ${G} green · ${Y} yellow · ${R} red/missing\nRECOMMENDATION: ${rec}\n\n`;
+  let sec="";const secMap={};
+  document.querySelectorAll(".step").forEach(st=>{const h=st.querySelector("h2");if(h)secMap[h.textContent]=[...st.querySelectorAll(".field")].map(f=>f.dataset.label);});
+  Object.entries(secMap).forEach(([s,labels])=>{
+    txt+=`\n— ${s} —\n`;
+    labels.forEach(l=>{const a=data.find(d=>d.label===l);txt+=`  ${l}: ${a&&a.val?a.val:"(blank)"}\n`;});
+  });
+  $("summaryText").textContent=txt;
+  $("summaryText").dataset.txt=txt;
+  $("review").scrollIntoView({behavior:"smooth"});
+  window._json=JSON.stringify({org,generated:new Date().toISOString(),readiness:{green:G,yellow:Y,red:R},recommendation:rec,spines,answers:data},null,2);
+}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2600);}
+function dl(name,content,type){const b=new Blob([content],{type});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);}
+$("copyBtn").onclick=()=>{navigator.clipboard.writeText($("summaryText").dataset.txt||"").then(()=>toast("Summary copied to clipboard")).catch(()=>toast("Copy not available — use Download"));};
+$("dlBtn").onclick=()=>{dl((val("org")||"discovery").replace(/\s+/g,"-")+"-intake.txt",$("summaryText").dataset.txt||"","text/plain");toast("Downloaded .txt");};
+$("jsonBtn").onclick=()=>{dl((val("org")||"discovery").replace(/\s+/g,"-")+"-intake.json",window._json||"{}","application/json");toast("Downloaded .json");};
+$("printBtn").onclick=()=>window.print();
+$("emailBtn").onclick=()=>{const s=encodeURIComponent("AI Services discovery — "+(val("org")||""));const b=encodeURIComponent($("summaryText").dataset.txt||"");window.location.href=`mailto:?subject=${s}&body=${b}`;};
+
+// set today's date
+document.querySelector('[name=date]').value=new Date().toISOString().slice(0,10);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CloudBrick · Cloud Managed Services</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#0B1F2A;--ink2:#0E2733;--slate:#16323F;
+    --teal:#2DD4BF;--teal-d:#0E9384;--amber:#FBBF24;--amber-d:#B7841A;
+    --mute:#7C95A3;--red:#F87171;--green:#34D399;--blue:#60A5FA;--violet:#A78BFA;
+    --aws:#FF9900;--azure:#3C91E6;--gcp:#34A853;
+    --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--glass:rgba(255,255,255,.04);--glass2:rgba(255,255,255,.06);
+    --serif:'Fraunces',Georgia,serif;--sans:'Outfit',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;--accent:#34D399;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}html,body{height:100%}
+  body{font-family:var(--sans);background:radial-gradient(1200px 600px at 85% -10%,rgba(52,211,153,.09),transparent 60%),radial-gradient(900px 500px at 8% 112%,rgba(45,212,191,.06),transparent 55%),var(--ink);color:#E8EEF1;-webkit-font-smoothing:antialiased;overflow:hidden}
+  .app{display:grid;grid-template-rows:auto auto auto 1fr;height:100vh}
+  .topbar{display:flex;align-items:center;gap:18px;padding:13px 22px;border-bottom:1px solid var(--line);background:rgba(11,31,42,.72);backdrop-filter:blur(12px);z-index:30}
+  .brand{display:flex;align-items:center;gap:11px}.bricks{display:flex;gap:3px}.bricks i{width:9px;height:9px;border-radius:2px;background:var(--teal);display:block}.bricks i:last-child{background:var(--amber)}
+  .brand b{font-family:var(--serif);font-weight:600;font-size:18px}.brand span{color:var(--mute);font-size:12px;margin-left:2px}
+  .divider{width:1px;height:24px;background:var(--line2)}.spacer{flex:1}
+  .clouds{display:flex;gap:7px;align-items:center;font-size:11px;color:var(--mute)}
+  .cloudchip{display:flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid var(--line2);border-radius:20px;font-family:var(--mono);font-size:10.5px}
+  .cloudchip .d{width:7px;height:7px;border-radius:50%}
+  .tabs{display:flex;gap:5px;background:var(--glass);border:1px solid var(--line2);border-radius:11px;padding:4px}
+  .tabs button{font-family:var(--sans);font-size:12px;font-weight:600;padding:7px 13px;border-radius:8px;border:none;background:transparent;color:var(--mute);cursor:pointer;transition:.15s;display:flex;align-items:center;gap:6px}
+  .tabs button .em{font-size:13px}.tabs button.on{background:var(--accent);color:var(--ink)}.tabs button:not(.on):hover{color:#dde;background:var(--glass2)}
+  .ctx{display:flex;gap:10px;align-items:center;padding:9px 22px;background:rgba(14,39,51,.6);border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}
+  .ctx .pill{font-family:var(--mono);font-size:10.5px;padding:2px 9px;border:1px solid var(--line2);border-radius:20px;color:var(--accent)}.ctx b{color:#dde;font-weight:500}
+  .ctx .stat{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:11px}.ctx .stat .d{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.45)}70%{box-shadow:0 0 0 6px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+  /* KPI strip */
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+  .kpi{background:var(--ink);padding:12px 20px}.kpi small{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute)}
+  .kpi .v{font-family:var(--serif);font-size:23px;font-weight:600;margin-top:3px;line-height:1}.kpi .v.green{color:var(--green)}.kpi .v.amber{color:var(--amber)}.kpi .v.teal{color:var(--teal)}.kpi .v.red{color:var(--red)}.kpi .d{font-size:10px;color:var(--mute);margin-top:3px}
+  /* view container */
+  .view{display:none;height:100%;overflow:hidden}.view.show{display:block}
+  .scroll{height:100%;overflow-y:auto;padding:18px 22px 40px}.scroll::-webkit-scrollbar{width:9px}.scroll::-webkit-scrollbar-thumb{background:var(--line2);border-radius:8px}
+  .row{display:grid;gap:14px;margin-bottom:14px}
+  .row.c2{grid-template-columns:1.4fr 1fr}.row.c3{grid-template-columns:repeat(3,1fr)}
+  .panel{border:1px solid var(--line);border-radius:13px;background:var(--glass);overflow:hidden}
+  .panel-h{padding:12px 15px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+  .panel-h h3{font-family:var(--serif);font-size:14px;font-weight:600}
+  .panel-h .sub{font-size:11px;color:var(--mute)}
+  .panel-h .tag{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);border:1px solid var(--line2);padding:3px 8px;border-radius:20px}
+  .panel-b{padding:15px}
+  .chart{width:100%;display:block}
+  /* big savings hero */
+  .savehero{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .savehero .l{padding:20px}.savehero .r{padding:20px;border-left:1px solid var(--line);background:rgba(0,0,0,.18)}
+  .savehero .big{font-family:var(--serif);font-size:46px;font-weight:600;color:var(--green);line-height:1}
+  .savehero .big small{font-size:18px;color:var(--mute)}
+  .savehero .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);margin-bottom:6px}
+  .savehero .delta{font-size:12px;color:var(--green);margin-top:6px}
+  .barline{display:flex;align-items:center;gap:9px;margin:8px 0;font-size:12px}
+  .barline .nm{width:120px;color:#cdd9df}.barline .track{flex:1;height:9px;border-radius:5px;background:rgba(255,255,255,.06);overflow:hidden}
+  .barline .track i{display:block;height:100%;border-radius:5px}.barline .amt{width:64px;text-align:right;font-family:var(--mono);font-size:11px;color:#dde}
+  /* recommendation cards */
+  .rec{display:flex;gap:11px;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--glass);margin-bottom:10px;align-items:flex-start}
+  .rec .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:15px;flex:none}
+  .rec.save .ic{background:rgba(52,211,153,.15);color:var(--green)}.rec.warn .ic{background:rgba(251,191,36,.15);color:var(--amber)}.rec.risk .ic{background:rgba(248,113,113,.15);color:var(--red)}
+  .rec .body{flex:1}.rec .body b{font-size:13px;display:block;margin-bottom:3px}.rec .body p{font-size:11.5px;color:var(--mute);line-height:1.45}
+  .rec .act{font-family:var(--mono);font-size:11px;font-weight:600;padding:6px 11px;border-radius:8px;border:none;cursor:pointer;white-space:nowrap;align-self:center}
+  .rec.save .act{background:rgba(52,211,153,.16);color:var(--green)}.rec.warn .act{background:rgba(251,191,36,.16);color:var(--amber)}.rec.risk .act{background:rgba(248,113,113,.16);color:#fca}
+  .rec .amt{font-family:var(--mono);font-size:12px;color:var(--green);white-space:nowrap;align-self:center;font-weight:600}
+  /* table */
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute);padding:8px 10px;border-bottom:1px solid var(--line2);font-weight:600}
+  td{padding:9px 10px;border-bottom:1px solid var(--line);color:#cdd9df}
+  td .mono{font-family:var(--mono);font-size:11px}
+  .badge{font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:5px}
+  .badge.ok{background:rgba(52,211,153,.14);color:var(--green)}.badge.warn{background:rgba(251,191,36,.14);color:var(--amber)}.badge.bad{background:rgba(248,113,113,.14);color:var(--red)}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  /* gauges */
+  .gauge{text-align:center;padding:6px}
+  .gauge .ring{position:relative;width:96px;height:96px;margin:0 auto 8px}
+  .gauge .ring svg{transform:rotate(-90deg)}
+  .gauge .ring .val{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-size:22px;font-weight:600}
+  .gauge .nm{font-size:11.5px;color:#cdd9df}.gauge .sub{font-size:10px;color:var(--mute);margin-top:2px}
+  .util-list .barline .amt{color:var(--green)}
+  .mini{font-size:11px;color:var(--mute);line-height:1.5}
+  .statline{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px}.statline:last-child{border-bottom:none}.statline .v{font-family:var(--mono);color:#dde}
+  .sevpill{font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:5px}.sevpill.s1{background:rgba(248,113,113,.16);color:var(--red)}.sevpill.s2{background:rgba(251,191,36,.16);color:var(--amber)}.sevpill.s3{background:rgba(96,165,250,.16);color:var(--blue)}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink2);border:1px solid var(--line2);border-radius:11px;padding:11px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;transition:.3s;z-index:50;max-width:460px;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.toast .ti{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:none}
+  .toast.ok .ti{background:rgba(5,150,105,.2);color:var(--green)}.toast.info .ti{background:rgba(45,212,191,.2);color:var(--teal)}
+  .toast b{font-size:12.5px;font-weight:600;display:block}.toast span{font-size:11px;color:var(--mute)}
+  @media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.row.c2,.row.c3{grid-template-columns:1fr}.savehero{grid-template-columns:1fr}.savehero .r{border-left:none;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><div class="bricks"><i></i><i></i><i></i><i></i></div><b>CloudBrick <span>Cloud Managed Services</span></b></div>
+    <div class="divider"></div>
+    <div class="clouds">
+      <span class="cloudchip"><span class="d" style="background:var(--aws)"></span>AWS</span>
+      <span class="cloudchip"><span class="d" style="background:var(--azure)"></span>Azure</span>
+      <span class="cloudchip"><span class="d" style="background:var(--gcp)"></span>GCP</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="tabs" id="tabs">
+      <button data-v="finops" class="on"><span class="em">⛁</span>FinOps</button>
+      <button data-v="gpu"><span class="em">▦</span>GPU / Inference</button>
+      <button data-v="health"><span class="em">◉</span>Multi-cloud health</button>
+      <button data-v="sec"><span class="em">🛡</span>Security posture</button>
+    </div>
+  </div>
+  <div class="ctx"><span class="pill">FinOps-led</span><b id="ctxDesc">Continuous cloud & AI cost optimization across AWS, Azure, and GCP — operated, not just reported.</b><div class="stat"><span class="d"></span><span style="color:var(--mute);font-family:var(--mono);font-size:10.5px">live · estate synced 2m ago</span></div></div>
+  <div class="kpis" id="kpis"></div>
+
+  <!-- FINOPS VIEW -->
+  <div class="view show" id="v-finops"><div class="scroll">
+    <div class="row c2">
+      <div class="panel">
+        <div class="panel-h"><h3>Realized savings</h3><span class="tag">trailing 6 months</span></div>
+        <div class="savehero">
+          <div class="l">
+            <div class="lbl">Annualized savings delivered</div>
+            <div class="big">$1.84<small>M</small></div>
+            <div class="delta">▲ 31% reduction vs. pre-engagement run-rate</div>
+            <div class="mini" style="margin-top:12px">Across rightsizing, commitments, idle elimination, and storage tiering — net of CloudBrick fees.</div>
+          </div>
+          <div class="r">
+            <div class="lbl" style="margin-bottom:10px">Where it came from</div>
+            <div class="barline"><span class="nm">Commitments</span><span class="track"><i style="width:88%;background:var(--green)"></i></span><span class="amt">$640k</span></div>
+            <div class="barline"><span class="nm">Idle GPU</span><span class="track"><i style="width:72%;background:var(--teal)"></i></span><span class="amt">$520k</span></div>
+            <div class="barline"><span class="nm">Rightsizing</span><span class="track"><i style="width:54%;background:var(--blue)"></i></span><span class="amt">$390k</span></div>
+            <div class="barline"><span class="nm">Storage tiering</span><span class="track"><i style="width:30%;background:var(--amber)"></i></span><span class="amt">$180k</span></div>
+            <div class="barline"><span class="nm">Egress</span><span class="track"><i style="width:18%;background:var(--violet)"></i></span><span class="amt">$110k</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><h3>Spend trend</h3><span class="tag">monthly · all clouds</span></div>
+        <div class="panel-b"><canvas class="chart" id="spendChart" width="520" height="220"></canvas>
+          <div class="mini" style="margin-top:8px">Run-rate flattened then fell as optimizations landed — while AI workload volume kept rising.</div>
+        </div>
+      </div>
+    </div>
+    <div class="row c2">
+      <div class="panel">
+        <div class="panel-h"><h3>Optimization recommendations</h3><span class="sub" id="recCount">5 open · $48k/mo identified</span></div>
+        <div class="panel-b" id="recs"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><h3>Spend by cloud</h3><span class="tag">this month</span></div>
+        <div class="panel-b">
+          <div class="barline"><span class="nm"><span class="dot" style="background:var(--aws)"></span>AWS</span><span class="track"><i style="width:62%;background:var(--aws)"></i></span><span class="amt">$248k</span></div>
+          <div class="barline"><span class="nm"><span class="dot" style="background:var(--azure)"></span>Azure</span><span class="track"><i style="width:41%;background:var(--azure)"></i></span><span class="amt">$164k</span></div>
+          <div class="barline"><span class="nm"><span class="dot" style="background:var(--gcp)"></span>GCP</span><span class="track"><i style="width:28%;background:var(--gcp)"></i></span><span class="amt">$112k</span></div>
+          <div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">
+            <div class="statline"><span>Total monthly spend</span><span class="v">$524k</span></div>
+            <div class="statline"><span>Committed coverage</span><span class="v" style="color:var(--green)">78%</span></div>
+            <div class="statline"><span>Anomalies flagged (30d)</span><span class="v" style="color:var(--amber)">3</span></div>
+            <div class="statline"><span>Untagged spend</span><span class="v" style="color:var(--amber)">6%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <!-- GPU VIEW -->
+  <div class="view" id="v-gpu"><div class="scroll">
+    <div class="row c3">
+      <div class="panel"><div class="panel-h"><h3>GPU utilization</h3></div><div class="panel-b"><div class="gauge"><div class="ring" id="gaugeUtil"></div><div class="nm">Fleet utilization</div><div class="sub">target &gt; 70%</div></div></div></div>
+      <div class="panel"><div class="panel-h"><h3>Cost / 1K inferences</h3></div><div class="panel-b"><div class="gauge"><div class="ring" id="gaugeCost"></div><div class="nm">$0.42 → $0.29</div><div class="sub">▼ 31% this quarter</div></div></div></div>
+      <div class="panel"><div class="panel-h"><h3>Idle GPU hours</h3></div><div class="panel-b"><div class="gauge"><div class="ring" id="gaugeIdle"></div><div class="nm">Idle this week</div><div class="sub">↓ from 22% to 9%</div></div></div></div>
+    </div>
+    <div class="row c2">
+      <div class="panel">
+        <div class="panel-h"><h3>GPU fleet</h3><span class="tag">live</span></div>
+        <div class="panel-b" style="padding:4px 0"><table>
+          <thead><tr><th>Node</th><th>Type</th><th>Cloud</th><th>Util</th><th>Cost/hr</th><th>Status</th></tr></thead>
+          <tbody id="gpuRows"></tbody>
+        </table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><h3>Inference latency &amp; throughput</h3><span class="tag">P95</span></div>
+        <div class="panel-b"><canvas class="chart" id="latChart" width="520" height="200"></canvas>
+        <div class="mini" style="margin-top:8px">Latency held within SLO while batching + autoscaling cut cost-per-inference — optimization never breaches the latency guardrail.</div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <!-- HEALTH VIEW -->
+  <div class="view" id="v-health"><div class="scroll">
+    <div class="row c3" id="cloudCards"></div>
+    <div class="row c2">
+      <div class="panel">
+        <div class="panel-h"><h3>Service health</h3><span class="tag">across clouds</span></div>
+        <div class="panel-b" style="padding:4px 0"><table>
+          <thead><tr><th>Service</th><th>Cloud</th><th>Uptime 30d</th><th>P95 latency</th><th>Status</th></tr></thead>
+          <tbody id="svcRows"></tbody>
+        </table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><h3>Recent incidents</h3><span class="tag">last 7 days</span></div>
+        <div class="panel-b" id="incidents"></div>
+      </div>
+    </div>
+  </div></div>
+
+  <!-- SECURITY VIEW -->
+  <div class="view" id="v-sec"><div class="scroll">
+    <div class="row c3">
+      <div class="panel"><div class="panel-h"><h3>Posture score</h3></div><div class="panel-b"><div class="gauge"><div class="ring" id="gaugeSec"></div><div class="nm">CloudBrick posture index</div><div class="sub">▲ from 71 at onboarding</div></div></div></div>
+      <div class="panel"><div class="panel-h"><h3>Open findings</h3></div><div class="panel-b">
+        <div class="statline"><span><span class="sevpill s1">critical</span></span><span class="v" style="color:var(--red)">0</span></div>
+        <div class="statline"><span><span class="sevpill s2">high</span></span><span class="v" style="color:var(--amber)">4</span></div>
+        <div class="statline"><span><span class="sevpill s3">medium</span></span><span class="v">17</span></div>
+        <div class="statline"><span>Config drift (7d)</span><span class="v" style="color:var(--amber)">6 auto-remediated</span></div>
+      </div></div>
+      <div class="panel"><div class="panel-h"><h3>Compliance</h3></div><div class="panel-b">
+        <div class="statline"><span>CIS benchmark</span><span class="v" style="color:var(--green)">94%</span></div>
+        <div class="statline"><span>Encryption at rest</span><span class="v" style="color:var(--green)">100%</span></div>
+        <div class="statline"><span>Public exposure</span><span class="v" style="color:var(--green)">0 buckets</span></div>
+        <div class="statline"><span>MFA coverage</span><span class="v" style="color:var(--green)">100%</span></div>
+      </div></div>
+    </div>
+    <div class="row c2">
+      <div class="panel">
+        <div class="panel-h"><h3>Open security findings</h3><span class="tag">prioritized</span></div>
+        <div class="panel-b" style="padding:4px 0"><table>
+          <thead><tr><th>Finding</th><th>Cloud</th><th>Severity</th><th>Status</th></tr></thead>
+          <tbody id="secRows"></tbody>
+        </table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><h3>Auto-remediation</h3><span class="tag">last 7 days</span></div>
+        <div class="panel-b" id="remediation"></div>
+      </div>
+    </div>
+  </div></div>
+</div>
+<div class="toast" id="toast"><div class="ti" id="toastIcon">✓</div><div><b id="toastTitle"></b><span id="toastMsg"></span></div></div>
+<script>
+/* CloudBrick Cloud Managed Services — FinOps-led console engine.
+   Four views: FinOps/spend, GPU/inference, multi-cloud health, security posture.
+   Dashboard-style demo; wire to real cost/telemetry APIs to go live. */
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const rint = (a, b) => Math.floor(a + Math.random() * (b - a + 1));
+
+  // ---------- KPIs (FinOps-led headline numbers) ----------
+  const KPIS = [
+    ["Monthly cloud + AI spend", "$524k", "teal", "across AWS · Azure · GCP"],
+    ["Savings run-rate", "$1.84M", "green", "annualized · ▲ 31%"],
+    ["Idle / waste eliminated", "$48k/mo", "amber", "identified this cycle"],
+    ["GPU utilization", "74%", "green", "▲ from 51%"],
+    ["Posture index", "92", "teal", "▲ from 71"],
+  ];
+  function renderKpis() {
+    $("kpis").innerHTML = KPIS.map(([n, v, c, d]) => `<div class="kpi"><small>${n}</small><div class="v ${c}">${v}</div><div class="d">${d}</div></div>`).join("");
+  }
+
+  // ---------- tab switching ----------
+  $("tabs").querySelectorAll("button").forEach((b) => {
+    b.onclick = () => {
+      $("tabs").querySelectorAll("button").forEach((x) => x.classList.remove("on")); b.classList.add("on");
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("show"));
+      $("v-" + b.dataset.v).classList.add("show");
+      if (b.dataset.v === "gpu") drawLat();
+      if (b.dataset.v === "finops") drawSpend();
+    };
+  });
+
+  // ---------- charts ----------
+  function lineChart(cv, series, opts) {
+    const ctx = cv.getContext("2d"); const W = cv.width, H = cv.height, pT = 12, pB = 18, pL = 8, pR = 8;
+    ctx.clearRect(0, 0, W, H);
+    const all = series.flatMap((s) => s.data); const mx = opts.max != null ? opts.max : Math.max(...all) * 1.1, mn = opts.min != null ? opts.min : 0;
+    const n = series[0].data.length;
+    const xs = (i) => pL + (i / (n - 1)) * (W - pL - pR);
+    const ys = (v) => pT + (1 - (v - mn) / (mx - mn)) * (H - pT - pB);
+    ctx.strokeStyle = "rgba(255,255,255,.05)"; ctx.lineWidth = 1;
+    for (let g = 0; g <= 4; g++) { const y = pT + g / 4 * (H - pT - pB); ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(W - pR, y); ctx.stroke(); }
+    series.forEach((s) => {
+      if (s.fill) {
+        const grad = ctx.createLinearGradient(0, pT, 0, H); grad.addColorStop(0, s.fill); grad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.beginPath(); ctx.moveTo(xs(0), ys(s.data[0])); for (let i = 1; i < n; i++) ctx.lineTo(xs(i), ys(s.data[i]));
+        ctx.lineTo(xs(n - 1), H - pB); ctx.lineTo(xs(0), H - pB); ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+      }
+      ctx.beginPath(); ctx.moveTo(xs(0), ys(s.data[0])); for (let i = 1; i < n; i++) ctx.lineTo(xs(i), ys(s.data[i]));
+      ctx.strokeStyle = s.color; ctx.lineWidth = 2; if (s.dash) ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(xs(n - 1), ys(s.data[n - 1]), 3.2, 0, 7); ctx.fill();
+    });
+  }
+  function drawSpend() {
+    const c = $("spendChart"); if (!c) return;
+    lineChart(c, [
+      { data: [612, 628, 605, 560, 532, 524], color: "#2DD4BF", fill: "rgba(45,212,191,.25)" },
+      { data: [180, 210, 240, 270, 300, 330], color: "#FBBF24", dash: true },
+    ], { min: 0, max: 700 });
+  }
+  function drawLat() {
+    const c = $("latChart"); if (!c) return;
+    lineChart(c, [{ data: [142, 138, 145, 140, 136, 139, 134], color: "#60A5FA", fill: "rgba(96,165,250,.2)" }], { min: 0, max: 220 });
+  }
+
+  // ---------- gauge (ring) ----------
+  function ring(node, pct, color, label) {
+    const r = 42, c = 2 * Math.PI * r, off = c * (1 - pct / 100);
+    node.innerHTML = `<svg width="96" height="96"><circle cx="48" cy="48" r="${r}" stroke="rgba(255,255,255,.08)" stroke-width="9" fill="none"/><circle cx="48" cy="48" r="${r}" stroke="${color}" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"/></svg><div class="val" style="color:${color}">${label}</div>`;
+  }
+
+  // ---------- FinOps recommendations ----------
+  const RECS = [
+    { k: "save", ic: "↓", t: "Rightsize 12 over-provisioned instances", p: "AWS m5.4xlarge running < 15% CPU for 30d — drop to m5.xlarge.", amt: "$14k/mo", act: "Apply" },
+    { k: "save", ic: "⏻", t: "Schedule idle GPU fleet off-hours", p: "Azure NC-series idle nights/weekends — auto power schedule.", amt: "$18k/mo", act: "Apply" },
+    { k: "save", ic: "◷", t: "Convert on-demand to committed use", p: "Stable GCP baseline uncovered — 1-yr CUD covers 40% more.", amt: "$9k/mo", act: "Apply" },
+    { k: "warn", ic: "⚠", t: "Storage tiering on cold S3 data", p: "8 TB untouched 90d+ — move to Glacier tier.", amt: "$5k/mo", act: "Review" },
+    { k: "warn", ic: "↪", t: "Cross-AZ egress reduction", p: "Chatty service pair across AZs — co-locate to cut egress.", amt: "$2k/mo", act: "Review" },
+  ];
+  function renderRecs() {
+    const c = $("recs"); c.innerHTML = "";
+    RECS.forEach((r) => {
+      const node = el("div", "rec " + r.k);
+      node.innerHTML = `<div class="ic">${r.ic}</div><div class="body"><b>${r.t}</b><p>${r.p}</p></div><div class="amt">${r.amt}</div><button class="act">${r.act}</button>`;
+      node.querySelector(".act").onclick = (e) => {
+        e.target.textContent = "✓ Done"; e.target.style.opacity = ".6"; e.target.disabled = true;
+        toast("ok", "✓", "Optimization applied", `${r.t} — saving ${r.amt}, logged to the change record.`);
+      };
+      c.appendChild(node);
+    });
+  }
+
+  // ---------- GPU fleet ----------
+  const GPU = [
+    ["gpu-a1", "H100 ×8", "AWS", 91, "$32.8", "ok"], ["gpu-a2", "H100 ×8", "AWS", 78, "$32.8", "ok"],
+    ["gpu-b1", "A100 ×4", "Azure", 64, "$14.2", "ok"], ["gpu-b2", "A100 ×4", "Azure", 12, "$14.2", "idle"],
+    ["gpu-c1", "L4 ×8", "GCP", 83, "$6.4", "ok"], ["gpu-c2", "L4 ×8", "GCP", 0, "$6.4", "scheduled-off"],
+  ];
+  function renderGpu() {
+    $("gpuRows").innerHTML = GPU.map(([n, t, cl, u, c, s]) => {
+      const col = u > 70 ? "var(--green)" : u > 30 ? "var(--amber)" : "var(--red)";
+      const badge = s === "ok" ? '<span class="badge ok">active</span>' : s === "idle" ? '<span class="badge warn">idle</span>' : '<span class="badge">scheduled off</span>';
+      return `<tr><td class="mono">${n}</td><td>${t}</td><td>${cl}</td><td><span style="color:${col};font-family:var(--mono)">${u}%</span></td><td class="mono">${c}/hr</td><td>${badge}</td></tr>`;
+    }).join("");
+  }
+
+  // ---------- multi-cloud health ----------
+  const CLOUDS = [
+    ["AWS", "var(--aws)", "99.98%", 4, "ap-south-1 · us-east-1"],
+    ["Azure", "var(--azure)", "99.95%", 6, "centralindia · eastus"],
+    ["GCP", "var(--gcp)", "99.99%", 3, "asia-south1 · us-central1"],
+  ];
+  function renderCloudCards() {
+    $("cloudCards").innerHTML = CLOUDS.map(([n, col, up, svc, reg]) =>
+      `<div class="panel"><div class="panel-h"><h3><span class="dot" style="background:${col}"></span>${n}</h3><span class="badge ok">healthy</span></div><div class="panel-b">
+        <div class="statline"><span>Uptime 30d</span><span class="v" style="color:var(--green)">${up}</span></div>
+        <div class="statline"><span>Services</span><span class="v">${svc} monitored</span></div>
+        <div class="statline"><span>Regions</span><span class="v" style="font-size:10.5px">${reg}</span></div>
+        <div class="statline"><span>Open incidents</span><span class="v" style="color:var(--green)">0</span></div>
+      </div></div>`).join("");
+  }
+  const SVCS = [
+    ["Inference API", "AWS", "99.98%", "139ms", "ok"], ["Vector store", "GCP", "99.99%", "22ms", "ok"],
+    ["Auth / IdP", "Azure", "100%", "41ms", "ok"], ["Data pipeline", "AWS", "99.92%", "—", "ok"],
+    ["Model registry", "Azure", "99.96%", "58ms", "ok"], ["Object storage", "GCP", "99.99%", "18ms", "ok"],
+  ];
+  function renderSvcs() {
+    $("svcRows").innerHTML = SVCS.map(([s, cl, up, lat, st]) =>
+      `<tr><td>${s}</td><td>${cl}</td><td><span style="color:var(--green);font-family:var(--mono)">${up}</span></td><td class="mono">${lat}</td><td><span class="badge ok">healthy</span></td></tr>`).join("");
+  }
+  const INCIDENTS = [
+    ["s3", "Azure NC-series node degraded", "auto-failed over · 0 downtime", "resolved"],
+    ["s3", "Latency spike on inference API", "autoscaled · recovered in 4m", "resolved"],
+    ["s2", "GCP quota approaching on L4", "raised proactively · no impact", "resolved"],
+  ];
+  function renderIncidents() {
+    $("incidents").innerHTML = INCIDENTS.map(([sev, t, d, st]) =>
+      `<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:flex-start"><span class="sevpill ${sev}">${sev.toUpperCase()}</span><div style="flex:1"><div style="font-size:12.5px;font-weight:500">${t}</div><div style="font-size:11px;color:var(--mute);margin-top:2px">${d}</div></div><span class="badge ok">${st}</span></div>`).join("");
+  }
+
+  // ---------- security ----------
+  const SECF = [
+    ["Over-permissive IAM role (3)", "AWS", "high", "remediation queued"],
+    ["Unencrypted snapshot", "Azure", "high", "auto-remediated"],
+    ["Security group 0.0.0.0/0 on mgmt port", "AWS", "high", "blocked + alerted"],
+    ["Stale access key > 90d", "GCP", "high", "rotation scheduled"],
+    ["Public IP without WAF", "Azure", "medium", "under review"],
+    ["Logging gap in one region", "GCP", "medium", "enabling"],
+  ];
+  function renderSec() {
+    $("secRows").innerHTML = SECF.map(([f, cl, sev, st]) => {
+      const sp = sev === "high" ? '<span class="sevpill s2">high</span>' : '<span class="sevpill s3">medium</span>';
+      return `<tr><td>${f}</td><td>${cl}</td><td>${sp}</td><td style="font-size:11px;color:var(--mute)">${st}</td></tr>`;
+    }).join("");
+  }
+  const REMED = [
+    ["Encrypted 2 exposed snapshots", "Azure"], ["Closed 5 open security groups", "AWS"],
+    ["Rotated 3 stale keys", "GCP"], ["Re-tagged 240 untagged resources", "all"], ["Enabled flow logs in 1 region", "GCP"],
+  ];
+  function renderRemed() {
+    $("remediation").innerHTML = REMED.map(([t, cl]) =>
+      `<div style="display:flex;gap:9px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center"><span style="color:var(--green)">✓</span><span style="flex:1;font-size:12px;color:#cdd9df">${t}</span><span class="badge ok">${cl}</span></div>`).join("");
+  }
+
+  function toast(kind, icon, title, msg) { const t = $("toast"); t.className = "toast show " + kind; $("toastIcon").textContent = icon; $("toastTitle").textContent = title; $("toastMsg").textContent = msg; clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 3400); }
+
+  // ---------- boot ----------
+  renderKpis(); renderRecs(); renderGpu(); renderCloudCards(); renderSvcs(); renderIncidents(); renderSec(); renderRemed();
+  drawSpend();
+  ring($("gaugeUtil"), 74, "#34D399", "74%");
+  ring($("gaugeCost"), 69, "#2DD4BF", "$0.29");
+  ring($("gaugeIdle"), 9, "#FBBF24", "9%");
+  ring($("gaugeSec"), 92, "#34D399", "92");
+})();
+
+</script>
+</body>
+</html>

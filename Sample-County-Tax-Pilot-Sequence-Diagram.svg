@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1020" viewBox="0 0 1600 1020" font-family="Outfit, Arial, sans-serif">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0C2230"/><stop offset="1" stop-color="#081821"/></linearGradient>
+<marker id="ar-teal" markerWidth="9" markerHeight="9" refX="6.5" refY="4.5" orient="auto"><path d="M0,1 L7,4.5 L0,8 Z" fill="#2DD4BF"/></marker>
+<marker id="ar-amber" markerWidth="9" markerHeight="9" refX="6.5" refY="4.5" orient="auto"><path d="M0,1 L7,4.5 L0,8 Z" fill="#FBBF24"/></marker>
+<marker id="ar-gov" markerWidth="9" markerHeight="9" refX="6.5" refY="4.5" orient="auto"><path d="M0,1 L7,4.5 L0,8 Z" fill="#3C91E6"/></marker>
+<marker id="ar-green" markerWidth="9" markerHeight="9" refX="6.5" refY="4.5" orient="auto"><path d="M0,1 L7,4.5 L0,8 Z" fill="#34D399"/></marker>
+<marker id="ar-red" markerWidth="9" markerHeight="9" refX="6.5" refY="4.5" orient="auto"><path d="M0,1 L7,4.5 L0,8 Z" fill="#F87171"/></marker>
+<marker id="ar-violet" markerWidth="9" markerHeight="9" refX="6.5" refY="4.5" orient="auto"><path d="M0,1 L7,4.5 L0,8 Z" fill="#A78BFA"/></marker>
+<marker id="ar-mute" markerWidth="9" markerHeight="9" refX="6.5" refY="4.5" orient="auto"><path d="M0,1 L7,4.5 L0,8 Z" fill="#7C95A3"/></marker>
+<filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#000" flood-opacity="0.3"/></filter>
+</defs>
+<rect width="1600" height="1020" fill="url(#bg)"/>
+<rect x="60" y="42" width="14" height="14" rx="3" fill="#2DD4BF"/>
+<rect x="80" y="42" width="14" height="14" rx="3" fill="#2DD4BF"/>
+<rect x="100" y="42" width="14" height="14" rx="3" fill="#2DD4BF"/>
+<rect x="120" y="42" width="14" height="14" rx="3" fill="#FBBF24"/>
+<text x="60" y="104" fill="#FFFFFF" font-size="30" font-weight="700" font-family="Georgia,serif">One tax question, end to end</text>
+<text x="60" y="134" fill="#2DD4BF" font-size="16" font-style="italic" font-family="Georgia,serif">How a single resident query flows through the governed pilot — and where a human stays in control</text>
+<rect x="55" y="141" width="190" height="48" rx="11" fill="#103040" stroke="#2DD4BF" stroke-width="1.6" filter="url(#sh)"/>
+<text x="150" y="171" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700">Resident</text>
+<line x1="150" y1="193" x2="150" y2="900" stroke="#2DD4BF" stroke-width="1.3" stroke-dasharray="4 6" opacity="0.5"/>
+<rect x="265" y="141" width="190" height="48" rx="11" fill="#103040" stroke="#2DD4BF" stroke-width="1.6" filter="url(#sh)"/>
+<text x="360" y="164" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="700">Channel</text>
+<text x="360" y="179" text-anchor="middle" fill="#F4F7F8" font-size="11">front-end</text>
+<line x1="360" y1="193" x2="360" y2="900" stroke="#2DD4BF" stroke-width="1.3" stroke-dasharray="4 6" opacity="0.5"/>
+<rect x="525" y="141" width="190" height="48" rx="11" fill="#103040" stroke="#FBBF24" stroke-width="1.6" filter="url(#sh)"/>
+<text x="620" y="164" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="700">CloudBrick</text>
+<text x="620" y="179" text-anchor="middle" fill="#F4F7F8" font-size="11">orchestrator + RAG</text>
+<line x1="620" y1="193" x2="620" y2="900" stroke="#FBBF24" stroke-width="1.3" stroke-dasharray="4 6" opacity="0.5"/>
+<rect x="765" y="141" width="190" height="48" rx="11" fill="#103040" stroke="#A78BFA" stroke-width="1.6" filter="url(#sh)"/>
+<text x="860" y="164" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="700">LLM</text>
+<text x="860" y="179" text-anchor="middle" fill="#F4F7F8" font-size="11">(Claude)</text>
+<line x1="860" y1="193" x2="860" y2="900" stroke="#A78BFA" stroke-width="1.3" stroke-dasharray="4 6" opacity="0.5"/>
+<rect x="1015" y="141" width="190" height="48" rx="11" fill="#103040" stroke="#3C91E6" stroke-width="1.6" filter="url(#sh)"/>
+<text x="1110" y="164" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="700">County tax roll</text>
+<text x="1110" y="179" text-anchor="middle" fill="#F4F7F8" font-size="11">+ docs (read-only)</text>
+<line x1="1110" y1="193" x2="1110" y2="900" stroke="#3C91E6" stroke-width="1.3" stroke-dasharray="4 6" opacity="0.5"/>
+<rect x="1305" y="141" width="190" height="48" rx="11" fill="#103040" stroke="#3C91E6" stroke-width="1.6" filter="url(#sh)"/>
+<text x="1400" y="164" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="700">County staff</text>
+<text x="1400" y="179" text-anchor="middle" fill="#F4F7F8" font-size="11">+ payment gw</text>
+<line x1="1400" y1="193" x2="1400" y2="900" stroke="#3C91E6" stroke-width="1.3" stroke-dasharray="4 6" opacity="0.5"/>
+<circle cx="150" cy="235" r="0" fill="none"/>
+<circle cx="58" cy="235" r="13" fill="#2DD4BF"/><text x="58" y="239" text-anchor="middle" fill="#0B1F2A" font-size="13" font-weight="700">1</text>
+<line x1="150" y1="235" x2="360" y2="235" stroke="#2DD4BF" stroke-width="2.4" marker-end="url(#ar-teal)"/>
+<text x="255.0" y="226" text-anchor="middle" fill="#F4F7F8" font-size="12.5">“What do I owe on R-12345? Can I pay now?”</text>
+<text x="255.0" y="251" text-anchor="middle" fill="#7C95A3" font-size="11" font-style="italic">in English or Spanish</text>
+<circle cx="360" cy="311" r="0" fill="none"/>
+<circle cx="58" cy="311" r="13" fill="#2DD4BF"/><text x="58" y="315" text-anchor="middle" fill="#0B1F2A" font-size="13" font-weight="700">2</text>
+<line x1="360" y1="311" x2="620" y2="311" stroke="#2DD4BF" stroke-width="2.4" marker-end="url(#ar-teal)"/>
+<text x="490.0" y="302" text-anchor="middle" fill="#F4F7F8" font-size="12.5">Forward query to the governed agent</text>
+<circle cx="620" cy="387" r="0" fill="none"/>
+<circle cx="58" cy="387" r="13" fill="#3C91E6"/><text x="58" y="391" text-anchor="middle" fill="#0B1F2A" font-size="13" font-weight="700">3</text>
+<line x1="620" y1="387" x2="1110" y2="387" stroke="#3C91E6" stroke-width="2.4" marker-end="url(#ar-gov)"/>
+<text x="865.0" y="378" text-anchor="middle" fill="#F4F7F8" font-size="12.5">Read parcel balance (read-only)</text>
+<text x="865.0" y="403" text-anchor="middle" fill="#7C95A3" font-size="11" font-style="italic">exact figure from tax roll — never estimated</text>
+<circle cx="620" cy="463" r="0" fill="none"/>
+<circle cx="58" cy="463" r="13" fill="#3C91E6"/><text x="58" y="467" text-anchor="middle" fill="#0B1F2A" font-size="13" font-weight="700">4</text>
+<line x1="620" y1="463" x2="1110" y2="463" stroke="#3C91E6" stroke-width="2.4" marker-end="url(#ar-gov)"/>
+<text x="865.0" y="454" text-anchor="middle" fill="#F4F7F8" font-size="12.5">Retrieve cited policy / statement passages</text>
+<text x="865.0" y="479" text-anchor="middle" fill="#7C95A3" font-size="11" font-style="italic">grounding sources for the answer</text>
+<circle cx="620" cy="539" r="0" fill="none"/>
+<circle cx="58" cy="539" r="13" fill="#A78BFA"/><text x="58" y="543" text-anchor="middle" fill="#0B1F2A" font-size="13" font-weight="700">5</text>
+<line x1="620" y1="539" x2="860" y2="539" stroke="#A78BFA" stroke-width="2.4" marker-end="url(#ar-violet)"/>
+<text x="740.0" y="530" text-anchor="middle" fill="#F4F7F8" font-size="12.5">Reason over retrieved facts (PII minimized)</text>
+<text x="740.0" y="555" text-anchor="middle" fill="#7C95A3" font-size="11" font-style="italic">builds answer only from grounded facts</text>
+<rect x="470" y="589" width="640" height="50" rx="10" fill="#1a130a" stroke="#FBBF24" stroke-width="1.6"/>
+<circle cx="494" cy="614" r="7" fill="#FBBF24"/>
+<text x="510" y="619" fill="#FBBF24" font-size="13" font-weight="700">GOVERNANCE CHECK — citations present? confidence ≥ threshold? action allowed?</text>
+<circle cx="620" cy="691" r="0" fill="none"/>
+<circle cx="58" cy="691" r="13" fill="#34D399"/><text x="58" y="695" text-anchor="middle" fill="#0B1F2A" font-size="13" font-weight="700">6</text>
+<line x1="620" y1="691" x2="360" y2="691" stroke="#34D399" stroke-width="2.4" marker-end="url(#ar-green)"/>
+<text x="490.0" y="682" text-anchor="middle" fill="#F4F7F8" font-size="12.5">Return cited answer + confidence to resident</text>
+<text x="490.0" y="707" text-anchor="middle" fill="#7C95A3" font-size="11" font-style="italic">balance $1,642.08 · sources shown</text>
+<circle cx="620" cy="767" r="0" fill="none"/>
+<circle cx="58" cy="767" r="13" fill="#FBBF24"/><text x="58" y="771" text-anchor="middle" fill="#0B1F2A" font-size="13" font-weight="700">7</text>
+<line x1="620" y1="767" x2="1400" y2="767" stroke="#FBBF24" stroke-width="2.4" marker-end="url(#ar-amber)"/>
+<text x="1010.0" y="758" text-anchor="middle" fill="#F4F7F8" font-size="12.5">Payment is a gated action — hold for approval</text>
+<text x="1010.0" y="783" text-anchor="middle" fill="#7C95A3" font-size="11" font-style="italic">agent PREPARES; does not pay</text>
+<circle cx="1400" cy="843" r="0" fill="none"/>
+<circle cx="58" cy="843" r="13" fill="#FBBF24"/><text x="58" y="847" text-anchor="middle" fill="#0B1F2A" font-size="13" font-weight="700">8</text>
+<line x1="1400" y1="843" x2="1110" y2="843" stroke="#FBBF24" stroke-width="2.4" marker-end="url(#ar-amber)"/>
+<text x="1255.0" y="834" text-anchor="middle" fill="#F4F7F8" font-size="12.5">On staff approval, county gateway executes payment</text>
+<text x="1255.0" y="859" text-anchor="middle" fill="#7C95A3" font-size="11" font-style="italic">county system of record, not the agent</text>
+<circle cx="1400" cy="919" r="0" fill="none"/>
+<circle cx="58" cy="919" r="13" fill="#34D399"/><text x="58" y="923" text-anchor="middle" fill="#0B1F2A" font-size="13" font-weight="700">9</text>
+<line x1="1400" y1="919" x2="150" y2="919" stroke="#34D399" stroke-width="2.4" marker-end="url(#ar-green)"/>
+<text x="775.0" y="910" text-anchor="middle" fill="#F4F7F8" font-size="12.5">Confirmation returned to resident</text>
+<text x="775.0" y="935" text-anchor="middle" fill="#7C95A3" font-size="11" font-style="italic">receipt + audit reference</text>
+<rect x="60" y="920" width="1480" height="44" rx="10" fill="#15102a" stroke="#A78BFA" stroke-width="1.4"/>
+<circle cx="86" cy="942" r="7" fill="#A78BFA"/>
+<text x="104" y="947" fill="#F4F7F8" font-size="13"><tspan fill="#A78BFA" font-weight="700">Every step above is written to an immutable audit log</tspan>  —  question, sources cited, confidence score, the governance decision, and the staff approval. Nothing consequential happens without a human and a record.</text>
+</svg>

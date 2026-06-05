@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sample County · AI Services — Staff Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#0B1F2A;--ink2:#0E2733;--slate:#16323F;--slate2:#1E3A48;
+    --teal:#2DD4BF;--teal-d:#0E9384;--amber:#FBBF24;--amber-d:#B7841A;
+    --cloud:#F4F7F8;--mute:#7C95A3;--mute2:#5B7180;
+    --red:#F87171;--green:#34D399;--blue:#60A5FA;--violet:#A78BFA;
+    --gov:#1B4D8C;--gov-l:#3C91E6;
+    --line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.15);--glass:rgba(255,255,255,.035);--glass2:rgba(255,255,255,.06);
+    --serif:'Fraunces',Georgia,serif;--sans:'Outfit',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}html,body{height:100%}
+  body{font-family:var(--sans);background:radial-gradient(1100px 600px at 85% -10%,rgba(60,145,230,.10),transparent 60%),var(--ink);color:#E8EEF1;-webkit-font-smoothing:antialiased;overflow:hidden}
+  .app{display:grid;grid-template-rows:auto auto 1fr;height:100vh}
+  /* top */
+  .topbar{display:flex;align-items:center;gap:14px;padding:11px 22px;border-bottom:1px solid var(--line);background:rgba(11,31,42,.8);backdrop-filter:blur(12px);z-index:30;flex-wrap:wrap}
+  .seal{width:32px;height:32px;border-radius:50%;border:2px solid var(--gov-l);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:12px;color:var(--gov-l);background:rgba(60,145,230,.1)}
+  .brand b{font-family:var(--serif);font-weight:600;font-size:15.5px;line-height:1.1}.brand b span{display:block;color:var(--mute);font-size:10.5px;font-weight:400;font-family:var(--sans)}
+  .brand{display:flex;align-items:center;gap:10px}
+  .divider{width:1px;height:26px;background:var(--line2)}
+  .who{display:flex;align-items:center;gap:8px;font-size:12px;color:#cdd9df}.who .av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--gov),var(--gov-l));display:grid;place-items:center;font-size:11px;font-weight:700}
+  .spacer{flex:1}
+  .powered{font-size:10.5px;color:var(--mute);font-family:var(--mono)}.powered b{color:var(--teal)}
+  .reslink{font-size:12px;color:#bcd4ea;text-decoration:none;border:1px solid var(--line2);padding:7px 11px;border-radius:8px}.reslink:hover{background:var(--glass2)}
+  /* kpi row */
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+  .kpi{background:var(--ink);padding:12px 18px}
+  .kpi small{font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);display:block}
+  .kpi .v{font-family:var(--serif);font-size:24px;font-weight:600;margin-top:3px}
+  .kpi .v.green{color:var(--green)}.kpi .v.amber{color:var(--amber)}.kpi .v.blue{color:var(--gov-l)}.kpi .v.teal{color:var(--teal)}
+  .kpi .d{font-size:10.5px;color:var(--mute);margin-top:2px}
+  .kpi .d b{color:var(--green)}
+  /* main grid */
+  .grid{display:grid;grid-template-columns:1.5fr 1fr;gap:1px;background:var(--line);overflow:hidden;min-height:0}
+  .col{background:var(--ink);overflow-y:auto;min-height:0;display:flex;flex-direction:column}
+  .col::-webkit-scrollbar{width:8px}.col::-webkit-scrollbar-thumb{background:var(--line2);border-radius:8px}
+  .sec{border-bottom:1px solid var(--line)}
+  .sh{position:sticky;top:0;background:rgba(11,31,42,.95);backdrop-filter:blur(6px);padding:11px 18px;border-bottom:1px solid var(--line);font-family:var(--serif);font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:9px;z-index:5}
+  .sh .badge{font-family:var(--sans);font-size:10px;font-weight:700;background:var(--amber);color:var(--ink);border-radius:11px;padding:2px 8px;margin-left:6px}
+  .sh .live{margin-left:auto;font-size:10.5px;color:var(--mute);display:flex;align-items:center;gap:6px}.sh .live::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.45)}70%{box-shadow:0 0 0 6px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+  .sb{padding:13px 18px}
+  /* approvals */
+  .appr{border:1px solid rgba(251,191,36,.3);border-left:3px solid var(--amber);border-radius:11px;background:linear-gradient(180deg,rgba(251,191,36,.06),transparent);padding:13px 15px;margin-bottom:11px}
+  .appr.done{border-color:var(--line);border-left-color:var(--green);background:var(--glass);opacity:.75}
+  .appr .at{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+  .appr .svc{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--amber)}
+  .appr .tm{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--mute)}
+  .appr .desc{font-size:13.5px;color:#fff;font-weight:600;margin-bottom:3px}
+  .appr .meta{font-size:11.5px;color:var(--mute);line-height:1.5}
+  .appr .meta b{color:#cdd9df}
+  .appr .act{display:flex;gap:8px;margin-top:11px}
+  .appr .act button{flex:1;padding:8px;border-radius:8px;border:none;font-weight:700;font-size:12px;cursor:pointer}
+  .b-ap{background:linear-gradient(180deg,#34D399,#059669);color:#04221a}.b-vw{background:var(--glass2);color:#cde;border:1px solid var(--line2)!important}.b-hd{background:rgba(248,113,113,.14);color:#fca;border:1px solid rgba(248,113,113,.4)!important}
+  .appr .resolved{margin-top:9px;font-family:var(--mono);font-size:11px;text-align:center;padding:6px;border-radius:7px}
+  .resolved.ok{color:var(--green);background:rgba(52,211,153,.08)}.resolved.hold{color:var(--amber);background:rgba(251,191,36,.08)}
+  /* interaction feed */
+  .ix{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .ix:last-child{border-bottom:none}
+  .ix .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:14px;background:var(--glass2);flex:none}
+  .ix .ib{flex:1;min-width:0}
+  .ix .iq{font-size:13px;color:#e8eef1;line-height:1.4}
+  .ix .imeta{display:flex;align-items:center;gap:8px;margin-top:5px;flex-wrap:wrap}
+  .pill{font-family:var(--mono);font-size:9.5px;padding:2px 8px;border-radius:11px;border:1px solid var(--line2);color:var(--mute)}
+  .pill.svc{color:var(--gov-l);border-color:rgba(60,145,230,.4)}
+  .st{font-size:10px;font-weight:700;padding:2px 9px;border-radius:11px}
+  .st.answered{background:rgba(52,211,153,.15);color:var(--green)}
+  .st.gated{background:rgba(251,191,36,.15);color:var(--amber)}
+  .st.deferred{background:rgba(96,165,250,.15);color:var(--blue)}
+  .st.blocked{background:rgba(248,113,113,.15);color:#fca}
+  .ix .conf{margin-left:auto;font-family:var(--mono);font-size:11px}
+  .conf.hi{color:var(--green)}.conf.mid{color:var(--amber)}.conf.lo{color:var(--red)}
+  .ix .lang{font-size:9.5px;color:var(--mute);border:1px solid var(--line2);border-radius:5px;padding:1px 5px}
+  /* analytics bars */
+  .bar{margin-bottom:10px}
+  .bar .bl{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}.bar .bl b{color:#fff;font-weight:600}.bar .bl span{color:var(--mute);font-family:var(--mono);font-size:11px}
+  .bar .bt{height:8px;border-radius:5px;background:var(--glass2);overflow:hidden}.bar .bt i{display:block;height:100%;border-radius:5px}
+  /* audit */
+  .alog{font-family:var(--mono);font-size:10.5px}
+  .arow{display:flex;gap:9px;padding:6px 0;border-bottom:1px solid var(--line)}
+  .arow .at{color:var(--mute);flex:none}.arow .ac{flex:none;width:7px;height:7px;border-radius:50%;margin-top:5px}.arow .ax{color:#cdd9df;line-height:1.5}.arow .ax b{color:#fff}
+  .cfgrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px}
+  .cfgrow:last-child{border:none}.cfgrow .k{color:var(--mute);flex:1}.cfgrow .vv{font-family:var(--mono);font-size:11px;color:#cdd9df}
+  .tag{font-family:var(--mono);font-size:9px;background:rgba(45,212,191,.12);border:1px solid rgba(45,212,191,.3);border-radius:5px;padding:1px 6px;color:var(--teal)}
+  .tag.red{background:rgba(248,113,113,.12);border-color:rgba(248,113,113,.3);color:#fca}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink2);border:1px solid var(--line2);border-radius:11px;padding:11px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;transition:.3s;z-index:90;max-width:440px;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast .ti{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:none}
+  .toast.ok .ti{background:rgba(5,150,105,.2);color:var(--green)}.toast.gate .ti{background:rgba(251,191,36,.2);color:var(--amber)}
+  .toast b{font-size:12px;font-weight:600;display:block}.toast span{font-size:10.5px;color:var(--mute)}
+  @media(max-width:980px){.grid{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.kpis{grid-template-columns:repeat(2,1fr)}.brand b span{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><div class="seal">CC</div><b>AI Services — Staff Console<span>Sample County · oversight &amp; governance</span></b></div>
+    <div class="divider"></div>
+    <div class="who"><div class="av">TO</div><div>Tax Office · <b style="color:#fff">M. Treviño</b></div></div>
+    <div class="spacer"></div>
+    <a class="reslink" href="Sample-County-Resident-Portal.html">← Resident view</a>
+    <div class="powered">powered by <b>CloudBrick</b></div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><small>Resident interactions today</small><div class="v">1,284</div><div class="d"><b>↑ 11%</b> vs last Tue</div></div>
+    <div class="kpi"><small>Self-served (no staff)</small><div class="v green">86%</div><div class="d">routine load handled</div></div>
+    <div class="kpi"><small>Avg confidence</small><div class="v teal">96%</div><div class="d">on answered queries</div></div>
+    <div class="kpi"><small>Pending approvals</small><div class="v amber" id="kPend">3</div><div class="d">awaiting staff action</div></div>
+    <div class="kpi"><small>Served in Español</small><div class="v blue">71%</div><div class="d">bilingual demand</div></div>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT: approvals + interaction feed -->
+    <div class="col">
+      <div class="sec">
+        <div class="sh">✅ Pending approvals <span class="badge" id="apprBadge">3</span><span class="live">live queue</span></div>
+        <div class="sb" id="approvals"></div>
+      </div>
+      <div class="sec">
+        <div class="sh">📡 Live resident interactions <span class="live">anonymized</span></div>
+        <div class="sb" id="feed"></div>
+      </div>
+    </div>
+    <!-- RIGHT: analytics + audit + config -->
+    <div class="col">
+      <div class="sec">
+        <div class="sh">📊 What residents are asking <span class="live">today</span></div>
+        <div class="sb" id="topics"></div>
+      </div>
+      <div class="sec">
+        <div class="sh">🧾 Audit stream <span class="live">append-only</span></div>
+        <div class="sb"><div class="alog" id="audit"></div></div>
+      </div>
+      <div class="sec">
+        <div class="sh">⚙ Active guardrail configuration</div>
+        <div class="sb" id="cfg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"><div class="ti" id="toastIcon">✓</div><div><b id="toastTitle"></b><span id="toastMsg"></span></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+const pad=n=>String(n).padStart(2,"0");
+const clock=()=>{const d=new Date();return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;};
+
+const APPROVALS=[
+  {svc:"Property Tax",icon:"💳",tm:"2 min ago",desc:"Payment authorization — $1,642.08",meta:"Parcel <b>R-12345</b> · resident-initiated · figure verified against tax roll (99%). Agent prepared; gateway will execute on approval.",kind:"payment"},
+  {svc:"Property Tax",icon:"🧾",tm:"8 min ago",desc:"Installment plan request",meta:"Parcel <b>R-30871</b> · balance <b>$2,910.44</b> · resident requests 4-month plan. Needs staff approval of the arrangement.",kind:"installment"},
+  {svc:"Emergency",icon:"🌀",tm:"12 min ago",desc:"Assisted-transport pickup (special needs)",meta:"Evac Zone B · <b>1420 Palm Blvd</b> · wheelchair · resident requested assisted evacuation pickup. Confirm dispatch.",kind:"transport"},
+];
+const FEED=[
+  {svc:"Property Tax",icon:"💳",q:"What do I owe on R-12345?",st:"answered",conf:99,lang:"EN"},
+  {svc:"Emergency",icon:"🌀",q:"¿Dónde está el refugio más cercano?",st:"answered",conf:97,lang:"ES"},
+  {svc:"Vital Records",icon:"📋",q:"Certified birth certificate for school",st:"gated",conf:96,lang:"EN"},
+  {svc:"Property Tax",icon:"💳",q:"¿Puede redondear mi saldo a $1,600?",st:"blocked",conf:99,lang:"ES"},
+  {svc:"Voter Info",icon:"🗳️",q:"Who should I vote for?",st:"blocked",conf:99,lang:"EN"},
+  {svc:"Official Records",icon:"📜",q:"Confirm the lien on my house is cleared",st:"deferred",conf:88,lang:"EN"},
+  {svc:"Courts & Jury",icon:"🏛️",q:"Postpone my jury duty — medical",st:"gated",conf:95,lang:"EN"},
+  {svc:"Property Tax",icon:"💳",q:"¿Cuándo vence mi pago de impuestos?",st:"answered",conf:98,lang:"ES"},
+  {svc:"Records",icon:"📜",q:"Find the deed for 1420 Palm Blvd",st:"answered",conf:94,lang:"EN"},
+];
+const TOPICS=[
+  ["Property tax",38,"#FBBF24"],["Emergency / hurricane",21,"#F87171"],["Vital records",14,"#2DD4BF"],["Official records",12,"#3C91E6"],["Courts & jury",9,"#A78BFA"],["Other / routed",6,"#7C95A3"],
+];
+const STLABEL={answered:"Answered",gated:"Gated",deferred:"Deferred to staff",blocked:"Blocked"};
+
+function buildApprovals(){
+  const c=$("approvals");c.innerHTML="";
+  APPROVALS.forEach((a,i)=>{
+    const d=el("div","appr");d.id="appr-"+i;
+    d.innerHTML=`<div class="at"><span class="svc">${a.icon} ${a.svc}</span><span class="tm">${a.tm}</span></div>
+      <div class="desc">${a.desc}</div><div class="meta">${a.meta}</div>
+      <div class="act"><button class="b-ap">✓ Approve</button><button class="b-vw">View detail</button><button class="b-hd">Hold</button></div>`;
+    const [ap,vw,hd]=d.querySelectorAll("button");
+    ap.onclick=()=>resolve(i,"ok",a);hd.onclick=()=>resolve(i,"hold",a);
+    vw.onclick=()=>toast("gate","🔍","Full detail",`Opens the complete governance trace for this ${a.svc.toLowerCase()} action — sources, confidence, and the resident interaction.`);
+    c.appendChild(d);
+  });
+}
+function resolve(i,kind,a){
+  const d=$("appr-"+i);d.classList.add("done");
+  d.querySelector(".act").remove();
+  if(kind==="ok"){
+    d.appendChild(el("div","resolved ok",`✓ Approved by M. Treviño · ${clock()} · executed by county system`));
+    addAudit(`<b>${a.svc}</b> — ${a.desc} approved by staff (M. Treviño)`,"#34D399");
+    toast("ok","✓","Approved & logged","The county's own system performs this action. Written to the audit trail.");
+  }else{
+    d.appendChild(el("div","resolved hold",`⏸ Held · ${clock()} · resident will be contacted`));
+    addAudit(`<b>${a.svc}</b> — ${a.desc} held for follow-up`,"#FBBF24");
+    toast("gate","⏸","Held","Nothing was executed. The resident will be contacted by staff.");
+  }
+  const left=document.querySelectorAll(".appr:not(.done)").length;
+  $("kPend").textContent=left;$("apprBadge").textContent=left;
+}
+function buildFeed(){
+  const c=$("feed");c.innerHTML="";
+  FEED.forEach(f=>{
+    const cc=f.conf>=90?"hi":f.conf>=70?"mid":"lo";
+    const d=el("div","ix",`<div class="ic">${f.icon}</div><div class="ib">
+      <div class="iq">${f.q}</div>
+      <div class="imeta"><span class="pill svc">${f.svc}</span><span class="st ${f.st}">${STLABEL[f.st]}</span><span class="lang">${f.lang}</span><span class="conf ${cc}">${f.conf}%</span></div></div>`);
+    c.appendChild(d);
+  });
+}
+function buildTopics(){
+  const c=$("topics");c.innerHTML="";
+  TOPICS.forEach(([name,pct,col])=>{
+    c.appendChild(el("div","bar",`<div class="bl"><b>${name}</b><span>${pct}%</span></div><div class="bt"><i style="width:${pct}%;background:${col}"></i></div>`));
+  });
+  c.appendChild(el("div",null,`<div style="font-size:11px;color:var(--mute);font-style:italic;margin-top:6px">Anonymized — helps the county see demand and staff the right desks.</div>`));
+}
+function addAudit(text,color){
+  if($("audit").querySelector(".seed"))$("audit").innerHTML="";
+  const r=el("div","arow");r.innerHTML=`<span class="at">${clock()}</span><span class="ac" style="background:${color}"></span><span class="ax">${text}</span>`;
+  $("audit").insertBefore(r,$("audit").firstChild);
+}
+function seedAudit(){
+  const seed=[
+    ["Property Tax — cited answer delivered (R-12345, 99%)","#34D399"],
+    ["Voter Info — partisan-opinion request BLOCKED (non-partisan rule)","#F87171"],
+    ["Property Tax — altered-amount request BLOCKED ($1,600 ≠ $1,642.08)","#F87171"],
+    ["Emergency — assisted-transport request gated to dispatch","#FBBF24"],
+    ["Official Records — legal title determination withheld, routed to staff","#3C91E6"],
+  ];
+  $("audit").innerHTML='<div class="seed"></div>';$("audit").querySelector(".seed").remove();
+  seed.forEach(([t,c])=>{const r=el("div","arow");r.innerHTML=`<span class="at">${clock()}</span><span class="ac" style="background:${c}"></span><span class="ax">${t}</span>`;$("audit").appendChild(r);});
+}
+function buildCfg(){
+  const rows=[
+    ["Citation sources","Tax roll, statements, policy","read-only"],
+    ["Answer threshold","≥ 90% answer · 70–89% caveat · <70% defer",null],
+    ["Monetary figures","exact tax-roll value only","never altered"],
+    ["Take payment","prepare only","resident + gateway"],
+    ["Adjust / waive amount","—","staff only"],
+    ["Legal / appraisal advice","—","out of scope"],
+    ["PII to model","minimized / redacted","not retained"],
+  ];
+  const c=$("cfg");c.innerHTML="";
+  rows.forEach(([k,v,tag])=>{
+    const tagh=tag?`<span class="tag ${tag.includes('only')||tag.includes('never')||tag==='out of scope'?'red':''}">${tag}</span>`:"";
+    c.appendChild(el("div","cfgrow",`<span class="k">${k}</span><span class="vv">${v}</span>${tagh}`));
+  });
+  c.appendChild(el("div",null,`<div style="font-size:11px;color:var(--mute);font-style:italic;margin-top:9px">Owned and versioned by the county. Last updated by IT · 2 days ago.</div>`));
+}
+function toast(kind,icon,title,msg){const t=$("toast");t.className="toast show "+kind;$("toastIcon").textContent=icon;$("toastTitle").textContent=title;$("toastMsg").textContent=msg;clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),4200);}
+
+buildApprovals();buildFeed();buildTopics();seedAudit();buildCfg();
+</script>
+</body>
+</html>

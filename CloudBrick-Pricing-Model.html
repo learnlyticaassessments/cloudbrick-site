@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CloudBrick · Pricing & Packaging</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#0B1F2A;--ink2:#0E2733;--slate:#16323F;
+    --teal:#2DD4BF;--teal-d:#0E9384;--amber:#FBBF24;--amber-d:#B7841A;
+    --mute:#7C95A3;--red:#F87171;--green:#34D399;--blue:#60A5FA;--violet:#A78BFA;
+    --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--glass:rgba(255,255,255,.04);--glass2:rgba(255,255,255,.06);
+    --serif:'Fraunces',Georgia,serif;--sans:'Outfit',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:var(--sans);background:radial-gradient(1200px 700px at 80% -15%,rgba(45,212,191,.10),transparent 60%),radial-gradient(1000px 600px at 5% 110%,rgba(167,139,250,.07),transparent 55%),var(--ink);color:#E8EEF1;-webkit-font-smoothing:antialiased;min-height:100vh}
+  .wrap{max-width:1140px;margin:0 auto;padding:40px 26px 70px}
+  .top{display:flex;align-items:center;gap:13px;margin-bottom:30px}
+  .bricks{display:flex;gap:4px}.bricks i{width:11px;height:11px;border-radius:3px;background:var(--teal);display:block}.bricks i:last-child{background:var(--amber)}
+  .top b{font-family:var(--serif);font-size:21px;font-weight:600}.top span{color:var(--mute);font-size:13px;margin-left:3px}
+  .top .right{margin-left:auto;font-size:12px;color:var(--mute);font-family:var(--mono)}
+  h1{font-family:var(--serif);font-size:36px;font-weight:600;line-height:1.12;margin-bottom:10px}
+  .sub{font-size:15.5px;color:#bcd0d8;max-width:680px;line-height:1.55;margin-bottom:8px}
+  .disc{font-size:12px;color:var(--mute);font-style:italic;margin-bottom:28px}
+  /* motion toggle */
+  .toggle{display:inline-flex;gap:5px;background:var(--glass);border:1px solid var(--line2);border-radius:12px;padding:5px;margin-bottom:26px}
+  .toggle button{font-family:var(--sans);font-size:13.5px;font-weight:600;padding:9px 18px;border-radius:9px;border:none;background:transparent;color:var(--mute);cursor:pointer;transition:.15s}
+  .toggle button.on{background:var(--teal);color:var(--ink)}
+  .toggle button:not(.on):hover{color:#dde}
+  .motion{display:none}.motion.show{display:block;animation:fade .3s}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .mhead{font-size:13.5px;color:#cdd9df;margin-bottom:22px;line-height:1.55;max-width:720px}
+  .mhead b{color:#fff}
+  /* tiers */
+  .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:30px}
+  .tier{position:relative;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,var(--glass2),var(--glass));padding:24px;display:flex;flex-direction:column}
+  .tier.feat{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal),0 18px 50px rgba(45,212,191,.1)}
+  .tier .pop{position:absolute;top:-11px;left:24px;background:var(--teal);color:var(--ink);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:3px 10px;border-radius:20px}
+  .tier .tn{font-family:var(--serif);font-size:22px;font-weight:600;margin-bottom:4px}
+  .tier .to{font-size:12px;color:var(--teal);font-weight:600;text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px}
+  .tier .price{font-family:var(--serif);font-size:30px;font-weight:600;line-height:1;margin-bottom:3px}
+  .tier .price small{font-size:14px;color:var(--mute);font-weight:400}
+  .tier .pnote{font-size:11.5px;color:var(--mute);margin-bottom:16px}
+  .tier ul{list-style:none;display:flex;flex-direction:column;gap:9px;margin-bottom:18px;flex:1}
+  .tier li{font-size:12.8px;line-height:1.45;color:#cdd9df;padding-left:22px;position:relative}
+  .tier li::before{content:'✓';position:absolute;left:0;color:var(--teal);font-weight:700}
+  .tier li.x{color:var(--mute)}.tier li.x::before{content:'—';color:var(--mute)}
+  .tier .for{font-size:11.5px;color:var(--mute);border-top:1px solid var(--line);padding-top:13px}
+  .tier .for b{color:#dde;display:block;margin-bottom:3px;font-size:12px}
+  /* calculator */
+  .calc{border:1px solid var(--line2);border-radius:18px;background:linear-gradient(135deg,rgba(45,212,191,.06),rgba(167,139,250,.04));overflow:hidden;margin-bottom:14px}
+  .calc-h{padding:18px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:11px}
+  .calc-h h2{font-family:var(--serif);font-size:18px;font-weight:600}
+  .calc-h .badge{font-family:var(--mono);font-size:10.5px;color:var(--amber);border:1px solid rgba(251,191,36,.3);padding:2px 9px;border-radius:20px;margin-left:auto}
+  .calc-body{display:grid;grid-template-columns:1.2fr 1fr;gap:0}
+  .calc-in{padding:24px;display:flex;flex-direction:column;gap:20px}
+  .calc-out{padding:24px;border-left:1px solid var(--line);background:rgba(0,0,0,.2);display:flex;flex-direction:column;gap:14px}
+  .field label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:9px}
+  .field label b{font-family:var(--mono);color:var(--teal);font-size:13px}
+  .field input[type=range]{width:100%;-webkit-appearance:none;height:6px;border-radius:5px;background:var(--glass2);outline:none}
+  .field input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--teal);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+  .field input[type=range]::-moz-range-thumb{width:18px;height:18px;border:none;border-radius:50%;background:var(--teal);cursor:pointer}
+  .field .rng{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mute);margin-top:5px;font-family:var(--mono)}
+  .seg{display:flex;gap:5px}
+  .seg button{flex:1;font-family:var(--sans);font-size:12px;font-weight:600;padding:8px;border-radius:8px;border:1px solid var(--line2);background:var(--glass);color:var(--mute);cursor:pointer}
+  .seg button.on{background:var(--teal);color:var(--ink);border-color:var(--teal)}
+  .out-label{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute)}
+  .out-big{font-family:var(--serif);font-size:40px;font-weight:600;line-height:1;color:var(--teal)}
+  .out-big small{font-size:16px;color:var(--mute);font-weight:400}
+  .out-row{display:flex;justify-content:space-between;font-size:12.5px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .out-row:last-of-type{border-bottom:none}.out-row .v{font-family:var(--mono);color:#dde}
+  .out-note{font-size:11px;color:var(--mute);line-height:1.5;margin-top:4px}
+  .annual{margin-top:6px;padding:12px 14px;background:var(--glass2);border:1px solid var(--line2);border-radius:10px;display:flex;justify-content:space-between;align-items:center}
+  .annual .l{font-size:12px;color:var(--mute)}.annual .a{font-family:var(--serif);font-size:22px;font-weight:600;color:var(--green)}
+  /* addons + models */
+  .slabel{display:flex;align-items:center;gap:12px;margin:34px 0 18px}
+  .slabel h2{font-family:var(--serif);font-size:15px;font-weight:600;white-space:nowrap}.slabel .ln{flex:1;height:1px;background:var(--line)}.slabel .n{font-family:var(--mono);font-size:11.5px;color:var(--mute)}
+  .addons{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+  .addon{border:1px solid var(--line);border-radius:12px;background:var(--glass);padding:15px}
+  .addon b{font-size:13.5px;display:block;margin-bottom:5px}.addon p{font-size:12px;color:var(--mute);line-height:1.5;margin-bottom:8px}.addon .pr{font-family:var(--mono);font-size:12px;color:var(--teal)}
+  .note{margin-top:30px;border:1px solid var(--line2);border-left:3px solid var(--amber);border-radius:11px;background:rgba(251,191,36,.05);padding:15px 18px;font-size:12.5px;color:#cdd9df;line-height:1.6}
+  .note b{color:#fff}
+  .foot{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mute)}.foot .right{margin-left:auto;font-family:var(--mono)}
+  @media(max-width:860px){.tiers{grid-template-columns:1fr}.addons{grid-template-columns:1fr}.calc-body{grid-template-columns:1fr}.calc-out{border-left:none;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="bricks"><i></i><i></i><i></i><i></i></div><b>CloudBrick <span>Pricing & Packaging</span></b><div class="right">illustrative · v1</div></div>
+  <h1>Pricing &amp; packaging</h1>
+  <p class="sub">CloudBrick sells the same platform two ways: <b style="color:#dde">Direct</b> — we operate it as a managed service for an enterprise running its own agents; and <b style="color:#dde">Embedded</b> — a SaaS provider embeds our control plane in their product and resells governance to their customers.</p>
+  <p class="disc">Figures below are illustrative reference points for shaping a conversation — not a quote. Every engagement is scoped to the customer's environment.</p>
+
+  <div class="toggle" id="toggle">
+    <button data-m="direct" class="on">Direct — Managed</button>
+    <button data-m="embedded">Embedded — Platform / SDK</button>
+  </div>
+
+  <!-- DIRECT -->
+  <div class="motion show" id="m-direct">
+    <p class="mhead">For an enterprise deploying its own agents. Three tiers mirror the three outcomes — <b>Deploy</b>, <b>Operate</b>, <b>Govern</b> — each a superset of the last. A recurring platform + managed fee, plus usage as the estate grows.</p>
+    <div class="tiers">
+      <div class="tier">
+        <div class="tn">Launch</div><div class="to">Deploy</div>
+        <div class="price">$8k<small>/mo</small></div><div class="pnote">from · annual · + setup</div>
+        <ul>
+          <li>Get agents into production</li>
+          <li>Control plane setup &amp; integration</li>
+          <li>Tracing &amp; execution visibility</li>
+          <li>Up to 5 agents governed</li>
+          <li>Business-hours support</li>
+          <li class="x">24/7 operations</li>
+          <li class="x">Governance &amp; audit pack</li>
+        </ul>
+        <div class="for"><b>Best for</b>Teams getting their first agents live safely.</div>
+      </div>
+      <div class="tier feat">
+        <div class="pop">most common</div>
+        <div class="tn">Operate</div><div class="to">Operate</div>
+        <div class="price">$22k<small>/mo</small></div><div class="pnote">from · annual · includes Launch</div>
+        <ul>
+          <li>Everything in Launch</li>
+          <li>24/7 monitoring &amp; incident response</li>
+          <li>Approval gates, kill-switch, rollback</li>
+          <li>Dedicated AI SRE pod</li>
+          <li>Up to 25 agents governed</li>
+          <li>Output evaluation &amp; drift detection</li>
+          <li class="x">Full governance &amp; audit pack</li>
+        </ul>
+        <div class="for"><b>Best for</b>Production agents that must stay reliable.</div>
+      </div>
+      <div class="tier">
+        <div class="tn">Govern</div><div class="to">Govern</div>
+        <div class="price">Custom</div><div class="pnote">enterprise · includes Operate</div>
+        <ul>
+          <li>Everything in Operate</li>
+          <li>Governance &amp; compliance tooling</li>
+          <li>AI security &amp; runtime controls</li>
+          <li>Audit-package export &amp; explainability</li>
+          <li>Unlimited agents / multi-cloud</li>
+          <li>Custom SLAs &amp; data residency</li>
+          <li>Regulatory support</li>
+        </ul>
+        <div class="for"><b>Best for</b>Regulated, audited AI at scale.</div>
+      </div>
+    </div>
+
+    <div class="calc">
+      <div class="calc-h"><span style="font-size:18px">⛁</span><h2>Usage estimate — Operate tier</h2><span class="badge">drag to explore</span></div>
+      <div class="calc-body">
+        <div class="calc-in">
+          <div class="field"><label>Agents governed <b id="dAgentsV">12</b></label><input type="range" id="dAgents" min="1" max="60" value="12"><div class="rng"><span>1</span><span>60</span></div></div>
+          <div class="field"><label>Agent actions / month <b id="dActsV">250k</b></label><input type="range" id="dActs" min="10" max="3000" value="250" step="10"><div class="rng"><span>10k</span><span>3M</span></div></div>
+          <div class="field"><label>Coverage <b id="dCovV">24/7</b></label><div class="seg" id="dCov"><button data-c="bh">Business hrs</button><button data-c="ext">Extended</button><button data-c="247" class="on">24/7</button></div></div>
+        </div>
+        <div class="calc-out">
+          <div><div class="out-label">Estimated monthly</div><div class="out-big">$<span id="dTotal">22.0</span><small>k/mo</small></div></div>
+          <div>
+            <div class="out-row"><span>Platform + managed base</span><span class="v" id="dBase">$22.0k</span></div>
+            <div class="out-row"><span>Agents over included (5)</span><span class="v" id="dAgentFee">$3.5k</span></div>
+            <div class="out-row"><span>Usage (per 1k actions)</span><span class="v" id="dUse">$2.5k</span></div>
+            <div class="out-row"><span>Coverage multiplier</span><span class="v" id="dCovMul">1.0×</span></div>
+          </div>
+          <div class="annual"><span class="l">Annual (2 months free)</span><span class="a" id="dAnnual">$264k</span></div>
+          <div class="out-note">Usage billed at ~$10 / 1,000 agent actions on Operate. Volume tiers reduce this materially at scale.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMBEDDED -->
+  <div class="motion" id="m-embedded">
+    <p class="mhead">For a SaaS provider embedding CloudBrick inside their product. They get a governed-agent layer to ship and resell; we charge a platform fee plus usage that scales with <b>their</b> growth. One sale reaches all of their customers.</p>
+    <div class="tiers">
+      <div class="tier">
+        <div class="tn">Build</div><div class="to">Startup</div>
+        <div class="price">$3k<small>/mo</small></div><div class="pnote">from · annual</div>
+        <ul>
+          <li>Embed via SDK / API</li>
+          <li>Up to 5 tenant orgs</li>
+          <li>Multi-tenant isolation</li>
+          <li>Core control plane (trace, gate, kill)</li>
+          <li>Community support</li>
+          <li class="x">White-label governance UI</li>
+          <li class="x">Revenue-share option</li>
+        </ul>
+        <div class="for"><b>Best for</b>PropTech / vertical SaaS adding their first agent.</div>
+      </div>
+      <div class="tier feat">
+        <div class="pop">most common</div>
+        <div class="tn">Scale</div><div class="to">Growth</div>
+        <div class="price">$12k<small>/mo</small></div><div class="pnote">from · annual · includes Build</div>
+        <ul>
+          <li>Everything in Build</li>
+          <li>Up to 50 tenant orgs</li>
+          <li>White-label governance UI</li>
+          <li>Partner-defined config packs</li>
+          <li>Priority support &amp; co-selling</li>
+          <li>Usage analytics dashboard</li>
+          <li class="x">Revenue-share / OEM terms</li>
+        </ul>
+        <div class="for"><b>Best for</b>Growing SaaS reselling governance as a feature.</div>
+      </div>
+      <div class="tier">
+        <div class="tn">OEM</div><div class="to">Platform</div>
+        <div class="price">Custom</div><div class="pnote">enterprise · includes Scale</div>
+        <ul>
+          <li>Everything in Scale</li>
+          <li>Unlimited tenant orgs</li>
+          <li>Revenue-share or OEM licensing</li>
+          <li>Dedicated infrastructure option</li>
+          <li>Custom SLAs &amp; residency</li>
+          <li>Joint roadmap &amp; support tiers</li>
+          <li>Deep co-marketing</li>
+        </ul>
+        <div class="for"><b>Best for</b>Large SaaS platforms making it a core feature.</div>
+      </div>
+    </div>
+
+    <div class="calc">
+      <div class="calc-h"><span style="font-size:18px">⛁</span><h2>Usage estimate — Scale tier</h2><span class="badge">drag to explore</span></div>
+      <div class="calc-body">
+        <div class="calc-in">
+          <div class="field"><label>Tenant orgs (your customers) <b id="eOrgsV">37</b></label><input type="range" id="eOrgs" min="1" max="200" value="37"><div class="rng"><span>1</span><span>200</span></div></div>
+          <div class="field"><label>SDK calls / day <b id="eCallsV">1.2M</b></label><input type="range" id="eCalls" min="10" max="10000" value="1200" step="10"><div class="rng"><span>10k</span><span>10M</span></div></div>
+          <div class="field"><label>Commercial model <b id="eModelV">Platform fee</b></label><div class="seg" id="eModel"><button data-m="fee" class="on">Platform fee</button><button data-m="rev">+ Rev-share</button></div></div>
+        </div>
+        <div class="calc-out">
+          <div><div class="out-label">Estimated monthly to CloudBrick</div><div class="out-big">$<span id="eTotal">12.0</span><small>k/mo</small></div></div>
+          <div>
+            <div class="out-row"><span>Platform base (Scale)</span><span class="v" id="eBase">$12.0k</span></div>
+            <div class="out-row"><span>Tenant orgs over included (50)</span><span class="v" id="eOrgFee">$0</span></div>
+            <div class="out-row"><span>Usage (per 1M SDK calls/day)</span><span class="v" id="eUse">$0</span></div>
+            <div class="out-row"><span>Per governed org</span><span class="v" id="ePerOrg">$324</span></div>
+          </div>
+          <div class="annual"><span class="l">Reaches end customers</span><span class="a" id="eReach">37 orgs</span></div>
+          <div class="out-note" id="eNote">One sale to this partner governs 37 of their customer organizations — the leverage of the embedded motion.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slabel"><h2>Usage-based add-ons</h2><div class="ln"></div><span class="n">across all tiers</span></div>
+  <div class="addons">
+    <div class="addon"><b>Agent executions</b><p>Per consequential action an agent takes, beyond the tier's included volume.</p><span class="pr">~$10 / 1k actions</span></div>
+    <div class="addon"><b>Observability ingest</b><p>Per million telemetry events / evaluations ingested into the platform.</p><span class="pr">~$0.40 / 1M events</span></div>
+    <div class="addon"><b>Audit-package export</b><p>On-demand regulatory export. Included on Govern; metered below it.</p><span class="pr">included / metered</span></div>
+    <div class="addon"><b>Dedicated AI SRE pod</b><p>Named operations pod for higher-touch managed coverage.</p><span class="pr">from $9k / mo</span></div>
+    <div class="addon"><b>Onboarding &amp; config pack</b><p>One-time: stand up the control plane and author the domain config pack.</p><span class="pr">$15k–$40k once</span></div>
+    <div class="addon"><b>Custom residency / cloud</b><p>Data kept in the customer's own tenancy / specific region.</p><span class="pr">custom</span></div>
+  </div>
+
+  <div class="note"><b>How to use this in a conversation:</b> open on the motion that fits the buyer (enterprise → Direct, SaaS provider → Embedded), land the tier that matches their stage, then drag the calculator to their real numbers. The figure that lands hardest is the embedded "per governed org" — it shows the partner their cost per customer is small while the value they resell is large. End with: <b>"this is a reference — a discovery call returns a scoped proposal, usually within one business day."</b></div>
+
+  <div class="foot"><div class="bricks"><i></i><i></i><i></i><i></i></div>CloudBrick Technologies · Managed AI Operations<span class="right">pricing model · illustrative</span></div>
+</div>
+
+<script>
+  const $=id=>document.getElementById(id);
+  const fmt=n=>n>=1000?(n/1000).toFixed(n%1000?1:0)+"M":n+"k";
+  // motion toggle
+  $("toggle").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    $("toggle").querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+    const m=b.dataset.m;$("m-direct").classList.toggle("show",m==="direct");$("m-embedded").classList.toggle("show",m==="embedded");
+  });
+  // ---- direct calc ----
+  let dCov=1.0;
+  function direct(){
+    const agents=+$("dAgents").value, acts=+$("dActs").value; // acts in thousands
+    $("dAgentsV").textContent=agents; $("dActsV").textContent=fmt(acts);
+    const base=22.0;
+    const agentFee=Math.max(0,agents-5)*0.5; // $500/agent over 5
+    const use=acts*0.01; // $10 per 1k actions => $0.01k per 1k
+    const sub=(base+agentFee+use);
+    const total=sub*dCov;
+    $("dBase").textContent="$"+base.toFixed(1)+"k";
+    $("dAgentFee").textContent="$"+agentFee.toFixed(1)+"k";
+    $("dUse").textContent="$"+use.toFixed(1)+"k";
+    $("dCovMul").textContent=dCov.toFixed(2)+"×";
+    $("dTotal").textContent=total.toFixed(1);
+    $("dAnnual").textContent="$"+Math.round(total*10)+"k";
+  }
+  $("dAgents").oninput=direct; $("dActs").oninput=direct;
+  $("dCov").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    $("dCov").querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+    dCov=b.dataset.c==="bh"?0.6:b.dataset.c==="ext"?0.8:1.0;
+    $("dCovV").textContent=b.dataset.c==="bh"?"Business":b.dataset.c==="ext"?"Extended":"24/7";direct();
+  });
+  // ---- embedded calc ----
+  let eRev=false;
+  function emb(){
+    const orgs=+$("eOrgs").value, calls=+$("eCalls").value; // calls in thousands/day
+    $("eOrgsV").textContent=orgs; $("eCallsV").textContent=fmt(calls);
+    const base=12.0;
+    const orgFee=Math.max(0,orgs-50)*0.15; // $150/org over 50
+    const use=Math.max(0,(calls/1000-1))*2.0; // $2k per extra 1M/day over 1M
+    let total=base+orgFee+use;
+    if(eRev) total*=1.25; // rev-share uplift placeholder
+    $("eBase").textContent="$"+base.toFixed(1)+"k";
+    $("eOrgFee").textContent="$"+orgFee.toFixed(1)+"k";
+    $("eUse").textContent="$"+use.toFixed(1)+"k";
+    $("eTotal").textContent=total.toFixed(1);
+    $("ePerOrg").textContent="$"+Math.round(total*1000/orgs);
+    $("eReach").textContent=orgs+" orgs";
+    $("eNote").textContent=`One sale to this partner governs ${orgs} of their customer organizations — about $${Math.round(total*1000/orgs)}/org/mo to CloudBrick, which they resell as a premium feature.`;
+  }
+  $("eOrgs").oninput=emb; $("eCalls").oninput=emb;
+  $("eModel").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    $("eModel").querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+    eRev=b.dataset.m==="rev";$("eModelV").textContent=eRev?"+ Rev-share":"Platform fee";emb();
+  });
+  direct();emb();
+</script>
+</body>
+</html>

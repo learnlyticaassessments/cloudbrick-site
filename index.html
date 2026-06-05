@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CloudBrick — Demos, Documents & Customer Package</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#0B1F2A;--ink2:#0E2733;--slate:#16323F;--teal:#2DD4BF;--teal-d:#0E9384;
+    --amber:#FBBF24;--amber-d:#B7841A;--cloud:#F4F7F8;--mute:#7C95A3;--mute2:#5B7180;
+    --gov:#1B4D8C;--gov-l:#3C91E6;--green:#34D399;--violet:#A78BFA;--blue:#60A5FA;--pink:#EC4899;
+    --line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);--glass:rgba(255,255,255,.04);--glass2:rgba(255,255,255,.07);
+    --serif:'Fraunces',Georgia,serif;--sans:'Outfit',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:var(--sans);background:radial-gradient(1200px 700px at 82% -10%,rgba(60,145,230,.13),transparent 60%),radial-gradient(1000px 650px at 0% 100%,rgba(45,212,191,.08),transparent 55%),var(--ink);color:#E8EEF1;-webkit-font-smoothing:antialiased;min-height:100vh}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+  .nav{position:sticky;top:0;z-index:40;background:rgba(11,31,42,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .navin{max-width:1140px;margin:0 auto;padding:13px 24px;display:flex;align-items:center;gap:11px}
+  .logo{display:flex;align-items:center;gap:10px}
+  .bricks{display:flex;gap:4px}.bricks i{width:13px;height:13px;border-radius:3px;background:var(--teal)}.bricks i:last-child{background:var(--amber)}
+  .logo b{font-family:var(--serif);font-size:17px;font-weight:600}
+  .navlinks{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .navlinks a{font-size:12.5px;color:var(--mute);text-decoration:none;padding:7px 12px;border-radius:8px}
+  .navlinks a:hover{color:#fff;background:var(--glass2)}
+  header{padding:54px 0 30px;text-align:center}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--teal);margin-bottom:14px}
+  header h1{font-family:var(--serif);font-size:40px;font-weight:600;line-height:1.1;max-width:760px;margin:0 auto}
+  header h1 .g{background:linear-gradient(100deg,var(--teal),var(--gov-l));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  header p{color:#aab8c0;font-size:16px;max-width:640px;margin:16px auto 0;line-height:1.6}
+  .tagline{margin-top:14px;font-family:var(--serif);font-style:italic;font-size:15px;color:var(--teal)}
+  .sec{margin-top:46px}
+  .sl{display:flex;align-items:baseline;gap:13px;margin-bottom:6px}
+  .sl h2{font-family:var(--serif);font-size:23px;font-weight:600}
+  .sl .c{font-family:var(--mono);font-size:12px;color:var(--mute)}
+  .sl .ln{flex:1;height:1px;background:var(--line2);align-self:center}
+  .sdesc{color:var(--mute);font-size:13.5px;margin-bottom:18px;max-width:760px;line-height:1.55}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+  .cards.two{grid-template-columns:repeat(2,1fr)}
+  .card{position:relative;display:block;text-decoration:none;color:inherit;background:linear-gradient(180deg,#10303f,#0c2531);border:1px solid var(--line);border-radius:15px;padding:20px;transition:.16s;overflow:hidden}
+  .card::before{content:'';position:absolute;inset:0 0 auto 0;height:3px;background:var(--ac,var(--teal))}
+  .card:hover{transform:translateY(-3px);border-color:var(--ac,var(--teal));box-shadow:0 16px 40px rgba(0,0,0,.4)}
+  .card .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;margin-bottom:13px;background:color-mix(in srgb,var(--ac,var(--teal)) 16%,transparent)}
+  .card h3{font-family:var(--serif);font-size:17px;font-weight:600;line-height:1.2}
+  .card .aud{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ac,var(--teal));margin:5px 0 7px}
+  .card p{font-size:12.5px;color:#a3b4bc;line-height:1.5}
+  .card .go{margin-top:12px;font-size:12px;font-weight:600;color:var(--ac,var(--teal));display:flex;align-items:center;gap:6px}
+  .card .go::after{content:'\2192';transition:.16s}.card:hover .go::after{transform:translateX(4px)}
+  .card .tag{position:absolute;top:16px;right:16px;font-size:9px;font-weight:700;letter-spacing:.5px;background:var(--glass2);border:1px solid var(--line2);border-radius:10px;padding:3px 8px;color:var(--mute)}
+  .docs{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+  .docs.three{grid-template-columns:repeat(3,1fr)}
+  .doc{display:flex;align-items:center;gap:13px;text-decoration:none;color:inherit;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:13px 15px;transition:.14s}
+  .doc:hover{border-color:var(--gov-l);background:var(--glass2)}
+  .doc .di{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;flex:none;font-family:var(--mono);font-weight:600;font-size:10.5px}
+  .doc b{font-size:13px;display:block;line-height:1.2}.doc small{font-size:11px;color:var(--mute)}
+  .doc .alt{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--mute);border:1px solid var(--line2);border-radius:6px;padding:2px 7px;text-decoration:none}
+  .doc .alt:hover{color:#fff;border-color:var(--gov-l)}
+  .flag{background:linear-gradient(110deg,rgba(27,77,140,.28),rgba(45,212,191,.08));border:1px solid rgba(60,145,230,.3);border-radius:18px;padding:24px 26px;margin-top:18px}
+  .flag .ft{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+  .flag .pill{font-family:var(--mono);font-size:10px;background:var(--gov);color:#fff;padding:3px 10px;border-radius:11px;letter-spacing:.5px}
+  .flag h3{font-family:var(--serif);font-size:20px;font-weight:600}
+  .flag p{color:#bcd0d8;font-size:13.5px;margin:6px 0 0;line-height:1.55;max-width:820px}
+  .flag .row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .flag .b{text-decoration:none;font-size:13px;font-weight:600;padding:10px 16px;border-radius:9px}
+  .b-primary{background:linear-gradient(180deg,var(--teal),var(--teal-d));color:var(--ink)}
+  .b-ghost{border:1.5px solid var(--line2);color:#cde;background:transparent}
+  .deploy{margin-top:46px;background:var(--glass);border:1px solid var(--line2);border-radius:16px;padding:22px 24px}
+  .deploy h2{font-family:var(--serif);font-size:18px;margin-bottom:12px;display:flex;align-items:center;gap:9px}
+  .deploy ol{margin:0 0 0 20px;color:#bcd0d8;font-size:13.5px;line-height:1.8}
+  .deploy code{font-family:var(--mono);font-size:12px;background:#06121a;border:1px solid var(--line);border-radius:5px;padding:1px 7px;color:var(--teal)}
+  .deploy .note{font-size:12px;color:var(--mute);margin-top:12px;font-style:italic;line-height:1.55}
+  footer{margin:46px 0 40px;padding-top:20px;border-top:1px solid var(--line);color:var(--mute);font-size:12px;line-height:1.7;text-align:center}
+  footer b{color:var(--teal)}
+  @media(max-width:860px){.cards,.cards.two,.docs,.docs.three{grid-template-columns:1fr}header h1{font-size:30px}.navlinks{display:none}}
+</style>
+</head>
+<body>
+<div class="nav"><div class="navin">
+  <div class="logo"><div class="bricks"><i></i><i></i><i></i><i></i></div><b>CloudBrick</b></div>
+  <div class="navlinks">
+    <a href="#demos">Demos</a><a href="#sample">Sample County</a><a href="#sales">Sales</a><a href="#technical">Technical</a><a href="#discovery">Discovery</a><a href="#deploy">Deploy</a>
+  </div>
+</div></div>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Managed AI operations</div>
+    <h1>The governed control plane for <span class="g">enterprise AI agents</span></h1>
+    <p>Everything in one place — interactive product demos, the full sales and technical library, our flagship customer package for Sample County, and the discovery tools to qualify the next one.</p>
+    <div class="tagline">Helpful agents. Human control. Every action governed and audited.</div>
+  </header>
+
+  <div class="sec" id="demos">
+    <div class="sl"><h2>Product demos</h2><span class="c">interactive · open in a browser</span><span class="ln"></span></div>
+    <p class="sdesc">Self-contained, clickable demonstrations of the CloudBrick platform across domains. No install — each opens in a browser.</p>
+    <div class="cards">
+      <a class="card" style="--ac:#2DD4BF" href="CloudBrick-AgentOps-Console.html"><span class="tag">flagship</span><div class="ic">🛰️</div><h3>AgentOps Console</h3><div class="aud">The core platform</div><p>Monitor, govern, and control fleets of AI agents — the central operations view.</p><div class="go">Open console</div></a>
+      <a class="card" style="--ac:#A78BFA" href="CloudBrick-Observability-Governance-Console.html"><div class="ic">📊</div><h3>Observability &amp; Governance</h3><div class="aud">Oversight</div><p>Traces, evaluations, policy enforcement, and the audit trail for every agent action.</p><div class="go">Open console</div></a>
+      <a class="card" style="--ac:#F87171" href="CloudBrick-AI-Security-Console.html"><div class="ic">🔒</div><h3>AI Security Console</h3><div class="aud">Protection</div><p>Prompt-injection defense, data-leak prevention, and guardrail management.</p><div class="go">Open console</div></a>
+      <a class="card" style="--ac:#3C91E6" href="CloudBrick-Agent-Platform-AnyDomain.html"><div class="ic">🧩</div><h3>Agent Platform — Any Domain</h3><div class="aud">Configurable</div><p>The same governed engine, configured for any industry or use case.</p><div class="go">Open platform</div></a>
+      <a class="card" style="--ac:#FBBF24" href="CloudBrick-RealEstate-AgentOps-Console.html"><div class="ic">🏢</div><h3>Real Estate AgentOps</h3><div class="aud">Domain example</div><p>The platform tuned for real-estate operations and workflows.</p><div class="go">Open console</div></a>
+      <a class="card" style="--ac:#34D399" href="CloudBrick-SupplyChain-AgentOps-Console.html"><div class="ic">🚚</div><h3>Supply Chain AgentOps</h3><div class="aud">Domain example</div><p>Governed agents for supply-chain visibility and exception handling.</p><div class="go">Open console</div></a>
+      <a class="card" style="--ac:#60A5FA" href="CloudBrick-CloudManagedServices-Console.html"><div class="ic">☁️</div><h3>Cloud Managed Services</h3><div class="aud">FinOps</div><p>The cloud-operations and cost-optimization side of CloudBrick.</p><div class="go">Open console</div></a>
+      <a class="card" style="--ac:#EC4899" href="CloudBrick-Pricing-Model.html"><div class="ic">💲</div><h3>Pricing Model</h3><div class="aud">Commercial</div><p>Interactive pricing and the staged subscription model.</p><div class="go">Open model</div></a>
+      <a class="card" style="--ac:#2DD4BF" href="CloudBrick-Portfolio-Interactive.html"><div class="ic">🗂️</div><h3>Interactive Portfolio</h3><div class="aud">Overview</div><p>A guided tour of the full product and services portfolio.</p><div class="go">Open portfolio</div></a>
+    </div>
+    <p class="sdesc" style="margin-top:14px">Also available: <a href="CloudBrick-Website.html" style="color:var(--teal-d)">the CloudBrick website</a> and <a href="CloudBrick-Showcase-Launcher.html" style="color:var(--teal-d)">the showcase launcher</a>.</p>
+  </div>
+
+  <div class="sec" id="sample">
+    <div class="sl"><h2>Flagship customer — Sample County</h2><span class="c">a full proof-of-concept</span><span class="ln"></span></div>
+    <p class="sdesc">A complete, real-world application of the platform: a bilingual AI services agent for a Gulf-Coast county government, with resident and county-staff experiences, a live architecture demo, and the full proposal package.</p>
+    <div class="flag">
+      <div class="ft"><span class="pill">START HERE</span><h3>The Sample County package</h3></div>
+      <p>Five interactive demos and ten documents, with their own launcher and a suggested 10-minute meeting flow. This is the model for how every customer engagement is packaged.</p>
+      <div class="row">
+        <a class="b b-primary" href="Sample-County-START-HERE.html">Open the Sample County hub →</a>
+        <a class="b b-ghost" href="Sample-County-Resident-Mobile.html">Resident mobile app</a>
+        <a class="b b-ghost" href="Sample-County-Staff-Console.html">Staff console</a>
+        <a class="b b-ghost" href="Sample-County-Tax-Pilot-POC.html">Architecture in motion</a>
+      </div>
+    </div>
+    <div class="cards" style="margin-top:15px">
+      <a class="card" style="--ac:#3C91E6" href="Sample-County-Resident-Portal.html"><div class="ic">💬</div><h3>Resident portal</h3><div class="aud">What a resident sees</div><p>Warm, bilingual (EN/ES), accessible self-service with official sources.</p><div class="go">Open</div></a>
+      <a class="card" style="--ac:#2DD4BF" href="Sample-County-Resident-Mobile.html"><div class="ic">📱</div><h3>Resident mobile app</h3><div class="aud">How users actually use it</div><p>Mobile-first, installable PWA — the phone experience.</p><div class="go">Open</div></a>
+      <a class="card" style="--ac:#FBBF24" href="Sample-County-Staff-Console.html"><div class="ic">🛡️</div><h3>Staff console</h3><div class="aud">What the county controls</div><p>Approvals, audit stream, analytics, and the guardrail config.</p><div class="go">Open</div></a>
+      <a class="card" style="--ac:#2DD4BF" href="Sample-County-Tax-Pilot-POC.html"><div class="ic">🏗️</div><h3>Architecture in motion</h3><div class="aud">How it works</div><p>Run a tax query through the real layers — read-only, grounded, gated.</p><div class="go">Open</div></a>
+      <a class="card" style="--ac:#A78BFA" href="Sample-County-AI-Services-POC.html"><div class="ic">🗂️</div><h3>All services demo</h3><div class="aud">Full breadth</div><p>Nine services, bilingual, with the value-added capabilities.</p><div class="go">Open</div></a>
+    </div>
+  </div>
+
+  <div class="sec" id="sales">
+    <div class="sl"><h2>Sales &amp; commercial library</h2><span class="c">documents</span><span class="ln"></span></div>
+    <p class="sdesc">The materials for winning the deal — portfolio, pitch, partner program, and the Sample County meeting set.</p>
+    <div class="docs three">
+      <a class="doc" href="CloudBrick-Portfolio.pdf"><div class="di" style="background:rgba(45,212,191,.16);color:#2DD4BF">PDF</div><div><b>Services Portfolio</b><small>The full offering</small></div><a class="alt" href="CloudBrick-Portfolio.docx">Word</a></a>
+      <a class="doc" href="CloudBrick-Portfolio-MasterDeck.pptx"><div class="di" style="background:rgba(251,191,36,.16);color:#FBBF24">PPT</div><div><b>Portfolio Master Deck</b><small>15 slides</small></div></a>
+      <a class="doc" href="CloudBrick-Pitch-Deck.pptx"><div class="di" style="background:rgba(251,191,36,.16);color:#FBBF24">PPT</div><div><b>Pitch Deck</b><small>The core pitch</small></div></a>
+      <a class="doc" href="CloudBrick-Investor-Deck.pptx"><div class="di" style="background:rgba(251,191,36,.16);color:#FBBF24">PPT</div><div><b>Investor Deck</b><small>15 slides</small></div></a>
+      <a class="doc" href="CloudBrick-SaaS-OnePager.pdf"><div class="di" style="background:rgba(45,212,191,.16);color:#2DD4BF">PDF</div><div><b>SaaS One-Pager</b><small>Leave-behind</small></div></a>
+      <a class="doc" href="CloudBrick-CMS-OnePager.pdf"><div class="di" style="background:rgba(45,212,191,.16);color:#2DD4BF">PDF</div><div><b>Managed Services One-Pager</b><small>Leave-behind</small></div></a>
+      <a class="doc" href="CloudBrick-Channel-Partner-Playbook.pdf"><div class="di" style="background:rgba(45,212,191,.16);color:#2DD4BF">PDF</div><div><b>Channel Partner Playbook</b><small>Partner program</small></div><a class="alt" href="CloudBrick-Channel-Partner-Playbook.docx">Word</a></a>
+      <a class="doc" href="CloudBrick-Channel-Partner-Scorecard.xlsx"><div class="di" style="background:rgba(52,211,153,.16);color:#34D399">XLS</div><div><b>Partner Scorecard</b><small>Spreadsheet</small></div></a>
+      <a class="doc" href="CloudBrick-Operating-Cost-Model.xlsx"><div class="di" style="background:rgba(52,211,153,.16);color:#34D399">XLS</div><div><b>Operating Cost Model</b><small>Spreadsheet</small></div></a>
+    </div>
+    <p class="sdesc" style="margin-top:14px"><b style="color:#cde">Sample County set:</b></p>
+    <div class="docs three">
+      <a class="doc" href="Sample-County-AI-Concept.pdf"><div class="di" style="background:rgba(45,212,191,.16);color:#2DD4BF">PDF</div><div><b>Concept Document</b><small>8 pp</small></div><a class="alt" href="Sample-County-AI-Concept.docx">Word</a></a>
+      <a class="doc" href="Sample-County-AI-Pitch.pptx"><div class="di" style="background:rgba(251,191,36,.16);color:#FBBF24">PPT</div><div><b>Pitch Deck</b><small>10 slides</small></div></a>
+      <a class="doc" href="Sample-County-AI-Demo-Script.pdf"><div class="di" style="background:rgba(45,212,191,.16);color:#2DD4BF">PDF</div><div><b>Demo Script</b><small>What to say · 11 pp</small></div><a class="alt" href="Sample-County-AI-Demo-Script.docx">Word</a></a>
+    </div>
+  </div>
+
+  <div class="sec" id="technical">
+    <div class="sl"><h2>Technical &amp; architecture</h2><span class="c">for IT &amp; security reviewers</span><span class="ln"></span></div>
+    <p class="sdesc">The architecture, the technology stack with rationale, and the editable diagrams — the materials a technical buyer scrutinizes.</p>
+    <div class="docs three">
+      <a class="doc" href="Sample-County-Tech-Stack.pdf"><div class="di" style="background:rgba(60,145,230,.16);color:#3C91E6">PDF</div><div><b>Technology Stack</b><small>Why &amp; how · 11 pp</small></div><a class="alt" href="Sample-County-Tech-Stack.docx">Word</a></a>
+      <a class="doc" href="CloudBrick-Agent-Platform-Strategy.pdf"><div class="di" style="background:rgba(60,145,230,.16);color:#3C91E6">PDF</div><div><b>Agent Platform Strategy</b><small>The platform vision</small></div><a class="alt" href="CloudBrick-Agent-Platform-Strategy.docx">Word</a></a>
+      <a class="doc" href="Sample-County-Tax-Pilot-Architecture-Diagram.svg"><div class="di" style="background:rgba(167,139,250,.16);color:#A78BFA">SVG</div><div><b>Architecture Diagram</b><small>Editable vector</small></div></a>
+      <a class="doc" href="Sample-County-Tax-Pilot-Sequence-Diagram.svg"><div class="di" style="background:rgba(167,139,250,.16);color:#A78BFA">SVG</div><div><b>Sequence Diagram</b><small>One query, end to end</small></div></a>
+      <a class="doc" href="CloudBrick-CloudManagedServices.pdf"><div class="di" style="background:rgba(60,145,230,.16);color:#3C91E6">PDF</div><div><b>Cloud Managed Services</b><small>FinOps detail</small></div><a class="alt" href="CloudBrick-CloudManagedServices.docx">Word</a></a>
+    </div>
+  </div>
+
+  <div class="sec" id="discovery">
+    <div class="sl"><h2>Discovery &amp; qualification</h2><span class="c">qualify the next deal</span><span class="ln"></span></div>
+    <p class="sdesc">The tools to find out whether an opportunity is real and feasible — before investing in a proposal.</p>
+    <div class="cards">
+      <a class="card" style="--ac:#FBBF24" href="CloudBrick-Discovery-Form-Generic.html"><span class="tag">reusable</span><div class="ic">📝</div><h3>Discovery Form — Generic</h3><div class="aud">Any prospect</div><p>Sector-agnostic intake that auto-scores readiness and exports. Use for every new opportunity.</p><div class="go">Open form</div></a>
+      <a class="card" style="--ac:#3C91E6" href="Sample-County-Discovery-Form.html"><div class="ic">📝</div><h3>Discovery Form — Sample County</h3><div class="aud">This deal</div><p>The county-tailored version of the intake form.</p><div class="go">Open form</div></a>
+      <a class="card" style="--ac:#2DD4BF" href="Sample-County-Discovery-Checklist.pdf"><div class="ic">✅</div><h3>Discovery Checklist</h3><div class="aud">For the meeting</div><p>The printable checklist with GOOD / RED-FLAG guidance to use live. (<a href="Sample-County-Discovery-Checklist.docx" style="color:var(--teal-d)">Word</a>)</p><div class="go">Open PDF</div></a>
+    </div>
+  </div>
+
+  <div class="deploy" id="deploy">
+    <h2>🚀 Deploy this</h2>
+    <ol>
+      <li>This folder is self-contained. <code>index.html</code> is the home page you're reading.</li>
+      <li>Open it locally by double-clicking <code>index.html</code>, or publish the whole folder to any static host.</li>
+      <li>Drag the folder onto <b>Netlify Drop</b>, push to <b>Vercel</b> or <b>Cloudflare Pages</b>, or upload to an <b>S3 + CloudFront</b> bucket — no build step, no server.</li>
+      <li>Share the resulting URL (or a QR code) for the mobile resident app and the staff console.</li>
+    </ol>
+    <p class="note">The demos run on scripted scenarios over the real interfaces; wired to a customer's actual systems, the same interfaces run live. Service details, names, and figures are illustrative pending integration. The only external dependency is Google Fonts, which falls back gracefully offline.</p>
+  </div>
+
+  <footer>
+    CloudBrick — managed AI operations. Helpful agents, human control, every action governed and audited.<br>
+    Home hub for demos, documents, the Sample County package, and discovery tools. Powered by <b>CloudBrick</b>.
+  </footer>
+</div>
+</body>
+</html>

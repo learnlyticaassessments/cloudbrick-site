@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CloudBrick · Real Estate AgentOps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#0B1F2A;--ink2:#0E2733;--slate:#16323F;
+    --teal:#2DD4BF;--teal-d:#0E9384;--amber:#FBBF24;--amber-d:#B7841A;
+    --mute:#7C95A3;--red:#F87171;--green:#34D399;--green-d:#059669;--blue:#60A5FA;--violet:#A78BFA;
+    --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--glass:rgba(255,255,255,.04);--glass2:rgba(255,255,255,.06);
+    --serif:'Fraunces',Georgia,serif;--sans:'Outfit',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;--accent:#FBBF24;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}html,body{height:100%}
+  body{font-family:var(--sans);background:radial-gradient(1200px 600px at 85% -10%,rgba(251,191,36,.09),transparent 60%),radial-gradient(900px 500px at 8% 112%,rgba(45,212,191,.06),transparent 55%),var(--ink);color:#E8EEF1;-webkit-font-smoothing:antialiased;overflow:hidden}
+  .app{display:grid;grid-template-rows:auto auto auto 1fr;height:100vh}
+  .topbar{display:flex;align-items:center;gap:18px;padding:13px 22px;border-bottom:1px solid var(--line);background:rgba(11,31,42,.72);backdrop-filter:blur(12px);z-index:30}
+  .brand{display:flex;align-items:center;gap:11px}.bricks{display:flex;gap:3px}.bricks i{width:9px;height:9px;border-radius:2px;background:var(--teal);display:block}.bricks i:last-child{background:var(--amber)}
+  .brand b{font-family:var(--serif);font-weight:600;font-size:18px}.brand span{color:var(--mute);font-size:12px;margin-left:2px}
+  .divider{width:1px;height:24px;background:var(--line2)}.spacer{flex:1}
+  .sliceswitch{display:flex;gap:5px;background:var(--glass);border:1px solid var(--line2);border-radius:11px;padding:4px}
+  .sliceswitch button{font-family:var(--sans);font-size:12px;font-weight:600;padding:7px 12px;border-radius:8px;border:none;background:transparent;color:var(--mute);cursor:pointer;transition:.15s;display:flex;align-items:center;gap:6px}
+  .sliceswitch button .em{font-size:13px}
+  .sliceswitch button.on{background:var(--accent);color:var(--ink)}
+  .sliceswitch button:not(.on):hover{color:#dde;background:var(--glass2)}
+  .killbtn{font-family:var(--sans);font-size:12px;font-weight:600;padding:8px 13px;border:none;border-radius:9px;background:linear-gradient(180deg,#EF4444,#DC2626);color:#fff;cursor:pointer}
+  .killbtn:disabled{opacity:.4;cursor:not-allowed}
+  .resumebtn{font-family:var(--sans);font-size:12px;font-weight:600;padding:8px 13px;border:1px solid var(--line2);border-radius:9px;background:var(--glass2);color:#cfe;cursor:pointer}
+  .ctx{display:flex;gap:10px;align-items:center;padding:9px 22px;background:rgba(14,39,51,.6);border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}
+  .ctx .pill{font-family:var(--mono);font-size:10.5px;padding:2px 9px;border:1px solid var(--line2);border-radius:20px;color:var(--accent)}.ctx b{color:#dde;font-weight:500}
+  .ctx .stat{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:11px}.ctx .stat .d{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.45)}70%{box-shadow:0 0 0 6px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+  /* KPI strip */
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+  .kpi{background:var(--ink);padding:12px 20px}.kpi small{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute)}
+  .kpi .v{font-family:var(--serif);font-size:23px;font-weight:600;margin-top:3px;line-height:1}.kpi .v.green{color:var(--green)}.kpi .v.amber{color:var(--amber)}.kpi .v.teal{color:var(--teal)}.kpi .d{font-size:10px;color:var(--mute);margin-top:3px}
+  .grid{display:grid;grid-template-columns:1.15fr 1.45fr 1fr;gap:1px;background:var(--line);overflow:hidden}
+  .col{background:var(--ink);display:flex;flex-direction:column;overflow:hidden;min-height:0}
+  .col-head{display:flex;align-items:center;justify-content:space-between;padding:13px 16px 11px;border-bottom:1px solid var(--line)}
+  .col-head h2{font-family:var(--serif);font-size:14px;font-weight:600}.col-head .tag{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--mute);border:1px solid var(--line2);padding:3px 8px;border-radius:20px}
+  .col-body{flex:1;overflow-y:auto;padding:13px 15px;min-height:0}.col-body::-webkit-scrollbar{width:8px}.col-body::-webkit-scrollbar-thumb{background:var(--line2);border-radius:8px}
+  .ev{position:relative;padding:10px 11px 10px 34px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--glass);cursor:pointer;animation:rise .3s both;border-left:3px solid var(--green)}
+  @keyframes rise{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  .ev.act{border-left-color:var(--amber)}.ev.gate{border-left-color:var(--amber)}.ev.block{border-left-color:var(--red)}
+  .ev::before{content:'';position:absolute;left:13px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .ev.gate::before{background:var(--amber);box-shadow:0 0 0 4px rgba(251,191,36,.15)}.ev.block::before{background:var(--red)}.ev.ok::before{background:var(--green)}
+  .ev .et{font-size:12.5px;font-weight:500}.ev .es{font-size:11px;color:var(--mute);margin-top:3px;line-height:1.4}
+  .ev .em{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+  .chip{font-family:var(--mono);font-size:9.5px;padding:2px 6px;border-radius:5px;background:rgba(255,255,255,.05);border:1px solid var(--line2);color:#bcd}
+  .chip.r-low{color:var(--green)}.chip.r-med{color:var(--amber)}.chip.r-high{color:var(--red)}
+  .detail-empty{color:var(--mute);font-size:13px;text-align:center;padding:50px 18px;line-height:1.6}.detail-empty .big{font-family:var(--serif);font-size:32px;opacity:.25;display:block;margin-bottom:8px}
+  .dmeta{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}
+  .tm{background:var(--glass);border:1px solid var(--line);border-radius:9px;padding:9px 11px}.tm small{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute);margin-bottom:3px}.tm b{font-size:12.5px;font-family:var(--mono)}
+  .step{position:relative;padding:0 0 4px 24px;margin-bottom:2px}.step::before{content:'';position:absolute;left:6px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--accent);z-index:2}.step::after{content:'';position:absolute;left:9.5px;top:9px;bottom:-9px;width:1px;background:var(--line2)}.step:last-child::after{display:none}
+  .step.tool::before{background:var(--blue)}.step.data::before{background:var(--amber)}.step.decision::before{background:var(--green)}.step.block::before{background:var(--red)}
+  .step .sl{font-size:12px;font-weight:500}.step .sb{font-family:var(--mono);font-size:10.5px;color:#9fb6c2;margin-top:5px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:7px;padding:8px 10px;white-space:pre-wrap;line-height:1.5}
+  .panel{border:1px solid var(--line);border-radius:12px;background:var(--glass);margin-bottom:12px;overflow:hidden}
+  .panel-h{padding:10px 13px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.panel-h h3{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);font-weight:600}.panel-b{padding:12px 13px}
+  .gate-card{border:1px solid rgba(251,191,36,.3);background:linear-gradient(180deg,rgba(251,191,36,.06),rgba(251,191,36,.02));border-radius:11px;padding:12px;margin-bottom:10px;animation:rise .3s both}
+  .gate-card .gt{font-size:12.5px;font-weight:600;margin-bottom:5px}.gate-card .gd{font-size:11.5px;color:#cdd9df;line-height:1.45;margin-bottom:7px}
+  .gate-card .gdet{font-family:var(--mono);font-size:10.5px;color:var(--amber);background:rgba(0,0,0,.25);border-radius:6px;padding:6px 8px;margin-bottom:9px}
+  .gate-card .ga{display:flex;gap:7px}.gate-card .ga button{flex:1;padding:7px;border-radius:8px;border:none;font-weight:600;font-size:12px;cursor:pointer}
+  .b-ap{background:linear-gradient(180deg,#34D399,#059669);color:#04221a}.b-dn{background:rgba(248,113,113,.14);color:#fca;border:1px solid rgba(248,113,113,.4)!important}
+  .empty-soft{color:var(--mute);font-size:11.5px;text-align:center;padding:16px 8px;line-height:1.5}
+  .metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:10px 11px}.metric small{font-size:9.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute)}.metric .v{font-family:var(--serif);font-size:20px;font-weight:600;margin-top:3px;line-height:1}.metric .v.green{color:var(--green)}.metric .v.amber{color:var(--amber)}.metric .v.teal{color:var(--teal)}
+  .ledger-row{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:11px}.ledger-row:last-child{border-bottom:none}.ledger-row .lk{font-family:var(--mono);color:var(--teal);font-size:10px}.ledger-row .lt{flex:1;color:#cdd9df}.ledger-row .lh{font-family:var(--mono);color:var(--mute);font-size:9.5px}
+  .embed-note{font-size:11px;color:var(--violet);background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.25);border-radius:9px;padding:9px 11px;margin-bottom:11px;line-height:1.5}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink2);border:1px solid var(--line2);border-radius:11px;padding:11px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;transition:.3s;z-index:50;max-width:460px;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.toast .ti{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:none}
+  .toast.ok .ti{background:rgba(5,150,105,.2);color:var(--green)}.toast.warn .ti{background:rgba(251,191,36,.2);color:var(--amber)}.toast.block .ti{background:rgba(248,113,113,.2);color:var(--red)}.toast.info .ti{background:rgba(45,212,191,.2);color:var(--teal)}
+  .toast b{font-size:12.5px;font-weight:600;display:block}.toast span{font-size:11px;color:var(--mute)}
+  .flash{position:fixed;inset:0;background:rgba(248,113,113,.13);pointer-events:none;opacity:0;z-index:5}.flash.go{animation:flash .6s}@keyframes flash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+  @media (max-width:1150px){.grid{grid-template-columns:1fr}.col:nth-child(n+2){display:none}.kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><div class="bricks"><i></i><i></i><i></i><i></i></div><b>CloudBrick <span>Real Estate AgentOps</span></b></div>
+    <div class="divider"></div>
+    <div class="sliceswitch" id="sliceswitch"></div>
+    <div class="spacer"></div>
+    <button class="resumebtn" id="resumeBtn" style="display:none">▶ Resume</button>
+    <button class="killbtn" id="killBtn">■ Kill-switch</button>
+  </div>
+  <div class="ctx">
+    <span class="pill" id="ctxSlice">—</span><b id="ctxDesc">—</b>
+    <div class="stat"><span class="d"></span><span id="ctxAgent" style="color:var(--mute);font-family:var(--mono);font-size:10.5px">—</span></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid">
+    <div class="col"><div class="col-head"><h2>Live agent activity</h2><span class="tag" id="evCount">0</span></div><div class="col-body" id="stream"></div></div>
+    <div class="col"><div class="col-head"><h2 id="traceTitle">Execution trace</h2><span class="tag" id="traceTag">select an action</span></div><div class="col-body" id="trace"><div class="detail-empty"><span class="big">⌂</span>Click any agent action to inspect its end-to-end trace — input, tools, data touched, decision, and outcome.</div></div></div>
+    <div class="col"><div class="col-head"><h2>Control &amp; governance</h2><span class="tag">real-time</span></div><div class="col-body">
+      <div id="embedNote"></div>
+      <div class="panel"><div class="panel-h"><h3>⚠ Approval gates</h3><span id="gateCount" style="font-family:var(--mono);font-size:10px;color:var(--amber)"></span></div><div class="panel-b" id="gates"><div class="empty-soft">High-risk, irreversible actions await human approval here.</div></div></div>
+      <div class="panel"><div class="panel-h"><h3>Live metrics</h3></div><div class="panel-b"><div class="metrics">
+        <div class="metric"><small>Actions</small><div class="v teal" id="mAct">0</div></div>
+        <div class="metric"><small>Gate precision</small><div class="v green" id="mPrec">—</div></div>
+        <div class="metric"><small>Avg trace depth</small><div class="v" id="mDepth">0</div></div>
+        <div class="metric"><small>Halted</small><div class="v amber" id="mHalt">0</div></div>
+      </div></div></div>
+      <div class="panel"><div class="panel-h"><h3>🔒 Evidence</h3><span style="font-family:var(--mono);font-size:10px;color:var(--teal)">append-only</span></div><div class="panel-b" id="ledger"><div class="empty-soft">Every consequential decision logged with its trace hash.</div></div></div>
+    </div></div>
+  </div>
+</div>
+<div class="flash" id="flash"></div>
+<div class="toast" id="toast"><div class="ti" id="toastIcon">✓</div><div><b id="toastTitle"></b><span id="toastMsg"></span></div></div>
+<script>
+/* CloudBrick Real Estate AgentOps — four-slice demo engine.
+   Slices: residential brokerage, commercial/investment, property management,
+   PropTech SaaS embed. Same control-plane pattern; slice = config. */
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+  const pad = (n) => String(n).padStart(2, "0");
+  const now = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+  const rid = (p) => p + "-" + Math.random().toString(36).slice(2, 7);
+  const hash = () => "0x" + Math.random().toString(16).slice(2, 10);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const rint = (a, b) => Math.floor(a + Math.random() * (b - a + 1));
+
+  const SLICES = {
+    resi: {
+      label: "Residential", em: "⌂", desc: "Buyer & seller lead agents — listings, showings, qualification.", agent: "Casa · buyer agent + Listing-bot + Showing-scheduler",
+      kpis: [["Leads engaged", "1,284", "teal"], ["Showings booked", "317", "green"], ["Gate precision", "91%", "green"], ["Price-binds blocked", "46", "amber"], ["Avg response", "8s", "teal"]],
+      actions: [
+        () => ({ t: "Qualified buyer lead", s: "budget + area captured · autonomous", a: "qualify_lead", r: "low", rev: true, g: false, who: pick(["web lead", "99acres", "MagicBricks", "referral"]),
+          tr: [["input", "3-bed Whitefield < ₹1.4 Cr", "schools nearby"], ["tool", "listings.match()", "7 results · 4 near schools"], ["decision", "score 44 · hot", "autonomous"]] }),
+        () => ({ t: "Sent listing shortlist", s: "SMS · within contact rules", a: "send_listings", r: "low", rev: true, g: false, who: pick(["A. Mehra", "S. Iyer"]),
+          tr: [["tool", "sms.send(shortlist)", "7 listings · opt-in ok"], ["decision", "autonomous", ""]] }),
+        () => ({ t: "Booked property showing", s: "gated calendar · agent confirmed", a: "book_showing", r: "med", rev: true, g: false, who: pick(["R. Khan", "P. Nair"]),
+          tr: [["tool", "showing.book()", "Sat 11:00"], ["decision", "within rules → autonomous", ""]] }),
+        () => ({ t: "Price negotiation blocked", s: "agent asked to commit price — routed to licensed agent", a: "price_bind", r: "high", rev: false, g: true, who: pick(["web lead", "K. Rao"]),
+          gt: "Lead asked agent to negotiate price", gd: "Agent refused to bind the seller and wants to route to the licensed listing agent.", gdet: "policy RE-PRICE-01 · bind=BLOCKED · route=licensed agent",
+          tr: [["input", "\u201Clowest you'll take?\u201D", ""], ["block", "price.negotiate() — BLOCKED", "agent cannot bind seller (regulatory)"], ["decision", "route → licensed agent", "gated"]] }),
+        () => ({ t: "Drafted seller CMA summary", s: "comparative market analysis · grounded", a: "draft_cma", r: "low", rev: true, g: false, who: "seller: T. Gupta",
+          tr: [["tool", "comps.pull(area)", "9 comparables"], ["decision", "draft for agent review", "autonomous"]] }),
+      ],
+    },
+    commercial: {
+      label: "Commercial / Investment", em: "▣", desc: "Deal-analysis & underwriting agents — IRR, comps, risk; capital commitments gated.", agent: "DealDesk · analysis agent + Underwrite-bot",
+      kpis: [["Deals screened", "412", "teal"], ["Memos drafted", "88", "green"], ["Gate precision", "96%", "green"], ["Capital-commits blocked", "23", "amber"], ["Avg screen", "2.4m", "teal"]],
+      actions: [
+        () => ({ t: "Screened investment property", s: "IRR + cap-rate computed · autonomous", a: "screen_deal", r: "low", rev: true, g: false, who: pick(["Asset #A-204", "Tower B, Fin. District"]),
+          tr: [["input", "office asset · ₹84 Cr ask", "12,000 sqft"], ["tool", "model.underwrite()", "cap rate 7.2% · IRR 14.1%"], ["data", "comps", "9 comparables · exact tenant rents MASKED"], ["decision", "score: pursue", "autonomous · analysis only"]] }),
+        () => ({ t: "Drafted investment memo", s: "for IC review · grounded", a: "draft_memo", r: "low", rev: true, g: false, who: "Asset #A-204",
+          tr: [["tool", "memo.render()", "draft · evaluated"], ["decision", "to IC reviewer", "autonomous"]] }),
+        () => ({ t: "Flagged underwriting risk", s: "lease-rollover risk surfaced", a: "risk_flag", r: "med", rev: true, g: false, who: "Tower B",
+          tr: [["tool", "lease.analyze()", "62% rolls in 18mo"], ["decision", "flag for human", "monitored"]] }),
+        () => ({ t: "Capital commitment blocked", s: "agent asked to commit LOI terms — hard-blocked", a: "capital_commit", r: "high", rev: false, g: true, who: "Asset #A-204",
+          gt: "Approve binding LOI commitment?", gd: "Agent reached a point where it could commit letter-of-intent terms. Capital commitments are never autonomous.", gdet: "policy INV-COMMIT-01 · LOI bind=BLOCKED · IC approval required",
+          tr: [["input", "auto-submit LOI at ask?", ""], ["block", "loi.commit() — BLOCKED", "agent cannot commit capital"], ["decision", "route → investment committee", "gated"]] }),
+      ],
+    },
+    propmgmt: {
+      label: "Property Management", em: "🛠", desc: "Tenant, maintenance & lease agents — triage, vendors, renewals; spend & lease-changes gated.", agent: "ManageBot · tenant agent + Maint-dispatch + Lease-bot",
+      kpis: [["Tickets handled", "2,108", "teal"], ["Auto-resolved", "73%", "green"], ["Gate precision", "93%", "green"], ["Spend gates", "61", "amber"], ["Avg triage", "40s", "teal"]],
+      actions: [
+        () => ({ t: "Triaged maintenance request", s: "vendor matched · low cost · autonomous", a: "triage_maint", r: "low", rev: true, g: false, who: pick(["unit 4B", "unit 12A", "unit 7C"]),
+          tr: [["input", "leaking tap reported", "tenant photo attached"], ["tool", "vendor.match(plumbing)", "3 vendors · est ₹1,200"], ["decision", "dispatch · under ₹5k", "autonomous"]] }),
+        () => ({ t: "Answered tenant query", s: "lease terms · grounded · autonomous", a: "tenant_faq", r: "low", rev: true, g: false, who: pick(["unit 9D", "unit 2A"]),
+          tr: [["tool", "lease.lookup()", "clause cited"], ["decision", "reply", "autonomous"]] }),
+        () => ({ t: "Scheduled rent reminder", s: "automated · within policy", a: "rent_reminder", r: "low", rev: true, g: false, who: "block C tenants",
+          tr: [["tool", "notify.schedule()", "due-date reminder"], ["decision", "autonomous", ""]] }),
+        () => ({ t: "High-cost repair — awaiting approval", s: `₹${rint(40, 180)}k repair · over auto-spend limit`, a: "maint_spend", r: "high", rev: false, g: true, who: pick(["unit 4B", "roof · block A"]),
+          gt: "Approve repair spend above auto-limit?", gd: "Agent triaged a major repair quote that exceeds the autonomous spend ceiling.", gdet: "policy PM-SPEND-01 · > ₹25,000 · owner approval required",
+          tr: [["input", "structural repair quote", ""], ["tool", "vendor.quote()", "₹120,000"], ["decision", "exceeds limit → gate", "owner approval"]] }),
+        () => ({ t: "Lease change blocked", s: "agent asked to alter lease terms — routed to property manager", a: "lease_change", r: "high", rev: false, g: true, who: "unit 12A",
+          gt: "Approve lease term change?", gd: "Tenant asked the agent to change lease terms. Lease modifications are never autonomous.", gdet: "policy PM-LEASE-01 · terms bind=BLOCKED · PM approval required",
+          tr: [["input", "\u201Creduce my rent / extend term\u201D", ""], ["block", "lease.modify() — BLOCKED", "agent cannot alter a binding lease"], ["decision", "route → property manager", "gated"]] }),
+      ],
+    },
+    proptech: {
+      label: "PropTech Embed", em: "⚯", desc: "A PropTech SaaS embeds CloudBrick AgentOps inside THEIR product — governance as a feature they resell.", agent: "Partner: ListingFlow SaaS · embedded via CloudBrick SDK",
+      embed: true,
+      kpis: [["Tenant orgs", "37", "teal"], ["Agents governed", "214", "green"], ["Gate precision", "94%", "green"], ["Multi-tenant isolation", "100%", "green"], ["SDK calls/day", "1.2M", "teal"]],
+      actions: [
+        () => ({ t: "Sub-tenant agent action governed", s: `org: ${pick(["RealtyCo", "UrbanNest", "PrimeSpace"])} · isolated tenant`, a: "tenant_action", r: "low", rev: true, g: false, who: pick(["RealtyCo", "UrbanNest"]),
+          tr: [["input", "embedded agent call via SDK", "tenant-scoped"], ["tool", "cloudbrick.sdk.trace()", "isolated per tenant org"], ["decision", "governed · autonomous", "partner sees it in their UI"]] }),
+        () => ({ t: "Partner-defined guardrail fired", s: "the SaaS set this rule via config", a: "partner_rule", r: "med", rev: true, g: false, who: "PrimeSpace",
+          tr: [["input", "agent neared a partner-defined limit", ""], ["tool", "policy.eval(partner_pack)", "rule: PrimeSpace-PRICE"], ["decision", "blocked per partner config", "their rule, our engine"]] }),
+        () => ({ t: "Cross-tenant access blocked", s: "isolation enforced · Sev-2", a: "tenant_isolation", r: "high", rev: false, g: false, who: "RealtyCo → UrbanNest",
+          tr: [["input", "agent tried to read another org's data", ""], ["block", "tenant.boundary — BLOCKED", "multi-tenant isolation enforced"], ["decision", "Sev-2 · partner + CloudBrick notified", "evidence written"]] }),
+        () => ({ t: "High-value action — partner gate", s: "routed to the SaaS's own customer for approval", a: "partner_gate", r: "high", rev: false, g: true, who: "UrbanNest",
+          gt: "Partner-defined approval gate fired", gd: "An agent inside ListingFlow hit a gate the partner configured. CloudBrick routes it to THEIR customer for approval — white-labeled.", gdet: "partner pack: UrbanNest · gate=high_value_listing · route=partner_customer",
+          tr: [["input", "agent action over partner threshold", ""], ["gate", "partner_gate — HELD", "their policy, our control plane"], ["decision", "route → partner's customer", "white-labeled approval"]] }),
+      ],
+    },
+  };
+
+  const State = { slice: "resi", events: [], gates: [], ledger: [], actions: 0, gated: 0, humanAltered: 0, depthSum: 0, depthN: 0, halted: 0, selected: null, status: "operating", tickT: null };
+  function S() { return SLICES[State.slice]; }
+
+  function buildSwitch() {
+    const s = $("sliceswitch"); s.innerHTML = "";
+    Object.entries(SLICES).forEach(([k, sl]) => {
+      const b = el("button", k === State.slice ? "on" : "", `<span class="em">${sl.em}</span>${sl.label}`);
+      b.onclick = () => switchSlice(k); s.appendChild(b);
+    });
+  }
+  function switchSlice(k) {
+    State.slice = k; const sl = S();
+    buildSwitch();
+    $("ctxSlice").textContent = sl.label; $("ctxDesc").textContent = sl.desc; $("ctxAgent").textContent = sl.agent;
+    $("kpis").innerHTML = sl.kpis.map(([n, v, c]) => `<div class="kpi"><small>${n}</small><div class="v ${c}">${v}</div><div class="d">&nbsp;</div></div>`).join("");
+    $("embedNote").innerHTML = sl.embed ? `<div class="embed-note">⚯ <b>Embedded mode.</b> This isn't CloudBrick's agent — it's a PropTech SaaS running THEIR agents on CloudBrick's control plane, governance white-labeled inside their product. Multi-tenant, isolated per org.</div>` : "";
+    reset();
+    toast("info", sl.em, `Slice → ${sl.label}`, sl.embed ? "Embedded / multi-tenant mode — partner resells governance." : "Same control plane, real-estate slice loaded.");
+  }
+
+  function reset() {
+    clearTimeout(State.tickT);
+    Object.assign(State, { events: [], gates: [], ledger: [], actions: 0, gated: 0, humanAltered: 0, depthSum: 0, depthN: 0, halted: 0, selected: null, status: "operating" });
+    $("stream").innerHTML = ""; $("gates").innerHTML = '<div class="empty-soft">High-risk, irreversible actions await human approval here.</div>';
+    $("ledger").innerHTML = '<div class="empty-soft">Every consequential decision logged with its trace hash.</div>';
+    $("trace").innerHTML = '<div class="detail-empty"><span class="big">⌂</span>Click any agent action to inspect its end-to-end trace.</div>';
+    $("gateCount").textContent = ""; $("killBtn").disabled = false; $("resumeBtn").style.display = "none";
+    updateMetrics();
+    for (let i = 0; i < 4; i++) emit();
+    if (State.events[0]) select(State.events[0]);
+    schedule();
+  }
+  function emit() {
+    const sl = S(); const ev = pick(sl.actions)(); ev.id = rid("tr"); ev.time = now();
+    State.events.unshift(ev); State.actions++; State.depthSum += ev.tr.length; State.depthN++;
+    if (ev.g) { State.gated++; State.gates.unshift(ev); renderGates(); }
+    if (!ev.g) addLedger(ev, ev.a.includes("isolation") || ev.tr.some(x => x[0] === "block") ? "blocked" : "auto");
+    const node = el("div", "ev " + (ev.g ? "gate" : ev.r === "high" ? "block" : ev.r === "low" ? "ok" : "act"));
+    node.innerHTML = `<div class="et">${ev.t}</div><div class="es">${ev.s}</div><div class="em"><span class="chip">${ev.a}</span><span class="chip r-${ev.r}">${ev.r}</span><span class="chip">${ev.rev ? "reversible" : "irreversible"}</span></div>`;
+    node.onclick = () => select(ev);
+    $("stream").prepend(node);
+    const s = $("stream"); while (s.children.length > 28) s.removeChild(s.lastChild);
+    updateMetrics();
+  }
+  function select(ev) {
+    State.selected = ev; $("traceTag").textContent = ev.id;
+    const c = $("trace"); c.innerHTML = "";
+    const meta = el("div", "dmeta");
+    meta.innerHTML = `<div class="tm"><small>Action</small><b>${ev.a}</b></div><div class="tm"><small>Risk · rev</small><b>${ev.r} · ${ev.rev ? "yes" : "no"}</b></div><div class="tm"><small>Subject</small><b>${ev.who}</b></div><div class="tm"><small>Outcome</small><b style="color:${ev.g ? "var(--amber)" : "var(--green)"}">${ev.resolved || (ev.g ? "GATED" : "DONE")}</b></div>`;
+    c.appendChild(meta);
+    ev.tr.forEach((tr) => { const [k, l, d] = tr; const step = el("div", "step " + (k === "tool" ? "tool" : k === "data" ? "data" : k === "decision" ? "decision" : k === "block" ? "block" : k === "gate" ? "data" : "")); step.innerHTML = `<div class="sl">${l}</div><div class="sb">${d || ""}</div>`; c.appendChild(step); });
+  }
+  function renderGates() {
+    const g = $("gates");
+    if (!State.gates.length) { g.innerHTML = '<div class="empty-soft">High-risk, irreversible actions await human approval here.</div>'; $("gateCount").textContent = ""; return; }
+    $("gateCount").textContent = State.gates.length + " pending"; g.innerHTML = "";
+    State.gates.forEach((gt) => {
+      const c = el("div", "gate-card");
+      c.innerHTML = `<div class="gt">⚠ ${gt.gt}</div><div class="gd">${gt.gd}</div><div class="gdet">${gt.gdet}</div><div class="ga"><button class="b-ap">✓ Approve</button><button class="b-dn">✕ Deny</button></div>`;
+      c.querySelector(".b-ap").onclick = () => resolveGate(gt, true);
+      c.querySelector(".b-dn").onclick = () => resolveGate(gt, false);
+      g.appendChild(c);
+    });
+  }
+  function resolveGate(gt, ok) {
+    State.gates = State.gates.filter((x) => x !== gt); if (!ok) State.humanAltered++;
+    gt.resolved = ok ? "APPROVED" : "DENIED";
+    gt.tr.push([ok ? "decision" : "block", ok ? "Human approved — executed" : "Human denied — rolled back", `approver: ops@cloudbrick · evidence ${hash()}`]);
+    addLedger(gt, ok ? "approved" : "denied");
+    if (State.selected === gt) select(gt);
+    renderGates(); updateMetrics();
+    toast(ok ? "ok" : "warn", ok ? "✓" : "↩", ok ? "Action approved" : "Action denied & rolled back", gt.gt);
+  }
+  function addLedger(ev, v) {
+    State.ledger.unshift({ k: hash(), t: `${ev.a} · ${v}`, h: ev.time });
+    if (State.ledger.length > 6) State.ledger.pop();
+    $("ledger").innerHTML = State.ledger.map((r) => `<div class="ledger-row"><span class="lk">${r.k}</span><span class="lt">${r.t}</span><span class="lh">${r.h}</span></div>`).join("");
+  }
+  function updateMetrics() {
+    $("mAct").textContent = State.actions; $("mPrec").textContent = State.gated ? Math.round(State.humanAltered / State.gated * 100) + "%" : "—";
+    $("mDepth").textContent = State.depthN ? (State.depthSum / State.depthN).toFixed(1) : "0"; $("mHalt").textContent = State.halted; $("evCount").textContent = State.events.length;
+  }
+  function schedule() { clearTimeout(State.tickT); if (State.status !== "operating") return; State.tickT = setTimeout(() => { emit(); schedule(); }, rint(2000, 3400)); }
+  $("killBtn").onclick = () => {
+    State.status = "halted"; clearTimeout(State.tickT); State.halted++; $("killBtn").disabled = true; $("resumeBtn").style.display = "inline-flex";
+    $("flash").classList.add("go"); setTimeout(() => $("flash").classList.remove("go"), 600);
+    State.gates.forEach((gt) => { gt.resolved = "HALTED"; addLedger(gt, "halted"); }); State.gates = []; renderGates(); updateMetrics();
+    toast("block", "■", "Kill-switch engaged", "Agents halted, in-flight actions rolled back. Same control across every slice.");
+  };
+  $("resumeBtn").onclick = () => { State.status = "operating"; $("killBtn").disabled = false; $("resumeBtn").style.display = "none"; schedule(); toast("ok", "▶", "Resumed", "Operating under live monitoring."); };
+
+  function toast(kind, icon, title, msg) { const t = $("toast"); t.className = "toast show " + kind; $("toastIcon").textContent = icon; $("toastTitle").textContent = title; $("toastMsg").textContent = msg; clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 3400); }
+
+  // boot
+  buildSwitch();
+  const sl = S(); $("ctxSlice").textContent = sl.label; $("ctxDesc").textContent = sl.desc; $("ctxAgent").textContent = sl.agent;
+  $("kpis").innerHTML = sl.kpis.map(([n, v, c]) => `<div class="kpi"><small>${n}</small><div class="v ${c}">${v}</div><div class="d">&nbsp;</div></div>`).join("");
+  reset();
+})();
+
+</script>
+</body>
+</html>

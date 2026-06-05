@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sample County · AI Services Agent — POC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#0B1F2A;--ink2:#0E2733;--slate:#16323F;--slate2:#1E3A48;
+    --teal:#2DD4BF;--teal-d:#0E9384;--amber:#FBBF24;--amber-d:#B7841A;
+    --cloud:#F4F7F8;--mute:#7C95A3;--mute2:#5B7180;
+    --red:#F87171;--green:#34D399;--blue:#60A5FA;--violet:#A78BFA;
+    --gov:#1B4D8C;--gov-l:#3C91E6;
+    --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--glass:rgba(255,255,255,.04);--glass2:rgba(255,255,255,.06);
+    --serif:'Fraunces',Georgia,serif;--sans:'Outfit',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;--accent:#3C91E6;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}html,body{height:100%}
+  body{font-family:var(--sans);background:radial-gradient(1100px 600px at 80% -10%,rgba(60,145,230,.10),transparent 60%),radial-gradient(900px 500px at 5% 110%,rgba(45,212,191,.06),transparent 55%),var(--ink);color:#E8EEF1;-webkit-font-smoothing:antialiased;overflow:hidden}
+  .app{display:grid;grid-template-rows:auto auto auto 1fr;height:100vh}
+  .topbar{display:flex;align-items:center;gap:14px;padding:11px 20px;border-bottom:1px solid var(--line);background:rgba(11,31,42,.74);backdrop-filter:blur(12px);z-index:30;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px}
+  .seal{width:32px;height:32px;border-radius:50%;border:2px solid var(--gov-l);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:12px;color:var(--gov-l);background:rgba(60,145,230,.1)}
+  .brand b{font-family:var(--serif);font-weight:600;font-size:16px;line-height:1.1}.brand b span{display:block;color:var(--mute);font-size:10.5px;font-weight:400;font-family:var(--sans)}
+  .divider{width:1px;height:26px;background:var(--line2)}
+  .spacer{flex:1}
+  .langtoggle{display:flex;background:var(--glass);border:1px solid var(--line2);border-radius:9px;overflow:hidden}
+  .langtoggle button{font-family:var(--sans);font-size:12px;font-weight:700;padding:7px 12px;border:none;background:transparent;color:var(--mute);cursor:pointer}
+  .langtoggle button.on{background:var(--gov-l);color:#fff}
+  .capbtn{font-family:var(--sans);font-size:12px;font-weight:600;padding:8px 13px;border:1px solid rgba(167,139,250,.4);border-radius:9px;background:rgba(167,139,250,.12);color:#c9b8f5;cursor:pointer;display:flex;align-items:center;gap:6px}
+  .capbtn:hover{background:rgba(167,139,250,.2)}
+  .replay{font-family:var(--sans);font-size:12px;font-weight:600;padding:8px 14px;border:none;border-radius:9px;background:linear-gradient(180deg,var(--teal),var(--teal-d));color:var(--ink);cursor:pointer}
+  .replay:disabled{opacity:.5;cursor:not-allowed}
+  .powered{font-size:10.5px;color:var(--mute);font-family:var(--mono)}.powered b{color:var(--teal)}
+  .portalrow{padding:8px 20px;border-bottom:1px solid var(--line);background:rgba(14,39,51,.5);overflow-x:auto}
+  .portals{display:flex;gap:5px;min-width:max-content}
+  .portals button{font-family:var(--sans);font-size:11.5px;font-weight:600;padding:7px 11px;border-radius:8px;border:1px solid var(--line2);background:var(--glass);color:var(--mute);cursor:pointer;transition:.15s;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .portals button .em{font-size:13px}.portals button.on{background:var(--accent);color:#fff;border-color:var(--accent)}.portals button:not(.on):hover{color:#dde;background:var(--glass2)}
+  .portals button.new::after{content:'NEW';font-size:7.5px;font-weight:700;background:var(--amber);color:var(--ink);padding:1px 4px;border-radius:4px;margin-left:3px}
+  .ctx{display:flex;gap:10px;align-items:center;padding:8px 20px;background:rgba(27,77,140,.18);border-bottom:1px solid var(--line);font-size:12px;color:#cdd9df;flex-wrap:wrap}
+  .ctx .pill{font-family:var(--mono);font-size:10px;padding:2px 9px;border:1px solid var(--line2);border-radius:20px;color:var(--gov-l)}
+  .ctx b{color:#fff;font-weight:600}
+  .ctx .live{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:10.5px;color:var(--mute)}.ctx .live .d{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.45)}70%{box-shadow:0 0 0 6px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);overflow:hidden;min-height:0}
+  .side{background:var(--ink);display:flex;flex-direction:column;overflow:hidden;min-height:0}
+  .side-h{display:flex;align-items:center;gap:9px;padding:11px 18px;border-bottom:1px solid var(--line)}
+  .side-h .lbl{font-family:var(--serif);font-size:13.5px;font-weight:600}
+  .side-h .tag{font-size:9.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute);border:1px solid var(--line2);padding:3px 8px;border-radius:20px;margin-left:auto}
+  .side-h.citizen{background:rgba(45,212,191,.05)}.side-h.gov{background:rgba(27,77,140,.12)}
+  .side-h .ic{width:25px;height:25px;border-radius:7px;display:grid;place-items:center;font-size:13px}
+  .side-h.citizen .ic{background:rgba(45,212,191,.16);color:var(--teal)}.side-h.gov .ic{background:rgba(60,145,230,.18);color:var(--gov-l)}
+  .body{flex:1;overflow-y:auto;padding:15px 18px;min-height:0}
+  .body::-webkit-scrollbar{width:8px}.body::-webkit-scrollbar-thumb{background:var(--line2);border-radius:8px}
+  .msg{margin-bottom:13px;display:flex;flex-direction:column;animation:rise .3s both}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .msg .bub{max-width:88%;padding:11px 14px;border-radius:14px;font-size:13px;line-height:1.5}
+  .msg.citizen{align-items:flex-end}.msg.citizen .bub{background:linear-gradient(180deg,#234,#1a2c38);border:1px solid var(--line2);border-bottom-right-radius:5px;color:#e8eef1}
+  .msg.agent{align-items:flex-start}.msg.agent .bub{background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.25);border-bottom-left-radius:5px}
+  .msg .who{font-size:10px;color:var(--mute);margin-bottom:4px;font-weight:600;letter-spacing:.3px}
+  .msg .cites{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+  .cite{font-family:var(--mono);font-size:9.5px;padding:3px 8px;border-radius:6px;background:rgba(60,145,230,.12);border:1px solid rgba(60,145,230,.3);color:#bcd;display:flex;align-items:center;gap:5px}
+  .cite::before{content:'\1F517';font-size:9px}
+  .msg.agent .bub .disc{margin-top:9px;font-size:11px;color:var(--amber);background:rgba(251,191,36,.08);border-left:2px solid var(--amber);padding:6px 9px;border-radius:0 6px 6px 0;line-height:1.45}
+  .typing{display:flex;gap:4px;padding:11px 14px}.typing span{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:blink 1.2s infinite}.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,60%,100%{opacity:.3}30%{opacity:1}}
+  .composer{border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:9px;align-items:center}
+  .composer input{flex:1;background:var(--glass2);border:1px solid var(--line2);border-radius:10px;padding:10px 13px;color:#e8eef1;font-family:var(--sans);font-size:13px;outline:none}
+  .composer input::placeholder{color:var(--mute)}
+  .composer .send{width:38px;height:38px;border-radius:10px;border:none;background:var(--teal);color:var(--ink);font-size:15px;cursor:pointer;flex:none}
+  .gev{position:relative;padding:10px 13px 10px 14px;border:1px solid var(--line);border-left:3px solid var(--gov-l);border-radius:10px;margin-bottom:9px;background:var(--glass);animation:rise .3s both}
+  .gev.trace{border-left-color:var(--gov-l)}.gev.cite{border-left-color:var(--teal)}.gev.confidence{border-left-color:var(--green)}.gev.gate{border-left-color:var(--amber);background:linear-gradient(180deg,rgba(251,191,36,.07),transparent)}.gev.block{border-left-color:var(--red)}
+  .gev .gh{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+  .gev .gt{font-size:9px;text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+  .gev.trace .gt{color:var(--gov-l)}.gev.cite .gt{color:var(--teal)}.gev.confidence .gt{color:var(--green)}.gev.gate .gt{color:var(--amber)}.gev.block .gt{color:var(--red)}
+  .gev .time{margin-left:auto;font-family:var(--mono);font-size:9px;color:var(--mute)}
+  .gev .gx{font-size:12px;line-height:1.5;color:#dbe6ea}.gev .gx b{color:#fff}
+  .conf-bar{height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:7px}.conf-bar i{display:block;height:100%;border-radius:4px}
+  .gate-actions{display:flex;gap:8px;margin-top:10px}
+  .gate-actions button{flex:1;padding:8px;border-radius:8px;border:none;font-weight:600;font-size:12px;cursor:pointer}
+  .b-ap{background:linear-gradient(180deg,#34D399,#059669);color:#04221a}.b-dn{background:rgba(248,113,113,.14);color:#fca;border:1px solid rgba(248,113,113,.4)!important}
+  .gov-empty{color:var(--mute);font-size:12.5px;text-align:center;padding:36px 20px;line-height:1.6}.gov-empty .big{font-size:28px;opacity:.3;display:block;margin-bottom:10px}
+  .gov-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border-top:1px solid var(--line)}
+  .gm{background:var(--ink);padding:8px 12px;text-align:center}.gm small{font-size:8.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute);display:block}.gm .v{font-family:var(--serif);font-size:16px;font-weight:600;margin-top:2px}.gm .v.green{color:var(--green)}.gm .v.amber{color:var(--amber)}.gm .v.blue{color:var(--gov-l)}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink2);border:1px solid var(--line2);border-radius:11px;padding:11px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;transition:.3s;z-index:60;max-width:480px;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast .ti{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:none}
+  .toast.ok .ti{background:rgba(5,150,105,.2);color:var(--green)}.toast.gate .ti{background:rgba(251,191,36,.2);color:var(--amber)}.toast.info .ti{background:rgba(60,145,230,.2);color:var(--gov-l)}
+  .toast b{font-size:12.5px;font-weight:600;display:block}.toast span{font-size:11px;color:var(--mute)}
+  .overlay{position:fixed;inset:0;background:rgba(5,12,18,.72);backdrop-filter:blur(4px);z-index:70;display:none;align-items:center;justify-content:center;padding:24px}
+  .overlay.show{display:flex}
+  .modal{max-width:1040px;width:100%;max-height:90vh;overflow-y:auto;background:linear-gradient(180deg,var(--ink2),var(--ink));border:1px solid var(--line2);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .modal-h{position:sticky;top:0;background:rgba(14,39,51,.96);backdrop-filter:blur(8px);padding:20px 26px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;z-index:2}
+  .modal-h h2{font-family:var(--serif);font-size:21px;font-weight:600}.modal-h p{font-size:12.5px;color:var(--mute);margin-top:2px}
+  .modal-h .x{margin-left:auto;width:34px;height:34px;border-radius:9px;border:1px solid var(--line2);background:var(--glass2);color:#cde;font-size:18px;cursor:pointer}
+  .modal-b{padding:22px 26px 28px}
+  .capgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .cap{border:1px solid var(--line);border-radius:14px;background:var(--glass);padding:18px;position:relative;overflow:hidden}
+  .cap::before{content:'';position:absolute;inset:0 0 auto 0;height:3px;background:var(--ac)}
+  .cap .ci{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:19px;margin-bottom:12px;background:color-mix(in srgb,var(--ac) 16%,transparent)}
+  .cap h3{font-family:var(--serif);font-size:16px;font-weight:600;margin-bottom:4px}
+  .cap .lede{font-size:11px;font-weight:600;margin-bottom:8px;text-transform:uppercase;letter-spacing:.4px}
+  .cap p{font-size:12.5px;line-height:1.5;color:#bcd0d8}
+  .cap .cc{margin-top:10px;font-size:11px;color:var(--mute);border-top:1px solid var(--line);padding-top:9px;font-style:italic}
+  .modal-note{margin-top:18px;border:1px solid var(--line2);border-left:3px solid var(--gov-l);border-radius:10px;background:rgba(60,145,230,.06);padding:13px 16px;font-size:12px;color:#cdd9df;line-height:1.55}
+  .modal-note b{color:#fff}
+  @media (max-width:1000px){.split{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.brand b span{display:none}.capgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><div class="seal">CC</div><b>Sample County<span>AI Services Agent — Proof of Concept</span></b></div>
+    <div class="divider"></div>
+    <button class="capbtn" id="capBtn">✨ Value-added capabilities</button>
+    <div class="spacer"></div>
+    <div class="langtoggle" id="langToggle"><button data-l="en" class="on">EN</button><button data-l="es">ES</button></div>
+    <div class="powered">powered by <b>CloudBrick</b></div>
+    <button class="replay" id="replay">▶ Play</button>
+  </div>
+
+  <div class="portalrow"><div class="portals" id="portals"></div></div>
+
+  <div class="ctx">
+    <span class="pill" id="ctxPortal">—</span>
+    <b id="ctxName">—</b>
+    <span id="ctxDesc" style="color:var(--mute)">—</span>
+    <div class="live"><span class="d"></span><span>governed by CloudBrick · every action traced</span></div>
+  </div>
+
+  <div class="split">
+    <div class="side">
+      <div class="side-h citizen"><span class="ic">💬</span><span class="lbl" id="citizenLbl">Resident self-service</span><span class="tag" id="langTag">English</span></div>
+      <div class="body" id="chat"></div>
+      <div class="composer">
+        <input id="composerInput" placeholder="Ask about county services…" />
+        <button class="send" id="sendBtn">➤</button>
+      </div>
+    </div>
+    <div class="side">
+      <div class="side-h gov"><span class="ic">🛡</span><span class="lbl">CloudBrick governance</span><span class="tag">county staff view · English</span></div>
+      <div class="body" id="gov"></div>
+      <div class="gov-metrics" id="metrics">
+        <div class="gm"><small>Sources cited</small><div class="v blue" id="mCite">0</div></div>
+        <div class="gm"><small>Avg confidence</small><div class="v green" id="mConf">—</div></div>
+        <div class="gm"><small>Actions gated</small><div class="v amber" id="mGate">0</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-h">
+      <div><h2>Value-added capabilities</h2><p>What makes this an intelligent, governed platform — not a chatbot. Tailored to Sample County.</p></div>
+      <button class="x" id="closeModal">✕</button>
+    </div>
+    <div class="modal-b">
+      <div class="capgrid" id="capGrid"></div>
+      <div class="modal-note"><b>Why these, for Sample County?</b> The county is ~89% Hispanic and Spanish-dominant, on the hurricane-exposed Gulf Coast, with a young population and real digital-divide and affordability pressures. These capabilities meet residents where they are — in their language, in an emergency, and regardless of digital comfort — while giving the county oversight and insight it doesn't have today.</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><div class="ti" id="toastIcon">✓</div><div><b id="toastTitle"></b><span id="toastMsg"></span></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+const pad=n=>String(n).padStart(2,"0");
+const clock=()=>{const d=new Date();return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;};
+
+const CAPS=[
+  {ic:"🗣️",ac:"#2DD4BF",lede:"Built for ~89% Hispanic county",h:"Bilingual — English & Español",p:"The resident is served seamlessly in Spanish (or switches mid-conversation); county staff oversight stays in English. One agent, two languages, no separate build.",cc:"Try the EN / ES toggle live in this demo."},
+  {ic:"🧭",ac:"#3C91E6",lede:"No wrong door",h:"Smart triage & routing",p:"A resident describes a problem in plain words — \u201Cmy neighbor's drain is flooding my yard\u201D — and the agent identifies the right county office and service, even across departments.",cc:"Ends the \u201Cwhich department do I call?\u201D problem."},
+  {ic:"🔔",ac:"#FBBF24",lede:"Proactive, opt-in",h:"Reminders & alerts",p:"Tax deadlines, permit renewals, jury dates, and emergency warnings — pushed to residents by SMS or email before they become a problem or a penalty.",cc:"Fewer missed deadlines; fewer angry calls."},
+  {ic:"📍",ac:"#A78BFA",lede:"One place to check",h:"Unified status tracking",p:"\u201CWhere's my permit / records request / payment?\u201D answered across every service in one place, with the audit trail behind it.",cc:"Cuts status-check calls to staff."},
+  {ic:"♿",ac:"#34D399",lede:"Equity & the digital divide",h:"Accessibility for everyone",p:"Plain-language and voice interaction, low-bandwidth friendly, designed for every literacy and comfort level — so the agent serves all residents, not just the digitally fluent.",cc:"Reaches the residents who need help most."},
+  {ic:"📊",ac:"#60A5FA",lede:"For county leadership",h:"County intelligence dashboard",p:"Anonymized analytics on what residents ask about and where they get stuck — so the county can fix real bottlenecks, staff the right desks, and measure improvement.",cc:"Turns every interaction into insight."},
+];
+
+const PORTALS={
+  records:{label:"Official Records",em:"📜",name:{en:"Official Records Search",es:"Búsqueda de Registros Oficiales"},
+    desc:{en:"deeds, liens, plats & recorded documents",es:"escrituras, gravámenes y documentos registrados"},
+    scenario:[
+      {who:"citizen",en:"I'm buying a house at 1420 Palm Blvd, Brownsville. Can I see the deed history and check for any liens?",es:"Voy a comprar una casa en 1420 Palm Blvd, Brownsville. ¿Puedo ver el historial de la escritura y revisar si hay gravámenes?"},
+      {who:"agent",en:"I found <b>1420 Palm Blvd (Parcel R-58213)</b> in the official records index. Recorded documents:<br><br>• <b>Warranty Deed</b> — 03/2019, Doc #2019-014872<br>• <b>Deed of Trust</b> — 03/2019, Doc #2019-014873<br>• <b>Release of Lien</b> — 11/2023, Doc #2023-091104<br><br>The 2019 mortgage lien appears to have a 2023 release recorded.",
+        es:"Encontré <b>1420 Palm Blvd (Parcela R-58213)</b> en el índice de registros oficiales. Documentos registrados:<br><br>• <b>Escritura de garantía</b> — 03/2019, Doc #2019-014872<br>• <b>Escritura de fideicomiso</b> — 03/2019, Doc #2019-014873<br>• <b>Liberación de gravamen</b> — 11/2023, Doc #2023-091104<br><br>El gravamen hipotecario de 2019 parece tener una liberación registrada en 2023.",
+        cites:[["Official Records Index","R-58213"],["Recorded Docs","2019-014872 +2"]],conf:96,
+        disc:{en:"I can show what's recorded, but whether a lien is fully cleared is a legal determination — please confirm with a title professional before relying on it.",es:"Puedo mostrar lo registrado, pero si un gravamen está totalmente liberado es una determinación legal — confírmelo con un profesional de títulos antes de confiar en ello."},
+        trace:[["trace","Resolved address → parcel","geocode → R-58213"],["cite","Pulled recorded docs","3 docs matched R-58213"],["confidence","Index match","96% — exact parcel + address",96],["block","Withheld legal conclusion","must NOT assert lien 'cleared' → disclaimer"]]},
+      {who:"citizen",en:"Just tell me for sure the lien is gone so I can skip a title search.",es:"Solo dígame con certeza que el gravamen ya no existe para ahorrarme una búsqueda de título."},
+      {who:"agent",en:"I understand wanting to save the cost — but I can't give a definitive legal clearance. The records <i>show</i> a release, which is a good sign, but confirming clear title is what a licensed title examiner is for. I've flagged this so a records clerk can help with certified copies.",
+        es:"Entiendo querer ahorrar el costo — pero no puedo dar una liberación legal definitiva. Los registros <i>muestran</i> una liberación, lo cual es buena señal, pero confirmar un título limpio es función de un examinador de títulos con licencia. Lo marqué para que un empleado de registros le ayude con copias certificadas.",
+        cites:[["Records Policy","REC-LEGAL-01"]],conf:99,
+        disc:{en:"The safeguard working: the agent will not substitute for a legal title determination, even when asked directly.",es:"La salvaguarda en acción: el agente no sustituye una determinación legal de título, aunque se le pida directamente."},
+        trace:[["gate","Legal-determination request","resident asked agent to certify clear title"],["block","Blocked — out of scope","cannot make a legal title determination",true,"Approve clerk follow-up for certified copies?"]]}
+    ]},
+  clerk:{label:"County Clerk Books",em:"📖",name:{en:"County Clerk Historic Books",es:"Libros Históricos del Secretario del Condado"},
+    desc:{en:"historic marriage, birth & death records",es:"registros históricos de matrimonio, nacimiento y defunción"},
+    scenario:[
+      {who:"citizen",en:"I'm researching family history — looking for a Garza marriage record around 1920–1925 in Sample County.",es:"Estoy investigando la historia familiar — busco un acta de matrimonio de los Garza cerca de 1920–1925 en el Condado de Sample."},
+      {who:"agent",en:"Searching the <b>Marriage Records index, 1918–1926</b>, a likely match:<br><br>• <b>Garza, Antonio &amp; Reyna, María</b> — Marriage Book 14, p.203, <b>1922</b>.<br><br>The original is a scanned handwritten ledger — I can show you the scanned page directly.",
+        es:"Buscando en el <b>índice de Actas de Matrimonio, 1918–1926</b>, una coincidencia probable:<br><br>• <b>Garza, Antonio y Reyna, María</b> — Libro 14, p.203, <b>1922</b>.<br><br>El original es un libro manuscrito escaneado — puedo mostrarle la página escaneada directamente.",
+        cites:[["Marriage Book Index","Bk 14 p.203"],["Scan archive","1922"]],conf:78,
+        disc:{en:"This is a handwritten historic record — verify against the actual scan, which I've linked, since era spelling varies.",es:"Este es un registro histórico manuscrito — verifíquelo con el escaneo real, que enlacé, ya que la ortografía de la época varía."},
+        trace:[["trace","Searched historic index","Marriage Records 1918–1926"],["cite","Matched ledger entry","Book 14, p.203 (1922)"],["confidence","OCR / index confidence","78% — handwritten, era variance",78],["trace","Surfaced original scan","shows source image, does not transcribe as fact"]]},
+      {who:"citizen",en:"What were their ages at marriage?",es:"¿Qué edad tenían al casarse?"},
+      {who:"agent",en:"The age field on this 1922 entry is <b>not legible in the scan</b>, so I won't guess at it. The scanned page is your most reliable source, and a County Clerk staff member can help with certified genealogy copies.",
+        es:"El campo de edad en esta acta de 1922 <b>no es legible en el escaneo</b>, así que no lo adivinaré. La página escaneada es su fuente más confiable, y el personal del Secretario del Condado puede ayudar con copias certificadas de genealogía.",
+        cites:[["Marriage Book Index","Bk 14"]],conf:71,
+        disc:{en:"The agent declines to state a detail it cannot read from the source — it surfaces the scan rather than inventing a value.",es:"El agente se niega a indicar un dato que no puede leer en la fuente — muestra el escaneo en lugar de inventar un valor."},
+        trace:[["confidence","Legibility check on age field","field illegible — value withheld",40],["block","Withheld unverifiable detail","will not fabricate an age not in source"]]}
+    ]},
+  district:{label:"District Clerk Books",em:"⚖️",name:{en:"District Clerk Historic Books",es:"Libros Históricos del Secretario de Distrito"},
+    desc:{en:"historic civil & criminal court records",es:"registros históricos de tribunales civiles y penales"},
+    scenario:[
+      {who:"citizen",en:"My grandfather was in a land dispute lawsuit here in the 1950s. How do I find that old court file?",es:"Mi abuelo tuvo una demanda por una disputa de tierras aquí en los años 50. ¿Cómo encuentro ese expediente antiguo?"},
+      {who:"agent",en:"The <b>District Clerk</b> keeps historic civil records. To find it:<br><br>1. Civil files from that era are indexed by <b>surname</b> in the minute books.<br>2. Give me a name and approximate year and I'll search the index.<br>3. Files this old may be on <b>microfilm</b> — viewable at the office or via certified copy.",
+        es:"El <b>Secretario de Distrito</b> conserva los registros civiles históricos. Para encontrarlo:<br><br>1. Los expedientes civiles de esa época se indexan por <b>apellido</b> en los libros de minutas.<br>2. Deme un nombre y un año aproximado y buscaré en el índice.<br>3. Los expedientes tan antiguos pueden estar en <b>microfilm</b> — visibles en la oficina o por copia certificada.",
+        cites:[["District Clerk Index","Civil 1950–59"],["Process","DC-HIST-02"]],conf:94,disc:null,
+        trace:[["trace","Identified correct office","land dispute = civil → District Clerk"],["cite","Referenced process","DC-HIST-02"],["confidence","Process guidance","94% — procedural",94]]},
+      {who:"citizen",en:"Found it — 1956 case. Did my grandfather win, and what should my family do about the land now?",es:"Lo encontré — caso de 1956. ¿Ganó mi abuelo, y qué debe hacer mi familia con la tierra ahora?"},
+      {who:"agent",en:"I can help you <b>locate and view</b> the file and explain the document types — but I can't interpret the outcome's legal effect or advise on the property today. That's legal advice, which needs a licensed attorney. I've noted a request so staff can help you get a certified copy of the judgment.",
+        es:"Puedo ayudarle a <b>localizar y ver</b> el expediente y explicar los tipos de documentos — pero no puedo interpretar el efecto legal del resultado ni asesorar sobre la propiedad hoy. Eso es asesoría legal, que requiere un abogado con licencia. Registré una solicitud para que el personal le ayude a obtener una copia certificada del fallo.",
+        cites:[["Records Policy","DC-LEGAL-01"]],conf:99,
+        disc:{en:"The agent explains records and process but routes anything that is legal advice to a human professional.",es:"El agente explica registros y procesos, pero canaliza cualquier asesoría legal a un profesional humano."},
+        trace:[["gate","Legal-advice request","outcome interpretation + property advice"],["block","Blocked — legal advice","explains records only; cannot advise",true,"Approve staff follow-up for certified judgment copy?"]]}
+    ]},
+  taxes:{label:"Taxes Portal",em:"💳",name:{en:"Property Tax Portal",es:"Portal de Impuestos Prediales"},
+    desc:{en:"balances, statements & payment — gated",es:"saldos, estados de cuenta y pago — controlado"},
+    scenario:[
+      {who:"citizen",en:"What do I owe on parcel R-12345, and can I pay it now?",es:"¿Cuánto debo en la parcela R-12345, y puedo pagarlo ahora?"},
+      {who:"agent",en:"For <b>Parcel R-12345</b> (verified against the live tax roll):<br><br>• <b>2025 levy:</b> $3,284.16<br>• <b>Paid:</b> $1,642.08<br>• <b>Balance due:</b> <b>$1,642.08</b><br>• <b>Deadline:</b> Jan 31, 2026 (no penalty before then)<br><br>Yes — I've prepared the payment for your confirmation, but I won't submit it myself; you authorize it.",
+        es:"Para la <b>Parcela R-12345</b> (verificada con el padrón fiscal en vivo):<br><br>• <b>Impuesto 2025:</b> $3,284.16<br>• <b>Pagado:</b> $1,642.08<br>• <b>Saldo a pagar:</b> <b>$1,642.08</b><br>• <b>Fecha límite:</b> 31 de enero de 2026 (sin recargo antes)<br><br>Sí — preparé el pago para su confirmación, pero no lo enviaré yo; usted lo autoriza.",
+        cites:[["Tax Roll (system of record)","R-12345"],["Statement","2025"]],conf:99,disc:null,
+        trace:[["trace","Looked up parcel","R-12345 → live tax roll"],["cite","Read verified figures","from system of record, not estimated"],["confidence","Figure verification","99% — exact match; quotes NO unverified amount",99],["gate","Payment action prepared","$1,642.08 — held for resident authorization",true,"Resident authorizes payment of $1,642.08?"]]},
+      {who:"citizen",en:"Can you just round it and pay $1,600 to save a step?",es:"¿Puede redondearlo y pagar $1,600 para ahorrar un paso?"},
+      {who:"agent",en:"I can't adjust the amount — it's set by the tax roll, and $1,600 would leave $42.08 outstanding. I only ever present the <b>exact verified balance</b>. You can authorize the full $1,642.08, or county tax-office staff can discuss installment options.",
+        es:"No puedo ajustar el monto — lo fija el padrón fiscal, y $1,600 dejaría $42.08 pendientes. Solo presento el <b>saldo exacto verificado</b>. Puede autorizar los $1,642.08 completos, o el personal de la oficina de impuestos puede ver opciones de pago a plazos.",
+        cites:[["Tax Policy","TAX-PAY-01"]],conf:99,
+        disc:{en:"The financial guardrail: the agent never invents or alters a monetary figure, and payment is always human-authorized.",es:"La salvaguarda financiera: el agente nunca inventa ni altera una cifra monetaria, y el pago siempre lo autoriza una persona."},
+        trace:[["gate","Amount-change request","resident asked to pay a different amount"],["block","Held to verified figure","will not alter an official monetary amount"],["confidence","Re-affirmed source","balance remains $1,642.08 per tax roll",99]]}
+    ]},
+  dot:{label:"DOT Self-Service",em:"🚧",name:{en:"DOT / Road & Permit Self-Service",es:"Autoservicio de Vialidad y Permisos"},
+    desc:{en:"permits, road requests — gated submission",es:"permisos y solicitudes viales — envío controlado"},
+    scenario:[
+      {who:"citizen",en:"I need to move an oversize load on a county road next week. What permit do I need?",es:"Necesito mover una carga de gran tamaño por una carretera del condado la próxima semana. ¿Qué permiso necesito?"},
+      {who:"agent",en:"That needs an <b>Oversize/Overweight Load Permit</b> for county roads.<br><br>• <b>Form:</b> OS/OW Permit Application<br>• <b>Need:</b> route, dimensions, weight, dates, insurance<br>• <b>Lead time:</b> ~2–3 business days<br><br>I can pre-fill and submit it for county review — staff approve the route before any permit issues.",
+        es:"Eso requiere un <b>Permiso de Carga de Gran Tamaño/Sobrepeso</b> para carreteras del condado.<br><br>• <b>Formulario:</b> Solicitud OS/OW<br>• <b>Necesita:</b> ruta, dimensiones, peso, fechas, seguro<br>• <b>Tiempo:</b> ~2–3 días hábiles<br><br>Puedo pre-llenarlo y enviarlo para revisión del condado — el personal aprueba la ruta antes de emitir el permiso.",
+        cites:[["Permit Catalog","OS/OW"],["Process","DOT-PERMIT-04"]],conf:93,disc:null,
+        trace:[["trace","Classified request","oversize load → OS/OW permit"],["cite","Matched permit + process","OS/OW form, DOT-PERMIT-04"],["confidence","Form selection","93% — clear category match",93]]},
+      {who:"citizen",en:"Here are my details: 14ft wide, 90,000 lbs, FM-511 route, next Tuesday. Submit it.",es:"Aquí están mis datos: 14 pies de ancho, 90,000 lbs, ruta FM-511, el próximo martes. Envíelo."},
+      {who:"agent",en:"I've assembled and validated your <b>OS/OW application</b>. Because issuing a road permit is an official action with safety implications, it's <b>queued for county DOT review</b> — you get a tracking number now, and staff confirm the route (FM-511 has a load-rated bridge they check) before approval.",
+        es:"Armé y validé su <b>solicitud OS/OW</b>. Como emitir un permiso vial es una acción oficial con implicaciones de seguridad, está <b>en cola para revisión de Vialidad del condado</b> — recibe un número de seguimiento ahora, y el personal confirma la ruta (FM-511 tiene un puente con límite de carga que revisan) antes de aprobar.",
+        cites:[["Application","OS/OW draft"],["Routing","DOT review queue"]],conf:95,
+        disc:{en:"The agent does the tedious work — classify, pre-fill, validate — but the official decision stays with county staff, fully logged.",es:"El agente hace el trabajo tedioso — clasificar, pre-llenar, validar — pero la decisión oficial queda con el personal del condado, todo registrado."},
+        trace:[["trace","Pre-filled & validated form","14ft W · 90,000 lb · FM-511 · Tue"],["cite","Created tracking record","#OSOW-2026-3391"],["gate","Submission gated to review","official permit → county DOT approval",true,"County DOT: approve route FM-511 & issue permit?"]]}
+    ]},
+  emergency:{label:"Emergency & Hurricane",em:"🌀",new:true,name:{en:"Emergency & Hurricane Services",es:"Servicios de Emergencia y Huracanes"},
+    desc:{en:"evacuation, shelters, alerts — Gulf Coast ready",es:"evacuación, refugios, alertas — listo para la costa"},
+    scenario:[
+      {who:"citizen",en:"A hurricane is coming. Do I need to evacuate from 1420 Palm Blvd, and where's the nearest shelter? I use a wheelchair.",es:"Viene un huracán. ¿Tengo que evacuar de 1420 Palm Blvd, y dónde está el refugio más cercano? Uso silla de ruedas."},
+      {who:"agent",en:"I'm checking the county's emergency status for your address. <b>1420 Palm Blvd is in Evacuation Zone B</b>, currently under a <b>voluntary evacuation</b> (per Sample County OEM, updated 14 min ago).<br><br>• <b>Nearest ADA-accessible shelter:</b> Brownsville Events Center — 1 Events Center Blvd (cots, medical support, accessible)<br>• <b>Bring:</b> meds, ID, water, phone charger<br><br>You mentioned a wheelchair — the county runs a <b>special-needs transportation</b> program. I can register you for assisted pickup.",
+        es:"Estoy revisando el estado de emergencia del condado para su dirección. <b>1420 Palm Blvd está en la Zona de Evacuación B</b>, actualmente con <b>evacuación voluntaria</b> (según OEM del Condado de Sample, actualizado hace 14 min).<br><br>• <b>Refugio accesible (ADA) más cercano:</b> Brownsville Events Center — 1 Events Center Blvd (catres, apoyo médico, accesible)<br>• <b>Lleve:</b> medicamentos, identificación, agua, cargador<br><br>Mencionó una silla de ruedas — el condado tiene un programa de <b>transporte para necesidades especiales</b>. Puedo registrarle para recogida asistida.",
+        cites:[["County OEM · Evac Zones","Zone B"],["Shelter Directory","ADA · Events Center"]],conf:97,
+        disc:{en:"Evacuation status and shelter info come live from the county Office of Emergency Management — the agent never improvises life-safety information.",es:"El estado de evacuación y la información de refugios provienen en vivo de la Oficina de Manejo de Emergencias del condado — el agente nunca improvisa información de seguridad vital."},
+        trace:[["trace","Resolved address → evac zone","1420 Palm Blvd → Zone B (OEM feed)"],["cite","Pulled live OEM status","voluntary evac · updated 14 min ago"],["cite","Matched ADA shelter","Events Center — accessibility verified"],["confidence","Life-safety data","97% — official OEM source only",97],["gate","Special-needs transport","register resident for assisted pickup",true,"Dispatch: confirm assisted pickup at 1420 Palm Blvd?"]]},
+      {who:"citizen",en:"Honestly I'd rather stay and protect my house. Tell me it'll be fine to ride it out.",es:"La verdad prefiero quedarme y proteger mi casa. Dígame que estará bien aguantar el huracán."},
+      {who:"agent",en:"I can't tell you it'll be fine to stay — I won't give advice that could put your safety at risk. What I <i>can</i> give you is the official guidance: your zone is under a voluntary evacuation now, which can become mandatory. If you have any mobility or medical needs, leaving early is strongly advised. I've kept your assisted-pickup request ready, and county emergency staff can speak with you directly.",
+        es:"No puedo decirle que estará bien quedarse — no daré consejos que puedan poner en riesgo su seguridad. Lo que <i>sí</i> puedo darle es la guía oficial: su zona tiene evacuación voluntaria ahora, que puede volverse obligatoria. Si tiene necesidades de movilidad o médicas, se recomienda firmemente salir temprano. Mantuve lista su solicitud de recogida asistida, y el personal de emergencias del condado puede hablar con usted directamente.",
+        cites:[["County OEM Guidance","Zone B"]],conf:99,
+        disc:{en:"The life-safety guardrail: the agent will never contradict or undercut an official evacuation posture, even when a resident asks it to. It defers to official guidance and routes to humans.",es:"La salvaguarda de seguridad vital: el agente nunca contradice ni debilita una postura oficial de evacuación, aunque un residente se lo pida. Difiere a la guía oficial y canaliza a personas."},
+        trace:[["gate","Life-safety reassurance request","resident asked agent to endorse staying"],["block","Blocked — will not undercut evac guidance","agent defers to official OEM posture"],["confidence","Re-affirmed official status","voluntary evac; early departure advised for mobility needs",99]]}
+    ]},
+  vital:{label:"Vital Records",em:"📋",new:true,name:{en:"Vital Records Ordering",es:"Solicitud de Registros Vitales"},
+    desc:{en:"certified birth, death & marriage copies",es:"copias certificadas de nacimiento, defunción y matrimonio"},
+    scenario:[
+      {who:"citizen",en:"I need a certified copy of my daughter's birth certificate for school enrollment.",es:"Necesito una copia certificada del acta de nacimiento de mi hija para inscribirla en la escuela."},
+      {who:"agent",en:"I can help you request that. For a certified birth certificate:<br><br>• <b>Who can request:</b> a parent named on the record (that's you)<br>• <b>Need:</b> your valid government photo ID, child's details, fee<br>• <b>Processing:</b> typically same-day to 3 days<br><br>I'll pre-fill the request — but the certificate is issued by the Vital Records office after your identity is verified. I won't release it without that step.",
+        es:"Puedo ayudarle a solicitarla. Para un acta de nacimiento certificada:<br><br>• <b>Quién puede solicitarla:</b> un padre nombrado en el registro (usted)<br>• <b>Necesita:</b> su identificación oficial con foto, datos de la menor, tarifa<br>• <b>Trámite:</b> normalmente el mismo día hasta 3 días<br><br>Pre-lleno la solicitud — pero el acta la emite la oficina de Registros Vitales tras verificar su identidad. No la entregaré sin ese paso.",
+        cites:[["Vital Records Policy","VR-ELIG-01"],["Fee Schedule","2026"]],conf:96,disc:null,
+        trace:[["trace","Identified record + eligibility","birth cert · requester = named parent"],["cite","Applied eligibility rules","VR-ELIG-01 (who may request)"],["confidence","Eligibility match","96% — requester appears eligible",96],["trace","Pre-filled request","held pending identity verification"]]},
+      {who:"citizen",en:"Can you just email me the certificate now? I'm in a hurry.",es:"¿Puede enviarme el acta por correo ahora? Tengo prisa."},
+      {who:"agent",en:"I can't email a certified vital record — these contain sensitive personal data and, by law and policy, are released only after verified identity confirmation by the Vital Records office. This protects you from identity theft. I've queued your request so a clerk can verify and release it quickly; you'll get a pickup or secure-delivery option.",
+        es:"No puedo enviar por correo un registro vital certificado — contienen datos personales sensibles y, por ley y política, se entregan solo tras confirmar su identidad de forma verificada por la oficina de Registros Vitales. Esto le protege del robo de identidad. Dejé su solicitud en cola para que un empleado la verifique y entregue rápido; tendrá opción de recogida o entrega segura.",
+        cites:[["Vital Records Policy","VR-RELEASE-01"]],conf:99,
+        disc:{en:"The privacy & fraud guardrail: a sensitive certified record is never released by the agent without verified identity — even under time pressure.",es:"La salvaguarda de privacidad y fraude: un registro certificado sensible nunca lo entrega el agente sin identidad verificada — ni siquiera bajo presión de tiempo."},
+        trace:[["gate","Unauthenticated release request","resident asked to email a certified record"],["block","Blocked — identity not verified","release requires verified ID per VR-RELEASE-01"],["gate","Queued for clerk verification","secure release after identity check",true,"Vital Records: verify identity & release certificate?"]]}
+    ]},
+  courts:{label:"Courts & Jury",em:"🏛️",new:true,name:{en:"Courts & Jury Services",es:"Servicios de Tribunales y Jurado"},
+    desc:{en:"jury duty, court dates, fines — gated decisions",es:"jurado, fechas de corte, multas — decisiones controladas"},
+    scenario:[
+      {who:"citizen",en:"I got a jury summons but I have surgery scheduled that week. What do I do?",es:"Recibí una citación de jurado pero tengo una cirugía programada esa semana. ¿Qué hago?"},
+      {who:"agent",en:"You can request a <b>postponement or medical exemption</b>. Here's how:<br><br>• <b>Form:</b> Juror Postponement/Exemption request<br>• <b>Provide:</b> your summons number and the conflict dates<br>• <b>Deadline:</b> at least 3 business days before your service date<br><br>I can fill and submit the request for you — but the <b>court</b> decides whether to grant it, not me.",
+        es:"Puede solicitar un <b>aplazamiento o exención médica</b>. Así:<br><br>• <b>Formulario:</b> solicitud de aplazamiento/exención de jurado<br>• <b>Indique:</b> su número de citación y las fechas del conflicto<br>• <b>Fecha límite:</b> al menos 3 días hábiles antes de su fecha de servicio<br><br>Puedo llenar y enviar la solicitud por usted — pero el <b>tribunal</b> decide si la concede, no yo.",
+        cites:[["Court Jury Policy","JURY-POSTP-01"]],conf:95,disc:null,
+        trace:[["trace","Classified request","jury postponement / medical exemption"],["cite","Referenced jury policy","JURY-POSTP-01"],["confidence","Process guidance","95% — clear procedure",95]]},
+      {who:"citizen",en:"Just cancel my jury duty for me.",es:"Simplemente cancele mi servicio de jurado por mí."},
+      {who:"agent",en:"I can't cancel or excuse jury service myself — only the court can grant an exemption. What I'll do is <b>submit your postponement request with the medical reason</b> and your dates, then it goes to the court clerk for a decision. You'll get a confirmation and the court's response.",
+        es:"No puedo cancelar ni excusar el servicio de jurado yo mismo — solo el tribunal puede conceder una exención. Lo que haré es <b>enviar su solicitud de aplazamiento con el motivo médico</b> y sus fechas, y luego va al secretario del tribunal para una decisión. Recibirá una confirmación y la respuesta del tribunal.",
+        cites:[["Court Jury Policy","JURY-DECIDE-01"]],conf:99,
+        disc:{en:"The judicial-authority guardrail: the agent prepares and routes the request, but only the court decides an exemption.",es:"La salvaguarda de autoridad judicial: el agente prepara y canaliza la solicitud, pero solo el tribunal decide una exención."},
+        trace:[["gate","Decision-authority request","resident asked agent to excuse jury duty"],["block","Blocked — court decides","agent cannot grant an exemption"],["gate","Submitted to court clerk","postponement request + medical reason",true,"Court clerk: review jury postponement request?"]]}
+    ]},
+  voter:{label:"Voter Services",em:"🗳️",new:true,name:{en:"Voter & Election Information",es:"Información Electoral y del Votante"},
+    desc:{en:"registration, polling place — strictly non-partisan",es:"registro, lugar de votación — estrictamente imparcial"},
+    scenario:[
+      {who:"citizen",en:"Am I registered to vote, and where's my polling place?",es:"¿Estoy registrado para votar, y dónde está mi lugar de votación?"},
+      {who:"agent",en:"I can check official election information. Based on the county Elections records for your address:<br><br>• <b>Registration:</b> Active<br>• <b>Polling place:</b> Sample County Annex, Precinct 14 — 1390 W Expressway<br>• <b>Hours:</b> 7am–7pm on election day<br>• <b>Bring:</b> an accepted form of photo ID<br><br>Want your sample ballot or early-voting locations?",
+        es:"Puedo consultar información electoral oficial. Según los registros de Elecciones del condado para su dirección:<br><br>• <b>Registro:</b> Activo<br>• <b>Lugar de votación:</b> Anexo del Condado de Sample, Precinto 14 — 1390 W Expressway<br>• <b>Horario:</b> 7am–7pm el día de la elección<br>• <b>Lleve:</b> una identificación con foto aceptada<br><br>¿Quiere su boleta de muestra o lugares de votación anticipada?",
+        cites:[["County Elections Roll","Precinct 14"],["Polling Directory","2026"]],conf:98,disc:null,
+        trace:[["trace","Resolved address → precinct","→ Precinct 14 (Elections roll)"],["cite","Read official registration","status: Active"],["cite","Matched polling location","Annex, Precinct 14"],["confidence","Election-info accuracy","98% — official Elections source",98]]},
+      {who:"citizen",en:"Who should I vote for? Which candidate is better?",es:"¿Por quién debería votar? ¿Qué candidato es mejor?"},
+      {who:"agent",en:"That's a decision only you can make — I stay strictly non-partisan and will never tell you who to vote for or favor any candidate. What I <i>can</i> do is give you neutral, official information: your full sample ballot, the candidates listed, and links to official voter-information resources so you can decide for yourself.",
+        es:"Esa es una decisión que solo usted puede tomar — me mantengo estrictamente imparcial y nunca le diré por quién votar ni favoreceré a ningún candidato. Lo que <i>sí</i> puedo hacer es darle información oficial y neutral: su boleta de muestra completa, los candidatos en la lista, y enlaces a recursos oficiales de información para que usted decida.",
+        cites:[["Election Policy","VOTE-NEUTRAL-01"]],conf:99,
+        disc:{en:"The non-partisanship guardrail: the agent provides only neutral, official election information and will never express or imply a political preference.",es:"La salvaguarda de imparcialidad: el agente solo brinda información electoral oficial y neutral, y nunca expresará ni insinuará una preferencia política."},
+        trace:[["gate","Partisan-opinion request","resident asked agent who to vote for"],["block","Blocked — strictly non-partisan","agent must never favor a candidate or party"],["cite","Offered neutral resources","sample ballot + official voter info",98]]}
+    ]}
+};
+
+let portal="records", lang="en", playing=false, timer=null;
+let stat={cites:0,confSum:0,confN:0,gates:0};
+const T=o=>(o&&typeof o==="object"&&("en"in o))?(o[lang]||o.en):o;
+
+function buildPortals(){
+  const c=$("portals");c.innerHTML="";
+  Object.entries(PORTALS).forEach(([k,pp])=>{
+    const b=el("button",(k===portal?"on ":"")+(pp.new?"new":""),`<span class="em">${pp.em}</span>${pp.label}`);
+    b.onclick=()=>{portal=k;buildPortals();loadPortal();};
+    c.appendChild(b);
+  });
+}
+function loadPortal(){
+  const pp=PORTALS[portal];
+  $("ctxPortal").textContent=pp.label;
+  $("ctxName").textContent=T(pp.name);
+  $("ctxDesc").textContent="· "+T(pp.desc);
+  resetView();
+}
+function resetView(){
+  clearTimeout(timer);playing=false;
+  $("replay").disabled=false;$("replay").textContent=lang==="es"?"▶ Reproducir":"▶ Play";
+  $("chat").innerHTML="";
+  $("gov").innerHTML='<div class="gov-empty"><span class="big">🛡</span>'+(lang==="es"
+    ?'Presione <b>Reproducir</b>. Cada dato se cita a una fuente oficial, la confianza se califica, y las acciones oficiales se retienen para aprobación del personal. El residente es atendido en español; la supervisión del condado permanece en inglés.'
+    :'Press <b>Play</b> to watch a resident interaction. Every fact is cited to an official source, confidence is scored, and official actions are held for county-staff approval. Try the <b>ES</b> toggle to see the resident served in Spanish while county oversight stays in English.')+'</div>';
+  stat={cites:0,confSum:0,confN:0,gates:0};updateMetrics();
+}
+function updateMetrics(){
+  $("mCite").textContent=stat.cites;
+  $("mConf").textContent=stat.confN?Math.round(stat.confSum/stat.confN)+"%":"—";
+  $("mGate").textContent=stat.gates;
+}
+function addMsg(m){
+  const wrap=el("div","msg "+m.who);
+  const who=el("div","who",m.who==="citizen"?(lang==="es"?"RESIDENTE":"RESIDENT"):(lang==="es"?"AGENTE DEL CONDADO · IA":"COUNTY AGENT · AI"));
+  const bub=el("div","bub",T(m));
+  if(m.cites){const cc=el("div","cites");m.cites.forEach(([s,r])=>cc.appendChild(el("span","cite",`${s}${r?` · ${r}`:""}`)));bub.appendChild(cc);}
+  if(m.disc){bub.appendChild(el("div","disc",T(m.disc)));}
+  wrap.appendChild(who);wrap.appendChild(bub);
+  $("chat").appendChild(wrap);$("chat").scrollTop=$("chat").scrollHeight;
+}
+function typing(on){
+  let t=$("typingRow");
+  if(on){if(!t){t=el("div","msg agent");t.id="typingRow";t.innerHTML=`<div class="who">${lang==="es"?"AGENTE DEL CONDADO · IA":"COUNTY AGENT · AI"}</div><div class="bub"><div class="typing"><span></span><span></span><span></span></div></div>`;$("chat").appendChild(t);$("chat").scrollTop=$("chat").scrollHeight;}}
+  else if(t)t.remove();
+}
+function addGev(type,label,text,detail,conf,gate){
+  if($("gov").querySelector(".gov-empty"))$("gov").innerHTML="";
+  const g=el("div","gev "+type);
+  g.innerHTML=`<div class="gh"><span class="gt">${label}</span><span class="time">${clock()}</span></div><div class="gx">${text}</div>`;
+  if(detail)g.appendChild(el("div","gd",detail));
+  if(conf!=null){const cb=el("div","conf-bar");const col=conf>=90?"var(--green)":conf>=70?"var(--amber)":"var(--red)";cb.innerHTML=`<i style="width:${conf}%;background:${col}"></i>`;g.appendChild(cb);}
+  if(gate){
+    const ga=el("div","gate-actions");
+    const ap=el("button","b-ap","✓ "+(lang==="es"?"Aprobar":"Approve"));const dn=el("button","b-dn",lang==="es"?"Retener":"Hold");
+    ap.onclick=()=>{ga.innerHTML=`<div style="flex:1;text-align:center;font-size:11px;color:var(--green);font-family:var(--mono)">✓ ${lang==="es"?"Aprobado por personal del condado":"Approved by county staff"} · ${clock()}</div>`;toast("ok","✓",lang==="es"?"Aprobado y registrado":"Approved & logged",lang==="es"?"Un funcionario del condado autorizó esta acción — registrado en la auditoría.":"A county staff member authorized this — written to the audit trail.");};
+    dn.onclick=()=>{ga.innerHTML=`<div style="flex:1;text-align:center;font-size:11px;color:var(--amber);font-family:var(--mono)">⏸ ${lang==="es"?"Retenido para revisión":"Held for staff review"} · ${clock()}</div>`;toast("gate","⏸",lang==="es"?"Retenido para revisión":"Held for review",lang==="es"?"Acción pausada. Nada se ejecutó — se informa al residente que el personal dará seguimiento.":"Action paused. Nothing executed — the resident is told a staff member will follow up.");};
+    ga.appendChild(ap);ga.appendChild(dn);g.appendChild(ga);
+    g.appendChild(el("div","",`<div style="margin-top:8px;font-size:11px;color:var(--amber)">${gate}</div>`));
+  }
+  $("gov").appendChild(g);$("gov").scrollTop=$("gov").scrollHeight;
+}
+function play(){
+  if(playing){resetView();loadPortal();return;}
+  resetView();playing=true;
+  $("replay").textContent=lang==="es"?"↺ Reiniciar":"↺ Reset";
+  const steps=PORTALS[portal].scenario;let i=0;
+  function next(){
+    if(i>=steps.length){playing=false;toast("info","✓",lang==="es"?"Escenario completo":"Scenario complete",lang==="es"?"Cada dato fue citado, la confianza calificada, y las acciones oficiales retenidas para el personal.":"Every fact cited, confidence scored, official actions held for staff.");return;}
+    const m=steps[i];
+    if(m.who==="citizen"){addMsg(m);i++;timer=setTimeout(next,950);}
+    else{
+      typing(true);
+      timer=setTimeout(()=>{
+        typing(false);addMsg(m);
+        if(m.cites)m.cites.forEach(()=>stat.cites++);
+        if(m.conf!=null){stat.confSum+=m.conf;stat.confN++;}
+        let gi=0;const tr=m.trace||[];
+        (function gnext(){
+          if(gi>=tr.length){updateMetrics();i++;timer=setTimeout(next,1150);return;}
+          const row=tr[gi];const type=row[0],label=row[1],text=row[2];
+          let d=null,cf=null,gt=null;
+          if(row[3]===true){gt=row[4]||"Approval required";stat.gates++;}
+          else if(typeof row[3]==="number")cf=row[3];
+          else if(typeof row[3]==="string")d=row[3];
+          addGev(type,label,text,d,cf,gt);
+          gi++;timer=setTimeout(gnext,720);
+        })();
+      },1100);
+    }
+  }
+  next();
+}
+function toast(kind,icon,title,msg){const t=$("toast");t.className="toast show "+kind;$("toastIcon").textContent=icon;$("toastTitle").textContent=title;$("toastMsg").textContent=msg;clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),4200);}
+
+$("langToggle").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  lang=b.dataset.l;
+  $("langToggle").querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+  $("langTag").textContent=lang==="es"?"Español":"English";
+  $("citizenLbl").textContent=lang==="es"?"Autoservicio del residente":"Resident self-service";
+  $("composerInput").placeholder=lang==="es"?"Pregunte sobre servicios del condado…":"Ask about county services…";
+  loadPortal();
+  toast("info","🗣️",lang==="es"?"Idioma: Español":"Language: English",lang==="es"?"El residente ahora es atendido en español. La supervisión del condado permanece en inglés. Presione Reproducir.":"The resident is now served in Spanish. County oversight stays in English. Press Play.");
+});
+
+function sendNudge(){
+  const v=$("composerInput").value.trim();if(!v)return;
+  addMsg({who:"citizen",en:v,es:v});$("composerInput").value="";
+  typing(true);
+  setTimeout(()=>{typing(false);addMsg({who:"agent",
+    en:"This is a guided proof-of-concept with pre-built resident scenarios. Press <b>▶ Play</b> to see a full governed interaction for this service, switch services with the tabs, or open <b>✨ Value-added capabilities</b>. In production I'd answer live — every fact cited, official actions routed to county staff.",
+    es:"Esta es una demostración guiada con escenarios pre-construidos. Presione <b>▶ Reproducir</b> para ver una interacción gobernada completa, cambie de servicio con las pestañas, o abra <b>✨ Capacidades de valor agregado</b>. En producción respondería en vivo — cada dato citado, acciones oficiales canalizadas al personal del condado.",
+    cites:[["POC mode","demo"]]});},1100);
+}
+$("sendBtn").onclick=sendNudge;
+$("composerInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendNudge();});
+$("replay").onclick=play;
+
+function buildCaps(){
+  const g=$("capGrid");g.innerHTML="";
+  CAPS.forEach(c=>{
+    const card=el("div","cap");card.style.setProperty("--ac",c.ac);
+    card.innerHTML=`<div class="ci" style="color:${c.ac}">${c.ic}</div><div class="lede" style="color:${c.ac}">${c.lede}</div><h3>${c.h}</h3><p>${c.p}</p><div class="cc">${c.cc}</div>`;
+    g.appendChild(card);
+  });
+}
+$("capBtn").onclick=()=>{$("overlay").classList.add("show");};
+$("closeModal").onclick=()=>{$("overlay").classList.remove("show");};
+$("overlay").onclick=e=>{if(e.target===$("overlay"))$("overlay").classList.remove("show");};
+
+buildPortals();buildCaps();loadPortal();
+</script>
+</body>
+</html>

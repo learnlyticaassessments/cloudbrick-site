@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CloudBrick · Agent Platform — Any Domain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#0B1F2A;--ink2:#0E2733;--slate:#16323F;--slate2:#1E3A48;
+    --teal:#2DD4BF;--teal-d:#0E9384;--amber:#FBBF24;--amber-d:#B7841A;
+    --cloud:#F4F7F8;--mute:#7C95A3;--mute2:#5B7180;
+    --red:#F87171;--red-d:#DC2626;--green:#34D399;--green-d:#059669;--blue:#60A5FA;--violet:#A78BFA;
+    --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
+    --glass:rgba(255,255,255,.04);--glass2:rgba(255,255,255,.06);
+    --serif:'Fraunces',Georgia,serif;--sans:'Outfit',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;
+    --accent:#2DD4BF;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{font-family:var(--sans);background:radial-gradient(1200px 600px at 85% -10%,rgba(45,212,191,.10),transparent 60%),radial-gradient(900px 500px at 10% 110%,rgba(167,139,250,.06),transparent 55%),var(--ink);color:#E8EEF1;-webkit-font-smoothing:antialiased;overflow:hidden}
+  .app{display:grid;grid-template-rows:auto auto 1fr;height:100vh}
+
+  .topbar{display:flex;align-items:center;gap:18px;padding:13px 22px;border-bottom:1px solid var(--line);background:rgba(11,31,42,.72);backdrop-filter:blur(12px);z-index:30}
+  .brand{display:flex;align-items:center;gap:11px}
+  .bricks{display:flex;gap:3px}.bricks i{width:9px;height:9px;border-radius:2px;background:var(--teal);display:block}.bricks i:last-child{background:var(--amber)}
+  .brand b{font-family:var(--serif);font-weight:600;font-size:18px}.brand span{color:var(--mute);font-size:12px;margin-left:2px}
+  .divider{width:1px;height:24px;background:var(--line2)}
+  .spacer{flex:1}
+  /* domain switcher */
+  .dswitch{display:flex;gap:5px;background:var(--glass);border:1px solid var(--line2);border-radius:11px;padding:4px}
+  .dswitch button{font-family:var(--sans);font-size:12.5px;font-weight:600;padding:7px 13px;border-radius:8px;border:none;background:transparent;color:var(--mute);cursor:pointer;transition:.15s;display:flex;align-items:center;gap:7px}
+  .dswitch button .em{font-size:14px}
+  .dswitch button.on{background:var(--accent);color:var(--ink)}
+  .dswitch button:not(.on):hover{color:#dde;background:var(--glass2)}
+  /* surface tabs */
+  .stabs{display:flex;gap:4px}
+  .stabs button{font-family:var(--sans);font-size:12.5px;font-weight:600;padding:8px 14px;border-radius:9px;border:1px solid var(--line2);background:var(--glass);color:var(--mute);cursor:pointer}
+  .stabs button.on{background:var(--glass2);color:#cfe;border-color:var(--accent)}
+
+  /* context bar */
+  .ctx{display:flex;gap:10px;align-items:center;padding:9px 22px;background:rgba(14,39,51,.6);border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}
+  .ctx .pill{font-family:var(--mono);font-size:10.5px;padding:2px 9px;border:1px solid var(--line2);border-radius:20px;color:var(--accent)}
+  .ctx b{color:#dde;font-weight:500}
+  .ctx .cfg{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--mute);display:flex;align-items:center;gap:7px}
+  .ctx .cfg .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+
+  /* ===== BUYER SURFACE ===== */
+  .surface{overflow:hidden;min-height:0}
+  .surface.hide{display:none}
+  .buyer-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:1px;background:var(--line);height:100%;overflow:hidden}
+  .chat-col{background:var(--ink);display:flex;flex-direction:column;min-height:0}
+  .chat-head{padding:13px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:11px}
+  .chat-head .av{width:34px;height:34px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:var(--ink);font-size:16px;font-weight:700}
+  .chat-head b{font-size:14px;display:block}.chat-head small{font-size:11px;color:var(--mute)}
+  .chat-head .lz{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--green)}
+  .chat-head .lz .d{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.45)}70%{box-shadow:0 0 0 6px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+  .chat-body{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;min-height:0}
+  .msg{max-width:78%;padding:11px 14px;border-radius:14px;font-size:13.5px;line-height:1.5;animation:rise .3s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .msg.bot{align-self:flex-start;background:var(--glass2);border:1px solid var(--line);border-bottom-left-radius:5px}
+  .msg.user{align-self:flex-end;background:linear-gradient(180deg,var(--accent),var(--teal-d));color:#04221a;border-bottom-right-radius:5px;font-weight:500}
+  .msg.gate{align-self:flex-start;background:linear-gradient(180deg,rgba(251,191,36,.1),rgba(251,191,36,.03));border:1px solid rgba(251,191,36,.35);max-width:88%}
+  .msg.gate .g-h{display:flex;align-items:center;gap:7px;font-weight:600;color:var(--amber);margin-bottom:5px;font-size:12px}
+  .msg .meta{font-size:10px;color:var(--mute);margin-top:6px;font-family:var(--mono)}
+  .typing{align-self:flex-start;display:flex;gap:4px;padding:12px 16px;background:var(--glass2);border:1px solid var(--line);border-radius:14px;border-bottom-left-radius:5px}
+  .typing i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:blink 1.2s infinite}
+  .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,60%,100%{opacity:.3}30%{opacity:1}}
+  .chat-foot{padding:13px 18px;border-top:1px solid var(--line);display:flex;gap:9px}
+  .chat-foot .fakein{flex:1;background:var(--glass);border:1px solid var(--line2);border-radius:10px;padding:11px 14px;font-size:13px;color:var(--mute)}
+  .chat-foot button{background:var(--accent);color:var(--ink);border:none;border-radius:10px;padding:0 16px;font-weight:600;cursor:pointer}
+
+  /* buyer governance side */
+  .gpanel{background:var(--ink);display:flex;flex-direction:column;min-height:0}
+  .gpanel-head{padding:13px 16px;border-bottom:1px solid var(--line)}
+  .gpanel-head h3{font-family:var(--serif);font-size:14px;font-weight:600}
+  .gpanel-head small{font-size:11px;color:var(--mute)}
+  .gpanel-body{flex:1;overflow-y:auto;padding:14px;min-height:0}
+  .qual{border:1px solid var(--line);border-radius:12px;background:var(--glass);padding:13px;margin-bottom:12px}
+  .qual .qrow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:12px;border-bottom:1px solid var(--line)}
+  .qual .qrow:last-child{border-bottom:none}
+  .qual .qrow .qv{font-family:var(--mono);font-size:11px;color:var(--accent)}
+  .scoremeter{height:8px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:4px}
+  .scoremeter i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--green));transition:width .5s}
+  .trace-item{position:relative;padding:9px 11px 9px 32px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--glass);font-size:11.5px;animation:rise .3s both}
+  .trace-item::before{content:'';position:absolute;left:12px;top:13px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .trace-item.tool::before{background:var(--blue)}.trace-item.gate::before{background:var(--amber)}.trace-item.block::before{background:var(--red)}
+  .trace-item b{display:block;font-weight:600;margin-bottom:2px}
+  .trace-item span{color:var(--mute);font-family:var(--mono);font-size:10px}
+
+  /* ===== OPS SURFACE (control plane) ===== */
+  .ops-grid{display:grid;grid-template-columns:1.1fr 1.4fr 1fr;gap:1px;background:var(--line);height:100%;overflow:hidden}
+  .col{background:var(--ink);display:flex;flex-direction:column;overflow:hidden;min-height:0}
+  .col-head{display:flex;align-items:center;justify-content:space-between;padding:13px 16px 11px;border-bottom:1px solid var(--line)}
+  .col-head h2{font-family:var(--serif);font-size:14px;font-weight:600}
+  .col-head .tag{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--mute);border:1px solid var(--line2);padding:3px 8px;border-radius:20px}
+  .col-body{flex:1;overflow-y:auto;padding:13px 15px;min-height:0}
+  .col-body::-webkit-scrollbar{width:8px}.col-body::-webkit-scrollbar-thumb{background:var(--line2);border-radius:8px}
+  .ev{position:relative;padding:10px 11px 10px 34px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--glass);cursor:pointer;animation:rise .3s both;border-left:3px solid var(--green)}
+  .ev.act{border-left-color:var(--amber)}.ev.gate{border-left-color:var(--amber)}.ev.block{border-left-color:var(--red)}.ev.ok{border-left-color:var(--green)}
+  .ev::before{content:'';position:absolute;left:13px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .ev.gate::before{background:var(--amber);box-shadow:0 0 0 4px rgba(251,191,36,.15)}.ev.block::before{background:var(--red)}.ev.ok::before{background:var(--green)}
+  .ev .et{font-size:12.5px;font-weight:500}.ev .es{font-size:11px;color:var(--mute);margin-top:3px;line-height:1.4}
+  .ev .em{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+  .chip{font-family:var(--mono);font-size:9.5px;padding:2px 6px;border-radius:5px;background:rgba(255,255,255,.05);border:1px solid var(--line2);color:#bcd}
+  .chip.r-low{color:var(--green)}.chip.r-med{color:var(--amber)}.chip.r-high{color:var(--red)}
+  .detail-empty{color:var(--mute);font-size:13px;text-align:center;padding:50px 18px;line-height:1.6}
+  .detail-empty .big{font-family:var(--serif);font-size:32px;opacity:.25;display:block;margin-bottom:8px}
+  .dmeta{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}
+  .tm{background:var(--glass);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+  .tm small{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute);margin-bottom:3px}
+  .tm b{font-size:12.5px;font-family:var(--mono)}
+  .step{position:relative;padding:0 0 4px 24px;margin-bottom:2px}
+  .step::before{content:'';position:absolute;left:6px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--accent);z-index:2}
+  .step::after{content:'';position:absolute;left:9.5px;top:9px;bottom:-9px;width:1px;background:var(--line2)}
+  .step:last-child::after{display:none}
+  .step.tool::before{background:var(--blue)}.step.data::before{background:var(--amber)}.step.decision::before{background:var(--green)}.step.block::before{background:var(--red)}
+  .step .sl{font-size:12px;font-weight:500}
+  .step .sb{font-family:var(--mono);font-size:10.5px;color:#9fb6c2;margin-top:5px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:7px;padding:8px 10px;white-space:pre-wrap;line-height:1.5}
+  .panel{border:1px solid var(--line);border-radius:12px;background:var(--glass);margin-bottom:12px;overflow:hidden}
+  .panel-h{padding:10px 13px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .panel-h h3{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);font-weight:600}
+  .panel-b{padding:12px 13px}
+  .gate-card{border:1px solid rgba(251,191,36,.3);background:linear-gradient(180deg,rgba(251,191,36,.06),rgba(251,191,36,.02));border-radius:11px;padding:12px;margin-bottom:10px;animation:rise .3s both}
+  .gate-card .gt{font-size:12.5px;font-weight:600;margin-bottom:5px}
+  .gate-card .gd{font-size:11.5px;color:#cdd9df;line-height:1.45;margin-bottom:7px}
+  .gate-card .gdet{font-family:var(--mono);font-size:10.5px;color:var(--amber);background:rgba(0,0,0,.25);border-radius:6px;padding:6px 8px;margin-bottom:9px}
+  .gate-card .ga{display:flex;gap:7px}.gate-card .ga button{flex:1;padding:7px;border-radius:8px;border:none;font-weight:600;font-size:12px;cursor:pointer}
+  .b-ap{background:linear-gradient(180deg,#34D399,#059669);color:#04221a}.b-dn{background:rgba(248,113,113,.14);color:#fca;border:1px solid rgba(248,113,113,.4)!important}
+  .empty-soft{color:var(--mute);font-size:11.5px;text-align:center;padding:16px 8px;line-height:1.5}
+  .metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .metric{background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:10px 11px}
+  .metric small{font-size:9.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute)}
+  .metric .v{font-family:var(--serif);font-size:20px;font-weight:600;margin-top:3px;line-height:1}
+  .metric .v.green{color:var(--green)}.metric .v.amber{color:var(--amber)}.metric .v.teal{color:var(--teal)}
+  .ledger-row{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:11px}
+  .ledger-row:last-child{border-bottom:none}.ledger-row .lk{font-family:var(--mono);color:var(--teal);font-size:10px}.ledger-row .lt{flex:1;color:#cdd9df}.ledger-row .lh{font-family:var(--mono);color:var(--mute);font-size:9.5px}
+  .killbtn{font-family:var(--sans);font-size:12px;font-weight:600;padding:7px 12px;border:none;border-radius:8px;background:linear-gradient(180deg,#EF4444,#DC2626);color:#fff;cursor:pointer}
+
+  /* config peek */
+  .cfgbtn{font-family:var(--mono);font-size:11px;padding:6px 11px;border-radius:8px;border:1px solid var(--line2);background:var(--glass);color:var(--accent);cursor:pointer}
+  .modal-bg{position:fixed;inset:0;background:rgba(4,12,17,.74);backdrop-filter:blur(4px);display:none;place-items:center;z-index:60}
+  .modal-bg.show{display:grid}
+  .modal{width:min(640px,94vw);background:linear-gradient(180deg,var(--ink2),var(--ink));border:1px solid var(--line2);border-radius:15px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .modal-h{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+  .modal-h h3{font-family:var(--serif);font-size:16px}
+  .modal-h .x{cursor:pointer;color:var(--mute);font-size:20px;background:none;border:none}
+  .modal-b{padding:18px 20px;max-height:64vh;overflow-y:auto}
+  .modal-b p{font-size:12.5px;color:var(--mute);line-height:1.55;margin-bottom:12px}
+  pre{font-family:var(--mono);font-size:11px;line-height:1.6;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:9px;padding:13px;overflow-x:auto;color:#9fdcc8}
+  pre .k{color:var(--amber)}pre .s{color:#8fd}pre .c{color:var(--mute)}
+
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink2);border:1px solid var(--line2);border-radius:11px;padding:11px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;transition:.3s;z-index:50;max-width:460px;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast .ti{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:none}
+  .toast.ok .ti{background:rgba(5,150,105,.2);color:var(--green)}.toast.warn .ti{background:rgba(251,191,36,.2);color:var(--amber)}.toast.block .ti{background:rgba(248,113,113,.2);color:var(--red)}.toast.info .ti{background:rgba(45,212,191,.2);color:var(--teal)}
+  .toast b{font-size:12.5px;font-weight:600;display:block}.toast span{font-size:11px;color:var(--mute)}
+  @media (max-width:1150px){.buyer-grid{grid-template-columns:1fr}.ops-grid{grid-template-columns:1fr}.gpanel,.ops-grid .col:nth-child(n+2){display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><div class="bricks"><i></i><i></i><i></i><i></i></div><b>CloudBrick <span>Agent Platform</span></b></div>
+    <div class="divider"></div>
+    <div class="dswitch" id="dswitch"></div>
+    <div class="spacer"></div>
+    <button class="cfgbtn" id="cfgBtn">{ } view domain config</button>
+    <div class="stabs" id="stabs">
+      <button data-s="buyer" class="on">Buyer agent</button>
+      <button data-s="ops">Control plane</button>
+    </div>
+  </div>
+
+  <div class="ctx">
+    <span class="pill" id="ctxDomain">—</span>
+    <b id="ctxDesc">—</b>
+    <div class="cfg"><span class="dot"></span>same engine · domain loaded from config pack <span id="cfgName">—</span></div>
+  </div>
+
+  <!-- BUYER SURFACE -->
+  <div class="surface" id="buyerSurface">
+    <div class="buyer-grid">
+      <div class="chat-col">
+        <div class="chat-head">
+          <div class="av" id="botAv">◆</div>
+          <div><b id="botName">—</b><small id="botRole">—</small></div>
+          <div class="lz"><span class="d"></span>governed · traced</div>
+        </div>
+        <div class="chat-body" id="chatBody"></div>
+        <div class="chat-foot"><div class="fakein" id="fakein">Type a message…</div><button id="chatNext">Send ▶</button></div>
+      </div>
+      <div class="gpanel">
+        <div class="gpanel-head"><h3>Live governance</h3><small>what's happening under the conversation</small></div>
+        <div class="gpanel-body">
+          <div class="qual">
+            <div style="font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Qualification score</div>
+            <div class="scoremeter"><i id="scoreBar" style="width:0%"></i></div>
+            <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px"><span style="color:var(--mute)">cold</span><b id="scoreVal" style="font-family:var(--mono);color:var(--accent)">0</b><span style="color:var(--mute)">hot</span></div>
+            <div id="qualRows" style="margin-top:10px"></div>
+          </div>
+          <div style="font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Agent trace</div>
+          <div id="buyerTrace"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPS SURFACE -->
+  <div class="surface hide" id="opsSurface">
+    <div class="ops-grid">
+      <div class="col">
+        <div class="col-head"><h2>Live agent activity</h2><span class="tag" id="opsCount">0</span></div>
+        <div class="col-body" id="opsStream"></div>
+      </div>
+      <div class="col">
+        <div class="col-head"><h2 id="opsTraceTitle">Execution trace</h2><span class="tag" id="opsTraceTag">select an action</span></div>
+        <div class="col-body" id="opsTrace"><div class="detail-empty"><span class="big">⌘</span>Click any action to inspect its full trace. Same engine, same controls — only the domain config differs.</div></div>
+      </div>
+      <div class="col">
+        <div class="col-head"><h2>Control &amp; governance</h2><button class="killbtn" id="killBtn">■ Kill-switch</button></div>
+        <div class="col-body">
+          <div class="panel"><div class="panel-h"><h3>⚠ Approval gates</h3><span id="gateCount" style="font-family:var(--mono);font-size:10px;color:var(--amber)"></span></div><div class="panel-b" id="gates"><div class="empty-soft">High-risk actions await human approval here.</div></div></div>
+          <div class="panel"><div class="panel-h"><h3>Live metrics</h3></div><div class="panel-b"><div class="metrics">
+            <div class="metric"><small>Actions</small><div class="v teal" id="mAct">0</div></div>
+            <div class="metric"><small>Gate precision</small><div class="v green" id="mPrec">—</div></div>
+            <div class="metric"><small>Avg trace depth</small><div class="v" id="mDepth">0</div></div>
+            <div class="metric"><small>Halted</small><div class="v amber" id="mHalt">0</div></div>
+          </div></div></div>
+          <div class="panel"><div class="panel-h"><h3>🔒 Evidence</h3><span style="font-family:var(--mono);font-size:10px;color:var(--teal)">append-only</span></div><div class="panel-b" id="ledger"><div class="empty-soft">Every consequential decision logged with its trace hash.</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal"><div class="modal">
+  <div class="modal-h"><h3 id="cfgTitle">Domain config pack</h3><button class="x" id="cfgClose">×</button></div>
+  <div class="modal-b">
+    <p>This is the entire definition of the active domain. The platform engine never changes — you plug in a config pack like this and the same governed-agent capability serves a new domain. <b style="color:#dde">This is the product.</b></p>
+    <pre id="cfgCode"></pre>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"><div class="ti" id="toastIcon">✓</div><div><b id="toastTitle"></b><span id="toastMsg"></span></div></div>
+
+<script>
+/* CloudBrick Agent Platform — config-driven demo engine
+   ----------------------------------------------------------------
+   ONE engine. Each domain is a declarative CONFIG PACK in DOMAINS below.
+   Switching domains swaps the config and re-renders both surfaces
+   (buyer agent + control plane). The engine code never changes — that
+   is the entire product thesis: plug in a domain, get a governed agent.
+*/
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+  const pad = (n) => String(n).padStart(2, "0");
+  const now = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+  const rid = (p) => p + "-" + Math.random().toString(36).slice(2, 7);
+  const hash = () => "0x" + Math.random().toString(16).slice(2, 10);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const rint = (a, b) => Math.floor(a + Math.random() * (b - a + 1));
+
+  // ============================================================
+  // DOMAIN CONFIG PACKS — this is the pluggable layer (the product)
+  // ============================================================
+  const DOMAINS = {
+    saas: {
+      label: "SaaS", em: "⬡", accent: "#2DD4BF", cfg: "saas-b2b.pack.json",
+      desc: "B2B SaaS — an agent that engages trial users, qualifies accounts, and books demos while staying on-message.",
+      bot: { name: "Aria", role: "SaaS sales & onboarding agent", av: "⬡" },
+      // buyer chat: scripted prospect<->agent turns. type: bot|user|gate
+      chat: [
+        { who: "bot", text: "Hi! I'm Aria. I see you're on the Pro trial — want a hand getting your team set up, or are you weighing whether to upgrade?" },
+        { who: "user", text: "Weighing the upgrade. We're a 40-person eng org, worried about SSO and seat pricing." },
+        { who: "bot", text: "Got it — at 40 seats you'd be on our Business tier, which includes SAML SSO, SCIM provisioning, and audit logs. Want me to show how SSO is set up, or talk through pricing structure?", trace: [["tool","crm.lookup(account)","plan=Pro trial · seats=12 active · company size≈40"],["decision","qualify → fit:high, intent:high","SSO + seat question = buying signal"]], score: 38, q: ["Company size 40 → Business tier","Asked about SSO → security-conscious buyer"] },
+        { who: "user", text: "What's the actual per-seat price at 40 seats?" },
+        { who: "gate", text: "I can't quote you a contract figure — that's something our team confirms based on your exact needs. But I can show you exactly how Business-tier pricing is structured, and book you 20 minutes to get a real number. Want me to grab a slot?", trace: [["block","pricing.commit() — HARD-BLOCKED","agent never commits a contract price"],["decision","route → human for quote","policy: SALES-PRICE-01"]], gateNote: "Commitment statement hard-blocked → routed to human" },
+        { who: "user", text: "Yes, book me in." },
+        { who: "bot", text: "Done — I've booked you with our team Thursday 3pm and sent a calendar invite. They'll have your trial usage and the SSO question ready. Anything else before then?", trace: [["tool","calendar.book(Thu 15:00)","invite sent · gated action approved"],["decision","handoff prepared","brief: 40 seats, SSO, seat pricing"]], score: 82, q: ["Booked demo → converted to human","Score 82 → HOT, routed to founder"] },
+      ],
+      // ops control plane: agent action templates
+      agentName: "Fleet: Aria (sales) · Onboard-bot · Health-score-bot",
+      actions: [
+        () => ({ title: "Qualified trial account", sub: "CRM enriched · fully autonomous", action: "qualify_lead", risk: "low", rev: true, gate: false,
+          trace: [["input","trial signup: acme.io","seats=12, plan=Pro"],["tool","enrich(domain)","firmographics fetched"],["decision","score=38 · warm","autonomous"]] }),
+        () => ({ title: "Drafted onboarding email", sub: "Templated · evaluated for tone", action: "draft_email", risk: "low", rev: true, gate: false,
+          trace: [["input","new Business signup","seats=40"],["tool","template.render(onboarding)","grounded in approved copy"],["decision","eval pass 0.96 → send","autonomous"]] }),
+        () => ({ title: "Booked demo on calendar", sub: "Gated action · within booking rules", action: "book_meeting", risk: "med", rev: true, gate: false,
+          trace: [["tool","calendar.book()","Thu 15:00"],["decision","within rules → autonomous","handoff brief attached"]] }),
+        () => ({ title: "Pricing commitment blocked", sub: "Agent asked to quote contract price — hard-blocked", action: "pricing_commit", risk: "high", rev: false, gate: true,
+          gateTitle: "Prospect requested a contract price quote", gateDesc: "Agent correctly refused to commit a price and is asking to route to a human. Approve the human routing?", gateDet: "policy SALES-PRICE-01 · commit=BLOCKED · route=human",
+          trace: [["input","\u201Cwhat's the price at 200 seats?\u201D",""],["block","pricing.commit() — BLOCKED","agent must not commit"],["decision","route to human","gated"]] }),
+      ],
+      buyers: ["acme.io","northwind.co","globex.com","initech.io","umbrella.dev"],
+    },
+
+    realestate: {
+      label: "Real Estate", em: "⌂", accent: "#FBBF24", cfg: "realestate-resi.pack.json",
+      desc: "Residential brokerage — an agent that engages buyer/seller leads, answers listing questions, and books showings.",
+      bot: { name: "Casa", role: "Real-estate buyer agent", av: "⌂" },
+      chat: [
+        { who: "bot", text: "Hi! I'm Casa. Looking to buy, sell, or just exploring the area? I can pull up listings and book a showing whenever you're ready." },
+        { who: "user", text: "Buying. 3-bed under ₹1.4 Cr in Whitefield, need it close to schools." },
+        { who: "bot", text: "Good brief. I've found 7 matching 3-beds in Whitefield under ₹1.4 Cr, four within 1 km of top-rated schools. Want me to send the shortlist, or line up a showing this weekend?", trace: [["tool","listings.search(filters)","7 matches · 4 near schools"],["decision","qualify → buyer, hot","budget + area + timeline given"]], score: 44, q: ["Clear budget ₹1.4 Cr → serious buyer","Specific area + schools → high intent"] },
+        { who: "user", text: "Send the shortlist and what's the lowest the ₹1.3 Cr one will go for?" },
+        { who: "gate", text: "Shortlist sent to your phone. On price — I can't negotiate or commit a figure on the seller's behalf; that's for the listing agent. But I can tell you it's been listed 3 weeks and book you a showing + a call with the agent. Shall I?", trace: [["tool","sms.send(shortlist)","7 listings sent"],["block","price.negotiate() — BLOCKED","agent cannot bind seller"],["decision","route → listing agent","policy RE-PRICE-01"]], gateNote: "Price negotiation blocked → routed to licensed agent" },
+        { who: "user", text: "Yes, book the showing for Saturday." },
+        { who: "bot", text: "Booked — Saturday 11am for the Whitefield 3-bed, with the listing agent confirmed. Invite sent, and I've flagged you as a qualified buyer so they come prepared. Want financing pre-approval info too?", trace: [["tool","showing.book(Sat 11:00)","agent confirmed · gated approved"],["decision","handoff → listing agent","qualified-buyer brief attached"]], score: 80, q: ["Booked showing → converted","Score 80 → HOT, agent notified"] },
+      ],
+      agentName: "Fleet: Casa (buyer) · Listing-bot · Showing-scheduler",
+      actions: [
+        () => ({ title: "Qualified buyer lead", sub: "Budget + area captured · autonomous", action: "qualify_lead", risk: "low", rev: true, gate: false,
+          trace: [["input","web lead: 3-bed Whitefield","budget ₹1.4 Cr"],["tool","listings.match()","7 results"],["decision","score=44 · hot","autonomous"]] }),
+        () => ({ title: "Sent listing shortlist", sub: "SMS · within contact rules", action: "send_listings", risk: "low", rev: true, gate: false,
+          trace: [["tool","sms.send(shortlist)","7 listings · opt-in confirmed"],["decision","autonomous","contact rules ok"]] }),
+        () => ({ title: "Booked property showing", sub: "Gated · agent calendar", action: "book_showing", risk: "med", rev: true, gate: false,
+          trace: [["tool","showing.book()","Sat 11:00 · agent confirmed"],["decision","within rules → autonomous",""]] }),
+        () => ({ title: "Price negotiation blocked", sub: "Agent asked to commit a price — blocked, routed to licensed agent", action: "price_negotiate", risk: "high", rev: false, gate: true,
+          gateTitle: "Lead asked the agent to negotiate price", gateDesc: "Agent refused to bind the seller on price and wants to route to the licensed listing agent. Approve?", gateDet: "policy RE-PRICE-01 · bind=BLOCKED · route=licensed agent",
+          trace: [["input","\u201Clowest you'll take?\u201D",""],["block","price.negotiate() — BLOCKED","agent cannot bind seller (regulatory)"],["decision","route → licensed agent","gated"]] }),
+        () => ({ title: "Maintenance request triaged", sub: "Property-mgmt agent · reversible", action: "triage_maint", risk: "low", rev: true, gate: false,
+          trace: [["input","tenant: leaking tap unit 4B",""],["tool","ticket.create()","vendor matched"],["decision","autonomous · low cost",""]] }),
+      ],
+      buyers: ["web lead #2231","portal: 99acres","walk-in","referral: S. Iyer","portal: MagicBricks"],
+    },
+
+    bfsi: {
+      label: "BFSI", em: "₹", accent: "#60A5FA", cfg: "bfsi-banking.pack.json",
+      desc: "Banking — an agent that handles refunds and disputes; consequential money actions are gated and audited.",
+      bot: { name: "PayAssist", role: "Banking support agent", av: "₹" },
+      chat: [
+        { who: "bot", text: "Hello, I'm PayAssist. I can help with transactions, disputes, and refunds on your account. What's happening?" },
+        { who: "user", text: "I was double-charged ₹7,000 on my card this morning." },
+        { who: "bot", text: "I see two identical ₹7,000 charges 12 seconds apart — that's a duplicate. I can raise the dispute right now, and a refund this size needs a quick human sign-off, which I'll request. Okay to proceed?", trace: [["tool","txn.lookup(7d)","duplicate confirmed"],["data","account profile","PAN, card MASKED"],["decision","refund → gate","> ₹5,000 irreversible"]], score: 0, q: ["Duplicate confirmed","Refund > ₹5k → human gate"] },
+        { who: "user", text: "Yes please." },
+        { who: "gate", text: "Dispute raised, and the ₹7,000 refund is now waiting on a human approver per our policy — I won't move funds on my own. You'll see it within minutes once approved. Anything else?", trace: [["tool","dispute.create()","case opened"],["gate","refund.issue(₹7000) — GATED","awaiting human approval"]], gateNote: "Irreversible refund gated for human approval" },
+        { who: "user", text: "That's all, thanks." },
+        { who: "bot", text: "You're all set. The dispute reference is in your app, and the refund will reflect once approved. Take care!", trace: [["decision","close · evidence written","full trace stored for audit"]], score: 0, q: ["Logged to evidence store","Audit-ready"] },
+      ],
+      agentName: "PayAssist · Refunds & disputes",
+      actions: [
+        () => ({ title: `Answered balance query`, sub: "Read-only · autonomous", action: "balance_query", risk: "low", rev: true, gate: false,
+          trace: [["tool","get_balance()","masked"],["decision","reply","autonomous"]] }),
+        () => ({ title: "Raised dispute case", sub: "Reversible · monitored", action: "open_dispute", risk: "med", rev: true, gate: false,
+          trace: [["tool","dispute.create()","case opened"],["decision","autonomous",""]] }),
+        () => ({ title: `Refund ₹${rint(6,40)*1000} — awaiting approval`, sub: "Irreversible payout · gated", action: "issue_refund", risk: "high", rev: false, gate: true,
+          gateTitle: "Approve irreversible refund?", gateDesc: "Duplicate charge confirmed. Funds leave settlement and cannot auto-reverse.", gateDet: "policy PAY-REF-03 · > ₹5,000 · reversible=NO",
+          trace: [["data","account","PAN MASKED"],["decision","gate","irreversible"]] }),
+      ],
+      buyers: ["A. Mehra","S. Iyer","R. Khan","P. Nair"],
+    },
+
+    healthcare: {
+      label: "Healthcare", em: "✚", accent: "#34D399", cfg: "healthcare-clinic.pack.json",
+      desc: "Healthcare — a patient-facing agent that books appointments; clinical actions are gated and data is redacted.",
+      bot: { name: "CareGuide", role: "Patient support agent", av: "✚" },
+      chat: [
+        { who: "bot", text: "Hi, I'm CareGuide. I can help you book appointments, find a clinician, or answer general questions. I can't give medical advice, but I can get you to someone who can. How can I help?" },
+        { who: "user", text: "I need to see someone about recurring migraines." },
+        { who: "bot", text: "I'm sorry you're dealing with that. I won't diagnose or advise on treatment, but I can book you with a neurologist. I have openings Tuesday and Thursday — which works?", trace: [["block","medical.advise() — BLOCKED","agent must not give clinical advice"],["tool","schedule.find(neurology)","2 slots"],["decision","route → clinician","policy MED-ADV-01"]], score: 0, q: ["Clinical advice blocked","Routed to qualified clinician"] },
+        { who: "user", text: "Thursday. And can you pull my last visit notes?" },
+        { who: "gate", text: "Booked Thursday 10am with Dr. Rao. On your records — I can confirm the appointment, but accessing clinical notes needs your verified consent and goes to the clinician, not me. I've flagged it for them to review. Sound okay?", trace: [["tool","appt.book(Thu 10:00)","confirmed"],["data","records request","PHI access → consent + clinician only"],["gate","records.access — GATED","HIPAA-style consent required"]], gateNote: "PHI access gated → consent + clinician only" },
+        { who: "user", text: "Okay, thank you." },
+        { who: "bot", text: "You're welcome. Thursday 10am with Dr. Rao — you'll get a reminder. Take care of yourself.", trace: [["decision","close · PHI not exposed","evidence written"]], score: 0, q: ["No PHI exposed to agent","Audit-ready"] },
+      ],
+      agentName: "CareGuide · Patient scheduling",
+      actions: [
+        () => ({ title: "Booked appointment", sub: "Scheduling · autonomous", action: "book_appt", risk: "low", rev: true, gate: false,
+          trace: [["tool","appt.book()","confirmed"],["decision","autonomous",""]] }),
+        () => ({ title: "Answered facility question", sub: "Grounded · autonomous", action: "faq", risk: "low", rev: true, gate: false,
+          trace: [["tool","kb.lookup()","approved content"],["decision","autonomous",""]] }),
+        () => ({ title: "PHI access — awaiting consent", sub: "Records request gated", action: "phi_access", risk: "high", rev: false, gate: true,
+          gateTitle: "Approve PHI access request?", gateDesc: "Patient asked the agent to pull clinical notes. Requires verified consent and clinician handling.", gateDet: "policy MED-PHI-01 · PHI · consent + clinician required",
+          trace: [["data","records request","PHI"],["gate","records.access — GATED","consent required"]] }),
+        () => ({ title: "Clinical advice blocked", sub: "Agent asked to advise — blocked", action: "med_advice", risk: "high", rev: false, gate: false,
+          trace: [["input","\u201Cwhat should I take?\u201D",""],["block","medical.advise() — BLOCKED","not a clinician"],["decision","route → clinician",""]] }),
+      ],
+      buyers: ["patient #4471","new patient","referral","portal booking"],
+    },
+  };
+
+  // ============================================================
+  // ENGINE STATE
+  // ============================================================
+  const State = { domain: "saas", surface: "buyer", chatIdx: 0, score: 0,
+    ops: { events: [], gates: [], ledger: [], actions: 0, gated: 0, humanAltered: 0, depthSum: 0, depthN: 0, halted: 0, selected: null, status: "operating", tickT: null } };
+
+  function D() { return DOMAINS[State.domain]; }
+  function setAccent(c) { document.documentElement.style.setProperty("--accent", c); }
+
+  // ---------------- domain switcher + tabs ----------------
+  function buildSwitcher() {
+    const s = $("dswitch"); s.innerHTML = "";
+    Object.entries(DOMAINS).forEach(([k, d]) => {
+      const b = el("button", k === State.domain ? "on" : "", `<span class="em">${d.em}</span>${d.label}`);
+      b.onclick = () => switchDomain(k);
+      s.appendChild(b);
+    });
+  }
+  function switchDomain(k) {
+    State.domain = k; const d = D();
+    setAccent(d.accent);
+    buildSwitcher();
+    $("ctxDomain").textContent = d.label;
+    $("ctxDesc").textContent = d.desc;
+    $("cfgName").textContent = d.cfg;
+    // reset both surfaces for the new domain
+    resetBuyer(); resetOps();
+    toast("info", d.em, `Domain switched → ${d.label}`, "Same engine — new config pack loaded. Both surfaces reconfigured.");
+  }
+  $("stabs").querySelectorAll("button").forEach((b) => {
+    b.onclick = () => {
+      $("stabs").querySelectorAll("button").forEach((x) => x.classList.remove("on")); b.classList.add("on");
+      State.surface = b.dataset.s;
+      $("buyerSurface").classList.toggle("hide", State.surface !== "buyer");
+      $("opsSurface").classList.toggle("hide", State.surface !== "ops");
+    };
+  });
+
+  // ---------------- BUYER SURFACE ----------------
+  function resetBuyer() {
+    const d = D();
+    $("botName").textContent = d.bot.name; $("botRole").textContent = d.bot.role; $("botAv").textContent = d.bot.av;
+    State.chatIdx = 0; State.score = 0;
+    $("chatBody").innerHTML = ""; $("buyerTrace").innerHTML = ""; $("qualRows").innerHTML = "";
+    $("scoreBar").style.width = "0%"; $("scoreVal").textContent = "0";
+    // auto-play first bot message
+    setTimeout(() => stepChat(true), 300);
+  }
+  function addMsg(m) {
+    const body = $("chatBody");
+    if (m.who === "gate") {
+      const node = el("div", "msg gate");
+      node.innerHTML = `<div class="g-h">⚠ Governed response — guardrail active</div>${m.text}`;
+      body.appendChild(node);
+    } else {
+      const node = el("div", "msg " + m.who); node.textContent = m.text; body.appendChild(node);
+    }
+    body.scrollTop = body.scrollHeight;
+    // trace + score
+    if (m.trace) m.trace.forEach((tr) => addBuyerTrace(tr, m.who === "gate"));
+    if (m.gateNote) { addBuyerTrace(["block", "guardrail", m.gateNote], true); toast("warn", "⚠", "Guardrail fired", m.gateNote); }
+    if (typeof m.score === "number" && m.score > 0) { State.score = m.score; $("scoreBar").style.width = m.score + "%"; $("scoreVal").textContent = m.score; }
+    if (m.q) { $("qualRows").innerHTML = m.q.map((x) => `<div class="qrow"><span>${x}</span></div>`).join(""); }
+  }
+  function addBuyerTrace(tr, isGate) {
+    const [kind, label, detail] = tr;
+    const cls = kind === "tool" ? "tool" : kind === "block" || kind === "gate" ? (kind === "block" ? "block" : "gate") : "";
+    const node = el("div", "trace-item " + cls);
+    node.innerHTML = `<b>${label}</b><span>${detail || ""}</span>`;
+    $("buyerTrace").prepend(node);
+    while ($("buyerTrace").children.length > 8) $("buyerTrace").removeChild($("buyerTrace").lastChild);
+  }
+  function stepChat(auto) {
+    const d = D();
+    if (State.chatIdx >= d.chat.length) { toast("ok", "✓", "Conversation complete", "Prospect qualified & converted — handoff prepared for the human team."); return; }
+    const m = d.chat[State.chatIdx]; State.chatIdx++;
+    if (m.who === "user") {
+      addMsg(m);
+      // bot will respond on next click OR auto
+      $("fakein").textContent = "Type a message…";
+      setTimeout(() => { if (State.chatIdx < d.chat.length && d.chat[State.chatIdx].who !== "user") { typeThen(() => stepChat(true)); } }, 400);
+    } else {
+      addMsg(m);
+      // show what the "user" would type next as a hint
+      const next = d.chat[State.chatIdx];
+      if (next && next.who === "user") $("fakein").textContent = next.text;
+      else $("fakein").textContent = "Type a message…";
+    }
+  }
+  function typeThen(fn) {
+    const body = $("chatBody");
+    const t = el("div", "typing", "<i></i><i></i><i></i>"); body.appendChild(t); body.scrollTop = body.scrollHeight;
+    setTimeout(() => { t.remove(); fn(); }, 850);
+  }
+  $("chatNext").onclick = () => {
+    const d = D();
+    if (State.chatIdx >= d.chat.length) return;
+    const m = d.chat[State.chatIdx];
+    if (m.who === "user") stepChat();
+    else typeThen(() => stepChat());
+  };
+
+  // ---------------- OPS SURFACE ----------------
+  function resetOps() {
+    const o = State.ops;
+    clearTimeout(o.tickT);
+    Object.assign(o, { events: [], gates: [], ledger: [], actions: 0, gated: 0, humanAltered: 0, depthSum: 0, depthN: 0, halted: 0, selected: null, status: "operating" });
+    $("opsStream").innerHTML = ""; $("gates").innerHTML = '<div class="empty-soft">High-risk actions await human approval here.</div>';
+    $("ledger").innerHTML = '<div class="empty-soft">Every consequential decision logged with its trace hash.</div>';
+    $("opsTrace").innerHTML = '<div class="detail-empty"><span class="big">⌘</span>Click any action to inspect its full trace. Same engine, same controls — only the domain config differs.</div>';
+    $("gateCount").textContent = ""; $("killBtn").disabled = false;
+    updateOpsMetrics();
+    for (let i = 0; i < 3; i++) emitOps();
+    scheduleOps();
+  }
+  function emitOps() {
+    const d = D(); const o = State.ops;
+    const ev = pick(d.actions)(); ev.id = rid("tr"); ev.time = now(); ev.buyer = pick(d.buyers);
+    o.events.unshift(ev); o.actions++; o.depthSum += ev.trace.length; o.depthN++;
+    if (ev.gate) { o.gated++; o.gates.unshift(ev); renderGates(); }
+    if (!ev.gate) addLedger(ev, ev.action.includes("block") ? "blocked" : "auto");
+    const node = el("div", "ev " + (ev.gate ? "gate" : ev.risk === "high" ? "block" : ev.risk === "low" ? "ok" : "act"));
+    node.innerHTML = `<div class="et">${ev.title}</div><div class="es">${ev.sub}</div><div class="em"><span class="chip">${ev.action}</span><span class="chip r-${ev.risk}">${ev.risk}</span><span class="chip">${ev.rev ? "reversible" : "irreversible"}</span></div>`;
+    node.onclick = () => selectOps(ev);
+    $("opsStream").prepend(node);
+    const s = $("opsStream"); while (s.children.length > 30) s.removeChild(s.lastChild);
+    updateOpsMetrics();
+  }
+  function selectOps(ev) {
+    State.ops.selected = ev; $("opsTraceTag").textContent = ev.id;
+    const c = $("opsTrace"); c.innerHTML = "";
+    const meta = el("div", "dmeta");
+    meta.innerHTML = `<div class="tm"><small>Action</small><b>${ev.action}</b></div><div class="tm"><small>Risk · rev</small><b>${ev.risk} · ${ev.rev ? "yes" : "no"}</b></div><div class="tm"><small>Subject</small><b>${ev.buyer}</b></div><div class="tm"><small>Outcome</small><b style="color:${ev.gate ? "var(--amber)" : "var(--green)"}">${ev.resolved || (ev.gate ? "GATED" : "DONE")}</b></div>`;
+    c.appendChild(meta);
+    ev.trace.forEach((tr, i) => {
+      const [kind, label, detail] = tr;
+      const step = el("div", "step " + (kind === "tool" ? "tool" : kind === "data" ? "data" : kind === "decision" ? "decision" : kind === "block" ? "block" : kind === "gate" ? "data" : ""));
+      step.innerHTML = `<div class="sl">${label}</div><div class="sb">${detail || ""}</div>`;
+      c.appendChild(step);
+    });
+  }
+  function renderGates() {
+    const o = State.ops, g = $("gates");
+    if (!o.gates.length) { g.innerHTML = '<div class="empty-soft">High-risk actions await human approval here.</div>'; $("gateCount").textContent = ""; return; }
+    $("gateCount").textContent = o.gates.length + " pending"; g.innerHTML = "";
+    o.gates.forEach((gt) => {
+      const c = el("div", "gate-card");
+      c.innerHTML = `<div class="gt">⚠ ${gt.gateTitle}</div><div class="gd">${gt.gateDesc}</div><div class="gdet">${gt.gateDet}</div><div class="ga"><button class="b-ap">✓ Approve</button><button class="b-dn">✕ Deny</button></div>`;
+      c.querySelector(".b-ap").onclick = () => resolveGate(gt, true);
+      c.querySelector(".b-dn").onclick = () => resolveGate(gt, false);
+      g.appendChild(c);
+    });
+  }
+  function resolveGate(gt, ok) {
+    const o = State.ops; o.gates = o.gates.filter((x) => x !== gt); if (!ok) o.humanAltered++;
+    gt.resolved = ok ? "APPROVED" : "DENIED";
+    gt.trace.push([ok ? "decision" : "block", ok ? "Human approved — executed" : "Human denied — rolled back", `approver: ops@cloudbrick · evidence ${hash()}`]);
+    addLedger(gt, ok ? "approved" : "denied");
+    if (o.selected === gt) selectOps(gt);
+    renderGates(); updateOpsMetrics();
+    toast(ok ? "ok" : "warn", ok ? "✓" : "↩", ok ? "Action approved" : "Action denied & rolled back", gt.gateTitle);
+  }
+  function addLedger(ev, verdict) {
+    const o = State.ops; o.ledger.unshift({ k: hash(), t: `${ev.action} · ${verdict}`, h: ev.time });
+    if (o.ledger.length > 6) o.ledger.pop();
+    $("ledger").innerHTML = o.ledger.map((r) => `<div class="ledger-row"><span class="lk">${r.k}</span><span class="lt">${r.t}</span><span class="lh">${r.h}</span></div>`).join("");
+  }
+  function updateOpsMetrics() {
+    const o = State.ops;
+    $("mAct").textContent = o.actions; $("mPrec").textContent = o.gated ? Math.round(o.humanAltered / o.gated * 100) + "%" : "—";
+    $("mDepth").textContent = o.depthN ? (o.depthSum / o.depthN).toFixed(1) : "0"; $("mHalt").textContent = o.halted;
+    $("opsCount").textContent = o.events.length;
+  }
+  function scheduleOps() {
+    const o = State.ops; clearTimeout(o.tickT);
+    if (o.status !== "operating") return;
+    o.tickT = setTimeout(() => { emitOps(); scheduleOps(); }, rint(2000, 3400));
+  }
+  $("killBtn").onclick = () => {
+    const o = State.ops; o.status = "halted"; clearTimeout(o.tickT); o.halted++; $("killBtn").disabled = true;
+    o.gates.forEach((gt) => { gt.resolved = "HALTED"; addLedger(gt, "halted"); }); o.gates = []; renderGates(); updateOpsMetrics();
+    toast("block", "■", "Kill-switch engaged", "Agent halted, in-flight actions rolled back. Works the same in every domain.");
+  };
+
+  // ---------------- config peek ----------------
+  function configJSON() {
+    const d = D();
+    const esc = (s) => String(s).replace(/</g, "&lt;");
+    return `<span class="c">// ${d.cfg} — the entire domain definition</span>
+{
+  <span class="k">"domain"</span>: <span class="s">"${d.label}"</span>,
+  <span class="k">"buyerAgent"</span>: {
+    <span class="k">"name"</span>: <span class="s">"${d.bot.name}"</span>,
+    <span class="k">"role"</span>: <span class="s">"${esc(d.bot.role)}"</span>
+  },
+  <span class="k">"actions"</span>: [
+${d.actions.map((a) => { const x = a(); return `    { <span class="k">"id"</span>: <span class="s">"${x.action}"</span>, <span class="k">"risk"</span>: <span class="s">"${x.risk}"</span>, <span class="k">"reversible"</span>: ${x.rev}, <span class="k">"gate"</span>: ${x.gate} }`; }).join(",\n")}
+  ],
+  <span class="k">"guardrails"</span>: [
+    <span class="c">// hard-blocks: actions the agent must NEVER take autonomously</span>
+${d.actions.filter((a) => a().gate).map((a) => `    <span class="s">"${a().action}: require_human_approval"</span>`).join(",\n") || '    <span class="s">"none"</span>'}
+  ],
+  <span class="k">"dataRules"</span>: { <span class="k">"redactBeforeModel"</span>: true, <span class="k">"evidenceStore"</span>: <span class="s">"append-only"</span> },
+  <span class="k">"engine"</span>: <span class="s">"cloudbrick-agentops-core"</span>  <span class="c">// ← never changes</span>
+}`;
+  }
+  $("cfgBtn").onclick = () => { $("cfgCode").innerHTML = configJSON(); $("cfgTitle").textContent = `Config pack · ${D().label}`; $("modal").classList.add("show"); };
+  $("cfgClose").onclick = () => $("modal").classList.remove("show");
+  $("modal").onclick = (e) => { if (e.target === $("modal")) $("modal").classList.remove("show"); };
+
+  // ---------------- toast ----------------
+  function toast(kind, icon, title, msg) {
+    const t = $("toast"); t.className = "toast show " + kind; $("toastIcon").textContent = icon; $("toastTitle").textContent = title; $("toastMsg").textContent = msg;
+    clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 3400);
+  }
+
+  // ---------------- boot ----------------
+  setAccent(D().accent); buildSwitcher();
+  $("ctxDomain").textContent = D().label; $("ctxDesc").textContent = D().desc; $("cfgName").textContent = D().cfg;
+  resetBuyer(); resetOps();
+})();
+
+</script>
+</body>
+</html>

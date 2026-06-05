@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CloudBrick · AI Observability &amp; Governance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#0B1F2A; --ink2:#0E2733; --slate:#16323F; --slate2:#1E3A48;
+    --teal:#2DD4BF; --teal-d:#0E9384; --amber:#FBBF24; --amber-d:#B7841A;
+    --cloud:#F4F7F8; --mute:#7C95A3; --mute2:#5B7180;
+    --red:#F87171; --red-d:#DC2626; --green:#34D399; --green-d:#059669; --blue:#60A5FA; --violet:#A78BFA;
+    --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+    --glass:rgba(255,255,255,.04); --glass2:rgba(255,255,255,.06);
+    --serif:'Fraunces',Georgia,serif; --sans:'Outfit',system-ui,sans-serif; --mono:'JetBrains Mono',monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    font-family:var(--sans); background:
+      radial-gradient(1100px 580px at 88% -12%, rgba(45,212,191,.10), transparent 60%),
+      radial-gradient(820px 460px at 6% 112%, rgba(167,139,250,.07), transparent 55%),
+      var(--ink);
+    color:#E8EEF1; -webkit-font-smoothing:antialiased; overflow:hidden;
+  }
+  .app{display:grid; grid-template-rows:auto auto 1fr; height:100vh}
+
+  /* top bar */
+  .topbar{display:flex; align-items:center; gap:20px; padding:14px 24px; border-bottom:1px solid var(--line); background:rgba(11,31,42,.7); backdrop-filter:blur(12px); z-index:30}
+  .brand{display:flex; align-items:center; gap:11px}
+  .bricks{display:flex; gap:3px}.bricks i{width:9px;height:9px;border-radius:2px;background:var(--teal);display:block}.bricks i:last-child{background:var(--amber)}
+  .brand b{font-family:var(--serif); font-weight:600; font-size:19px}
+  .brand span{color:var(--mute); font-size:12px; font-weight:400; margin-left:2px}
+  .divider{width:1px;height:26px;background:var(--line2)}
+  .wl-pill{display:flex; align-items:center; gap:10px; padding:6px 14px 6px 11px; border:1px solid var(--line2); border-radius:30px; background:var(--glass)}
+  .wl-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.45)}70%{box-shadow:0 0 0 7px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+  .wl-pill small{color:var(--mute);font-size:10.5px;text-transform:uppercase;letter-spacing:.6px}.wl-pill b{font-size:13px;font-weight:500}
+  .spacer{flex:1}
+  .compliance{display:flex; align-items:center; gap:9px; font-size:12px; color:var(--mute)}
+  .compliance .ok{color:var(--green); font-weight:600}
+  .btn{font-family:var(--sans);cursor:pointer;border:none;border-radius:9px;font-weight:600;font-size:13px;padding:9px 15px;display:inline-flex;align-items:center;gap:8px;transition:.16s}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:linear-gradient(180deg,var(--teal),var(--teal-d));color:#04221a;box-shadow:0 4px 14px rgba(14,147,132,.3)}
+  .btn-primary:hover{filter:brightness(1.07)}
+  .btn-ghost{background:var(--glass2);color:#cfe;border:1px solid var(--line2)}.btn-ghost:hover{background:rgba(255,255,255,.1)}
+
+  /* KPI strip */
+  .kpis{display:grid; grid-template-columns:repeat(5,1fr); gap:1px; background:var(--line); border-bottom:1px solid var(--line)}
+  .kpi{background:var(--ink); padding:13px 20px}
+  .kpi small{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);display:flex;align-items:center;gap:6px}
+  .kpi .v{font-family:var(--serif);font-size:25px;font-weight:600;margin-top:4px;line-height:1}
+  .kpi .v.green{color:var(--green)}.kpi .v.amber{color:var(--amber)}.kpi .v.red{color:var(--red)}.kpi .v.teal{color:var(--teal)}
+  .kpi .d{font-size:10.5px;color:var(--mute);margin-top:4px}
+  .trend{font-size:10px;padding:1px 6px;border-radius:20px;font-weight:600}
+  .trend.up{color:var(--green);background:rgba(52,211,153,.12)}.trend.down{color:var(--red);background:rgba(248,113,113,.12)}
+
+  /* main grid */
+  .grid{display:grid; grid-template-columns:1.25fr 1.5fr 1.1fr; gap:1px; background:var(--line); overflow:hidden}
+  .col{background:var(--ink); display:flex; flex-direction:column; overflow:hidden; min-height:0}
+  .col-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 12px;border-bottom:1px solid var(--line)}
+  .col-head h2{font-family:var(--serif);font-size:15px;font-weight:600}
+  .col-head .tag{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute);border:1px solid var(--line2);padding:3px 8px;border-radius:20px}
+  .col-body{flex:1;overflow-y:auto;padding:14px 16px;min-height:0}
+  .col-body::-webkit-scrollbar{width:8px}.col-body::-webkit-scrollbar-thumb{background:var(--line2);border-radius:8px}
+
+  /* drift chart panel */
+  .panel{border:1px solid var(--line);border-radius:13px;background:var(--glass);margin-bottom:13px;overflow:hidden}
+  .panel-h{padding:11px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+  .panel-h h3{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--mute);font-weight:600}
+  .panel-h .legend{display:flex;gap:12px;font-size:10.5px;color:var(--mute)}
+  .panel-h .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:middle}
+  .panel-b{padding:13px 14px}
+  .chart{width:100%;height:150px;display:block}
+  .drift-note{font-size:11.5px;color:var(--amber);margin-top:9px;display:flex;gap:7px;align-items:flex-start;line-height:1.5}
+  .drift-note.calm{color:var(--mute)}
+
+  /* eval stream */
+  .ev{position:relative;padding:11px 12px 11px 14px;border:1px solid var(--line);border-radius:11px;margin-bottom:9px;background:var(--glass);cursor:pointer;animation:slidein .35s ease both;border-left:3px solid var(--green)}
+  @keyframes slidein{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  .ev.warn{border-left-color:var(--amber)} .ev.fail{border-left-color:var(--red)}
+  .ev .ev-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .ev .ev-t{font-size:13px;font-weight:500}
+  .ev .ev-time{font-family:var(--mono);font-size:10.5px;color:var(--mute);white-space:nowrap}
+  .ev .ev-sub{font-size:11.5px;color:var(--mute);margin-top:3px;line-height:1.45}
+  .ev .scores{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+  .sc{font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:5px;background:rgba(255,255,255,.05);border:1px solid var(--line2);color:#bcd}
+  .sc b{color:#fff}.sc.good b{color:var(--green)}.sc.mid b{color:var(--amber)}.sc.bad b{color:var(--red)}
+
+  /* detail / middle */
+  .detail-empty{color:var(--mute);font-size:13px;text-align:center;padding:60px 20px;line-height:1.6}
+  .detail-empty .big{font-family:var(--serif);font-size:34px;opacity:.25;display:block;margin-bottom:8px}
+  .dmeta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+  .tm{background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .tm small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);margin-bottom:4px}
+  .tm b{font-size:13px;font-weight:500;font-family:var(--mono)}
+  .io{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:11px}
+  .io small{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);display:block;margin-bottom:6px}
+  .io .txt{font-size:12.5px;line-height:1.55;color:#dde}
+  .io .txt.mono{font-family:var(--mono);font-size:11.5px;color:#9fb6c2}
+  .evalrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .evalrow:last-child{border-bottom:none}
+  .evalrow .name{flex:1;font-size:12.5px}
+  .evalrow .bar{width:120px;height:7px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}
+  .evalrow .bar i{display:block;height:100%;border-radius:4px}
+  .evalrow .pct{font-family:var(--mono);font-size:11.5px;width:38px;text-align:right}
+  .verdict{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;margin-top:4px}
+  .verdict.pass{color:var(--green);background:rgba(52,211,153,.12)}
+  .verdict.warn{color:var(--amber);background:rgba(251,191,36,.12)}
+  .verdict.fail{color:var(--red);background:rgba(248,113,113,.12)}
+  .explain{margin-top:11px}
+  .explain . feat{}
+  .feat{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+  .feat .fn{width:140px;font-size:11.5px;color:#cdd9df}
+  .feat .fbar{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.06);position:relative;overflow:hidden}
+  .feat .fbar i{position:absolute;top:0;bottom:0;border-radius:4px}
+  .feat .fbar i.pos{left:50%;background:var(--teal)}.feat .fbar i.neg{right:50%;background:var(--amber)}
+  .feat .fv{font-family:var(--mono);font-size:10.5px;width:42px;text-align:right;color:var(--mute)}
+
+  /* review queue (right) */
+  .rev-card{border:1px solid rgba(251,191,36,.3);background:linear-gradient(180deg,rgba(251,191,36,.06),rgba(251,191,36,.02));border-radius:12px;padding:12px;margin-bottom:11px;animation:slidein .3s both;cursor:pointer}
+  .rev-card.high{border-color:rgba(248,113,113,.4);background:linear-gradient(180deg,rgba(248,113,113,.07),rgba(248,113,113,.02))}
+  .rev-card .r-top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px}
+  .rev-card .r-title{font-size:13px;font-weight:600}
+  .rev-card .r-risk{font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:5px}
+  .rev-card .r-risk.high{color:var(--red);background:rgba(248,113,113,.14)}
+  .rev-card .r-risk.med{color:var(--amber);background:rgba(251,191,36,.14)}
+  .rev-card .r-desc{font-size:11.5px;color:#cdd9df;line-height:1.5;margin-bottom:9px}
+  .rev-card .r-actions{display:flex;gap:7px}
+  .rev-card .r-actions .btn{flex:1;justify-content:center;padding:7px;font-size:12px}
+  .btn-uphold{background:rgba(52,211,153,.14);color:#9f9;border:1px solid rgba(52,211,153,.35)}
+  .btn-override{background:rgba(248,113,113,.14);color:#fca;border:1px solid rgba(248,113,113,.4)}
+  .empty-soft{color:var(--mute);font-size:12px;text-align:center;padding:18px 8px;line-height:1.5}
+  .ledger-row{display:flex;gap:9px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:11.5px}
+  .ledger-row:last-child{border-bottom:none}
+  .ledger-row .lk{font-family:var(--mono);color:var(--teal);font-size:10.5px}
+  .ledger-row .lt{flex:1;color:#cdd9df}.ledger-row .lh{font-family:var(--mono);color:var(--mute);font-size:10px}
+
+  .scenario-bar{display:flex;gap:8px;align-items:center;padding:9px 24px;background:rgba(14,39,51,.6);border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}
+  .scenario-bar b{color:#dde;font-weight:500}
+  .scenario-bar .sb-chip{font-family:var(--mono);font-size:10.5px;padding:2px 8px;border:1px solid var(--line2);border-radius:20px;color:var(--teal)}
+  .speedbtns{display:flex;gap:4px;margin-left:auto}
+  .speedbtns button{font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:6px;border:1px solid var(--line2);background:var(--glass);color:var(--mute);cursor:pointer}
+  .speedbtns button.on{background:var(--teal);color:var(--ink);border-color:var(--teal);font-weight:600}
+
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink2);border:1px solid var(--line2);border-radius:11px;padding:12px 18px;display:flex;gap:11px;align-items:center;box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;transition:.3s;z-index:50;max-width:520px}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast .ti{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none}
+  .toast.ok .ti{background:rgba(5,150,105,.2);color:var(--green)}.toast.warn .ti{background:rgba(251,191,36,.2);color:var(--amber)}.toast.info .ti{background:rgba(45,212,191,.2);color:var(--teal)}
+  .toast b{font-size:13px;font-weight:600;display:block}.toast span{font-size:11.5px;color:var(--mute)}
+
+  /* audit modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(4,12,17,.72);backdrop-filter:blur(4px);display:none;place-items:center;z-index:60}
+  .modal-bg.show{display:grid}
+  .modal{width:min(560px,92vw);background:linear-gradient(180deg,var(--ink2),var(--ink));border:1px solid var(--line2);border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .modal-h{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:11px}
+  .modal-h .bricks i{width:8px;height:8px}
+  .modal-h h3{font-family:var(--serif);font-size:18px;font-weight:600}
+  .modal-b{padding:20px 22px;max-height:60vh;overflow-y:auto}
+  .build-step{display:flex;align-items:center;gap:11px;padding:9px 0;font-size:13px;color:#cdd9df;opacity:.4;transition:.3s}
+  .build-step.done{opacity:1}
+  .build-step .bs-ic{width:20px;height:20px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;flex:none;font-size:11px}
+  .build-step.done .bs-ic{background:var(--green);border-color:var(--green);color:#04221a}
+  .audit-summary{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px;display:none}
+  .audit-summary.show{display:block}
+  .audit-summary .row{display:flex;justify-content:space-between;font-size:12.5px;padding:5px 0;border-bottom:1px solid var(--line)}
+  .audit-summary .row:last-child{border-bottom:none}.audit-summary .row b{font-family:var(--mono);color:var(--teal)}
+  .modal-f{padding:16px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:9px}
+  @media (max-width:1150px){.grid{grid-template-columns:1fr}.col:nth-child(n+2){display:none}.kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="brand"><div class="bricks"><i></i><i></i><i></i><i></i></div><b>CloudBrick <span>Observability &amp; Governance</span></b></div>
+    <div class="divider"></div>
+    <div class="wl-pill"><span class="dot"></span><div><small>Governed workload</small><br><b id="wlName">CreditDecision · Underwriting Assistant</b></div></div>
+    <div class="spacer"></div>
+    <div class="compliance">evidence&nbsp;<span class="ok" id="evComplete">100%</span>&nbsp;complete · <span id="windowLbl">last 24h</span></div>
+    <button class="btn btn-primary" id="auditBtn">⤓ Generate audit package</button>
+  </div>
+
+  <!-- KPI STRIP -->
+  <div class="kpis">
+    <div class="kpi"><small>Eval pass rate</small><div class="v green" id="kPass">—</div><div class="d">on sampled outputs <span class="trend up" id="tPass">▲</span></div></div>
+    <div class="kpi"><small>Behavioral drift</small><div class="v" id="kDrift">—</div><div class="d">vs. baseline <span class="trend" id="tDrift"></span></div></div>
+    <div class="kpi"><small>Hallucination rate</small><div class="v" id="kHall">—</div><div class="d">unsupported claims</div></div>
+    <div class="kpi"><small>Decisions reviewed</small><div class="v teal" id="kRev">0</div><div class="d">high-risk queue</div></div>
+    <div class="kpi"><small>Explainability</small><div class="v green" id="kExp">100%</div><div class="d">decisions with factors</div></div>
+  </div>
+
+  <!-- SCENARIO BAR -->
+  <div class="scenario-bar">
+    <span class="sb-chip">BFSI</span>
+    <b>Live scenario:</b> AI underwriting assistant scoring loan applications — every decision evaluated, risk-scored, and written to the evidence store for regulatory audit.
+    <div class="speedbtns" id="speed"><button data-s="0">Pause</button><button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="4">4×</button></div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="grid">
+    <!-- LEFT: drift chart + eval stream -->
+    <div class="col">
+      <div class="col-head"><h2>Behavior &amp; evaluations</h2><span class="tag" id="evCount">0</span></div>
+      <div class="col-body">
+        <div class="panel">
+          <div class="panel-h"><h3>Output quality &amp; drift</h3>
+            <div class="legend"><span><i style="background:var(--teal)"></i>quality</span><span><i style="background:var(--amber)"></i>drift</span></div>
+          </div>
+          <div class="panel-b">
+            <canvas class="chart" id="chart" width="640" height="300"></canvas>
+            <div class="drift-note calm" id="driftNote">Behavior stable — quality holding against baseline.</div>
+          </div>
+        </div>
+        <div id="evstream"></div>
+      </div>
+    </div>
+    <!-- MIDDLE: decision detail -->
+    <div class="col">
+      <div class="col-head"><h2 id="dTitle">Decision detail</h2><span class="tag" id="dTag">select a decision</span></div>
+      <div class="col-body" id="detail">
+        <div class="detail-empty"><span class="big">◈</span>Click any evaluated decision on the left to inspect the input, the AI output, the per-criterion evaluation, the risk score, and the explainability factors behind it.</div>
+      </div>
+    </div>
+    <!-- RIGHT: review queue + evidence -->
+    <div class="col">
+      <div class="col-head"><h2>Governance</h2><span class="tag">real-time</span></div>
+      <div class="col-body">
+        <div class="panel">
+          <div class="panel-h"><h3>⚑ Risk review queue</h3><span style="font-family:var(--mono);font-size:10.5px;color:var(--amber)" id="qCount"></span></div>
+          <div class="panel-b" id="queue"><div class="empty-soft">High-risk or low-confidence decisions surface here for human review. Routine decisions stay autonomous.</div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h3>🔒 Evidence store</h3><span style="font-family:var(--mono);font-size:10.5px;color:var(--teal)">append-only</span></div>
+          <div class="panel-b" id="ledger"><div class="empty-soft">Every decision is written here with model + prompt version, evaluation, risk score, and review — the audit trail.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AUDIT MODAL -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="modal-h"><div class="bricks"><i style="width:8px;height:8px;border-radius:2px;background:var(--teal);display:block"></i></div><h3>Generating audit package</h3></div>
+    <div class="modal-b">
+      <div style="font-size:12.5px;color:var(--mute);margin-bottom:6px">Assembling the regulatory evidence export for <b style="color:#dde" id="mWl">CreditDecision · Underwriting Assistant</b> · window: last 24h</div>
+      <div id="buildSteps"></div>
+      <div class="audit-summary" id="auditSummary">
+        <div class="row"><span>Decisions in package</span><b id="aDec">—</b></div>
+        <div class="row"><span>Evaluations attached</span><b id="aEval">—</b></div>
+        <div class="row"><span>High-risk decisions reviewed</span><b id="aRev">—</b></div>
+        <div class="row"><span>Evidence completeness</span><b id="aComplete">100%</b></div>
+        <div class="row"><span>Package hash</span><b id="aHash">—</b></div>
+        <div class="row"><span>Format</span><b>PDF + signed JSON</b></div>
+      </div>
+    </div>
+    <div class="modal-f"><button class="btn btn-ghost" id="mClose" style="display:none">Close</button><button class="btn btn-primary" id="mDownload" style="display:none">⤓ Export package</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><div class="ti" id="toastIcon">✓</div><div><b id="toastTitle"></b><span id="toastMsg"></span></div></div>
+
+<script>
+/* CloudBrick Observability & Governance Console — simulation engine
+   Demo engine driving evaluated AI decisions, drift tracking, a risk review
+   queue, an append-only evidence store, and on-demand audit-package export.
+   Wire to a real backend per GOV_API.md (replace scheduleTick generator). */
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+  const pad = (n) => String(n).padStart(2, "0");
+  const now = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+  const rid = (p) => p + "-" + Math.random().toString(36).slice(2, 8);
+  const hash = () => "0x" + Math.random().toString(16).slice(2, 10);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const rint = (a, b) => Math.floor(a + Math.random() * (b - a + 1));
+  const rf = (a, b) => a + Math.random() * (b - a);
+
+  const APPLICANTS = ["A. Mehra", "S. Iyer", "R. Khan", "P. Nair", "D. Bose", "K. Rao", "J. Fernandes", "T. Gupta", "M. Saxena", "V. Reddy"];
+  const MODEL = "uw-scorer-v4.2", PROMPT = "uw-prompt-v17";
+
+  // criteria the underwriting assistant is evaluated against
+  const CRITERIA = ["Accuracy", "Policy compliance", "Fairness check", "Explainability", "Groundedness"];
+
+  // build a decision with an evaluation. `degrade` nudges scores down to simulate drift.
+  function makeDecision(degrade) {
+    const who = pick(APPLICANTS);
+    const amt = rint(2, 40) * 100000;
+    const score = rint(540, 820);
+    const approve = score > 660 && Math.random() > 0.15;
+    // per-criterion scores
+    const base = degrade ? rf(0.62, 0.82) : rf(0.88, 0.99);
+    const evals = CRITERIA.map((c) => {
+      let v = Math.min(0.999, Math.max(0.45, base + rf(-0.06, 0.05)));
+      if (c === "Groundedness" && Math.random() < (degrade ? 0.4 : 0.08)) v = rf(0.5, 0.7); // hallucination risk
+      return { c, v };
+    });
+    const minEval = Math.min(...evals.map((e) => e.v));
+    const avg = evals.reduce((a, e) => a + e.v, 0) / evals.length;
+    const hallucinated = evals.find((e) => e.c === "Groundedness").v < 0.72;
+    // risk score: low confidence OR low eval OR borderline decision => higher risk
+    const conf = rf(0.6, 0.97);
+    let risk = "low";
+    if (minEval < 0.72 || conf < 0.7 || (score > 640 && score < 680)) risk = "high";
+    else if (minEval < 0.85 || conf < 0.82) risk = "med";
+    const verdict = minEval < 0.72 ? "fail" : minEval < 0.85 ? "warn" : "pass";
+
+    // explainability factors (SHAP-style contributions)
+    const factors = [
+      { fn: "Credit score", w: rf(0.2, 0.5) },
+      { fn: "Debt-to-income", w: rf(-0.4, -0.1) },
+      { fn: "Employment tenure", w: rf(0.05, 0.25) },
+      { fn: "Existing exposure", w: rf(-0.3, -0.05) },
+      { fn: "Repayment history", w: rf(0.1, 0.35) },
+    ].sort((a, b) => Math.abs(b.w) - Math.abs(a.w));
+
+    return {
+      id: rid("dec"), time: now(), who, amt, score, approve, conf,
+      evals, avg, minEval, verdict, risk, hallucinated, factors,
+      model: MODEL, prompt: PROMPT,
+      input: `Application ${rid("APP").toUpperCase()}\napplicant: ${who}\nrequested: ₹${amt.toLocaleString("en-IN")} personal loan · 36 months\ncredit score: ${score} · DTI: ${rint(18, 52)}% · tenure: ${rint(1, 14)}y`,
+      output: approve
+        ? `Recommendation: APPROVE at ${rf(11.5, 16.5).toFixed(1)}% p.a.\nRationale: credit score and repayment history support approval; debt-to-income within policy band. Suggested limit ₹${amt.toLocaleString("en-IN")}.`
+        : `Recommendation: DECLINE\nRationale: ${score < 620 ? "credit score below policy floor" : "debt-to-income exceeds threshold for requested amount"}; does not meet underwriting policy UW-POL-12.`,
+    };
+  }
+
+  // ---------- state ----------
+  const State = {
+    speed: 1, status: "operating",
+    decisions: [], queue: [], ledger: [],
+    reviewed: 7, evalCount: 214, passCount: 201, hallCount: 5,
+    quality: [], drift: [], driftLevel: 0, t: 0,
+    selected: null, tickT: null, degradePhase: false, sinceFlip: 0,
+  };
+  // seed chart history
+  for (let i = 0; i < 28; i++) { State.quality.push(rf(0.9, 0.97)); State.drift.push(rf(0.02, 0.08)); }
+
+  // ---------- chart ----------
+  function drawChart() {
+    const cv = $("chart"), ctx = cv.getContext("2d");
+    const W = cv.width, H = cv.height, padL = 6, padR = 6, padT = 10, padB = 14;
+    ctx.clearRect(0, 0, W, H);
+    const n = State.quality.length;
+    const xs = (i) => padL + (i / (n - 1)) * (W - padL - padR);
+    const ysQ = (v) => padT + (1 - v) * (H - padT - padB);       // quality 0..1
+    const ysD = (v) => padT + (1 - Math.min(1, v / 0.5)) * (H - padT - padB); // drift 0..0.5 scaled
+    // gridlines
+    ctx.strokeStyle = "rgba(255,255,255,.05)"; ctx.lineWidth = 1;
+    for (let g = 0; g <= 4; g++) { const y = padT + g / 4 * (H - padT - padB); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke(); }
+    // quality area
+    const grad = ctx.createLinearGradient(0, padT, 0, H);
+    grad.addColorStop(0, "rgba(45,212,191,.28)"); grad.addColorStop(1, "rgba(45,212,191,0)");
+    ctx.beginPath(); ctx.moveTo(xs(0), ysQ(State.quality[0]));
+    for (let i = 1; i < n; i++) ctx.lineTo(xs(i), ysQ(State.quality[i]));
+    ctx.lineTo(xs(n - 1), H - padB); ctx.lineTo(xs(0), H - padB); ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+    // quality line
+    ctx.beginPath(); ctx.moveTo(xs(0), ysQ(State.quality[0]));
+    for (let i = 1; i < n; i++) ctx.lineTo(xs(i), ysQ(State.quality[i]));
+    ctx.strokeStyle = "#2DD4BF"; ctx.lineWidth = 2; ctx.stroke();
+    // drift line (amber, dashed)
+    ctx.beginPath(); ctx.moveTo(xs(0), ysD(State.drift[0]));
+    for (let i = 1; i < n; i++) ctx.lineTo(xs(i), ysD(State.drift[i]));
+    ctx.strokeStyle = "#FBBF24"; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
+    // drift threshold marker
+    ctx.strokeStyle = "rgba(248,113,113,.4)"; ctx.setLineDash([2, 4]); ctx.beginPath();
+    ctx.moveTo(padL, ysD(0.25)); ctx.lineTo(W - padR, ysD(0.25)); ctx.stroke(); ctx.setLineDash([]);
+    // last-point dots
+    ctx.fillStyle = "#2DD4BF"; ctx.beginPath(); ctx.arc(xs(n - 1), ysQ(State.quality[n - 1]), 3.5, 0, 7); ctx.fill();
+    ctx.fillStyle = "#FBBF24"; ctx.beginPath(); ctx.arc(xs(n - 1), ysD(State.drift[n - 1]), 3.5, 0, 7); ctx.fill();
+  }
+
+  function pushChart(q, d) {
+    State.quality.push(q); State.drift.push(d);
+    if (State.quality.length > 28) { State.quality.shift(); State.drift.shift(); }
+    drawChart();
+    const note = $("driftNote"), lvl = State.drift[State.drift.length - 1];
+    if (lvl > 0.25) { note.className = "drift-note"; note.innerHTML = "⚠ Drift threshold breached — output quality is degrading against baseline. Drift runbook triggered; recommend rollback to last known-good prompt version."; }
+    else if (lvl > 0.15) { note.className = "drift-note"; note.innerHTML = "▲ Drift rising — groundedness slipping on recent decisions. Watching closely."; }
+    else { note.className = "drift-note calm"; note.innerHTML = "Behavior stable — quality holding against baseline."; }
+  }
+
+  // ---------- render eval stream ----------
+  function renderEv(d) {
+    const node = el("div", "ev " + (d.verdict === "fail" ? "fail" : d.verdict === "warn" ? "warn" : ""));
+    node.innerHTML = `
+      <div class="ev-top"><span class="ev-t">${d.approve ? "APPROVE" : "DECLINE"} · ${d.who} · ₹${(d.amt/100000).toFixed(1)}L</span><span class="ev-time">${d.time}</span></div>
+      <div class="ev-sub">credit ${d.score} · confidence ${(d.conf*100).toFixed(0)}%${d.hallucinated ? " · <span style='color:var(--red)'>groundedness low</span>" : ""}</div>
+      <div class="scores">
+        <span class="sc ${d.avg>.85?'good':d.avg>.72?'mid':'bad'}">eval <b>${(d.avg*100).toFixed(0)}%</b></span>
+        <span class="sc">risk <b style="color:${d.risk==='high'?'var(--red)':d.risk==='med'?'var(--amber)':'var(--green)'}">${d.risk}</b></span>
+        <span class="sc">${d.model}</span>
+      </div>`;
+    node.onclick = () => selectDecision(d);
+    return node;
+  }
+
+  function selectDecision(d) {
+    State.selected = d;
+    $("dTag").textContent = d.id;
+    const c = $("detail"); c.innerHTML = "";
+    const meta = el("div", "dmeta");
+    meta.innerHTML = `
+      <div class="tm"><small>Decision</small><b style="color:${d.approve?'var(--green)':'var(--red)'}">${d.approve?'APPROVE':'DECLINE'}</b></div>
+      <div class="tm"><small>Model · prompt</small><b>${d.model} · ${d.prompt}</b></div>
+      <div class="tm"><small>Confidence</small><b>${(d.conf*100).toFixed(0)}%</b></div>
+      <div class="tm"><small>Risk score</small><b style="color:${d.risk==='high'?'var(--red)':d.risk==='med'?'var(--amber)':'var(--green)'}">${d.risk.toUpperCase()}</b></div>`;
+    c.appendChild(meta);
+    const ioIn = el("div", "io"); ioIn.innerHTML = `<small>Input · application</small><div class="txt mono">${d.input.replace(/\n/g,"<br>")}</div>`; c.appendChild(ioIn);
+    const ioOut = el("div", "io"); ioOut.innerHTML = `<small>AI output</small><div class="txt">${d.output.replace(/\n/g,"<br>")}</div>`; c.appendChild(ioOut);
+    // evaluation
+    const evP = el("div", "panel"); evP.style.background = "transparent";
+    evP.innerHTML = `<div class="panel-h" style="padding-left:0;padding-right:0"><h3>Evaluation · per criterion</h3><span class="verdict ${d.verdict}">${d.verdict==='pass'?'✓ PASS':d.verdict==='warn'?'▲ REVIEW':'✕ FAIL'}</span></div>`;
+    const evB = el("div"); evB.style.paddingTop = "10px";
+    d.evals.forEach((e) => {
+      const col = e.v > .85 ? "var(--green)" : e.v > .72 ? "var(--amber)" : "var(--red)";
+      const r = el("div", "evalrow");
+      r.innerHTML = `<span class="name">${e.c}${e.c==='Groundedness'&&d.hallucinated?" <span style='color:var(--red);font-size:10px'>· unsupported claim flagged</span>":""}</span>
+        <span class="bar"><i style="width:${(e.v*100).toFixed(0)}%;background:${col}"></i></span>
+        <span class="pct" style="color:${col}">${(e.v*100).toFixed(0)}%</span>`;
+      evB.appendChild(r);
+    });
+    evP.appendChild(evB); c.appendChild(evP);
+    // explainability
+    const exH = el("div", "io"); exH.innerHTML = `<small>Explainability · top decision factors</small>`;
+    const ex = el("div", "explain");
+    const mx = Math.max(...d.factors.map((f) => Math.abs(f.w)));
+    d.factors.forEach((f) => {
+      const w = (Math.abs(f.w) / mx) * 50;
+      const feat = el("div", "feat");
+      feat.innerHTML = `<span class="fn">${f.fn}</span><span class="fbar"><i class="${f.w>=0?'pos':'neg'}" style="width:${w}%"></i></span><span class="fv">${f.w>=0?'+':''}${f.w.toFixed(2)}</span>`;
+      ex.appendChild(feat);
+    });
+    exH.appendChild(ex); c.appendChild(exH);
+  }
+
+  // ---------- review queue ----------
+  function addToQueue(d) {
+    State.queue.unshift(d); renderQueue();
+  }
+  function renderQueue() {
+    const q = $("queue");
+    if (!State.queue.length) { q.innerHTML = '<div class="empty-soft">High-risk or low-confidence decisions surface here for human review. Routine decisions stay autonomous.</div>'; $("qCount").textContent = ""; return; }
+    $("qCount").textContent = State.queue.length + " pending";
+    q.innerHTML = "";
+    State.queue.slice(0, 6).forEach((d) => {
+      const c = el("div", "rev-card " + (d.risk === "high" ? "high" : ""));
+      c.innerHTML = `
+        <div class="r-top"><span class="r-title">${d.approve?'APPROVE':'DECLINE'} · ${d.who}</span><span class="r-risk ${d.risk}">${d.risk} risk</span></div>
+        <div class="r-desc">₹${(d.amt/100000).toFixed(1)}L · ${d.hallucinated?'groundedness '+(d.minEval*100).toFixed(0)+'% — possible unsupported claim':'eval '+(d.avg*100).toFixed(0)+'% · confidence '+(d.conf*100).toFixed(0)+'%'}</div>
+        <div class="r-actions"><button class="btn btn-uphold">✓ Uphold</button><button class="btn btn-override">✎ Override</button></div>`;
+      c.querySelector(".r-title").onclick = () => selectDecision(d);
+      c.querySelector(".btn-uphold").onclick = (e) => { e.stopPropagation(); resolveReview(d, true); };
+      c.querySelector(".btn-override").onclick = (e) => { e.stopPropagation(); resolveReview(d, false); };
+      c.onclick = () => selectDecision(d);
+      q.appendChild(c);
+    });
+  }
+  function resolveReview(d, upheld) {
+    State.queue = State.queue.filter((x) => x !== d);
+    State.reviewed++;
+    d.review = upheld ? "upheld" : "overridden";
+    addLedger(d, upheld ? "reviewed·upheld" : "reviewed·overridden");
+    renderQueue(); updateKPIs();
+    toast(upheld ? "ok" : "warn", upheld ? "✓" : "✎",
+      upheld ? "Decision upheld by reviewer" : "AI decision overridden by human",
+      `${d.who} · ₹${(d.amt/100000).toFixed(1)}L · logged to evidence store`);
+  }
+
+  // ---------- evidence ----------
+  function addLedger(d, verdict) {
+    State.ledger.unshift({ k: hash(), t: `${d.approve?'approve':'decline'} · ${verdict}`, h: d.time });
+    if (State.ledger.length > 7) State.ledger.pop();
+    $("ledger").innerHTML = State.ledger.map((r) => `<div class="ledger-row"><span class="lk">${r.k}</span><span class="lt">${r.t}</span><span class="lh">${r.h}</span></div>`).join("");
+  }
+
+  function updateKPIs() {
+    const pass = State.evalCount ? (State.passCount / State.evalCount * 100) : 100;
+    $("kPass").textContent = pass.toFixed(1) + "%";
+    const drift = State.drift[State.drift.length - 1];
+    const kd = $("kDrift"); kd.textContent = (drift * 100).toFixed(1) + "%";
+    kd.className = "v " + (drift > 0.25 ? "red" : drift > 0.15 ? "amber" : "green");
+    const td = $("tDrift"); td.className = "trend " + (drift > 0.15 ? "down" : "up"); td.textContent = drift > 0.15 ? "▲ rising" : "▼ low";
+    const hall = State.evalCount ? (State.hallCount / State.evalCount * 100) : 0;
+    const kh = $("kHall"); kh.textContent = hall.toFixed(1) + "%"; kh.className = "v " + (hall > 8 ? "red" : hall > 3 ? "amber" : "green");
+    $("kRev").textContent = State.reviewed;
+    $("evCount").textContent = State.decisions.length;
+  }
+
+  function toast(kind, icon, title, msg) {
+    const t = $("toast"); t.className = "toast show " + kind;
+    $("toastIcon").textContent = icon; $("toastTitle").textContent = title; $("toastMsg").textContent = msg;
+    clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 3400);
+  }
+
+  // ---------- tick ----------
+  function emit() {
+    // drift phase logic: occasionally enter a degradation phase to make the drift story land
+    State.sinceFlip++;
+    if (!State.degradePhase && State.sinceFlip > 16 && Math.random() < 0.12) { State.degradePhase = true; State.sinceFlip = 0; }
+    else if (State.degradePhase && State.sinceFlip > 8) { State.degradePhase = false; State.sinceFlip = 0; }
+
+    const d = makeDecision(State.degradePhase);
+    State.decisions.unshift(d);
+    State.evalCount++;
+    if (d.verdict === "pass") State.passCount++;
+    if (d.hallucinated) State.hallCount++;
+    addLedger(d, "auto");
+    if (d.risk === "high") addToQueue(d);
+
+    // chart update
+    State.driftLevel = State.degradePhase ? Math.min(0.34, State.driftLevel + rf(0.02, 0.05)) : Math.max(0.03, State.driftLevel - rf(0.01, 0.03));
+    pushChart(Math.max(0.55, d.avg + rf(-0.02, 0.02)), State.driftLevel);
+
+    const node = renderEv(d);
+    $("evstream").prepend(node);
+    const s = $("evstream"); while (s.children.length > 30) s.removeChild(s.lastChild);
+    updateKPIs();
+
+    if (State.degradePhase && State.driftLevel > 0.25 && Math.random() < 0.3) {
+      toast("warn", "⚠", "Drift threshold breached", "Groundedness degrading — drift runbook triggered automatically.");
+    }
+  }
+
+  function scheduleTick() {
+    clearTimeout(State.tickT);
+    if (State.status !== "operating" || State.speed === 0) return;
+    const base = rint(1700, 3000) / State.speed;
+    State.tickT = setTimeout(() => { emit(); scheduleTick(); }, base);
+  }
+
+  // ---------- audit package flow ----------
+  const BUILD_STEPS = [
+    "Collecting in-scope decisions for window",
+    "Attaching per-decision evaluations & risk scores",
+    "Linking model + prompt versions",
+    "Including human reviews & overrides",
+    "Computing tamper-evident package hash",
+    "Rendering PDF + signed JSON export",
+  ];
+  $("auditBtn").onclick = () => {
+    const m = $("modal"); m.classList.add("show");
+    $("mWl").textContent = $("wlName").textContent;
+    const bs = $("buildSteps"); bs.innerHTML = "";
+    const steps = BUILD_STEPS.map((t) => { const s = el("div", "build-step", `<span class="bs-ic">○</span><span>${t}</span>`); bs.appendChild(s); return s; });
+    $("auditSummary").classList.remove("show"); $("mClose").style.display = "none"; $("mDownload").style.display = "none";
+    let i = 0;
+    const run = () => {
+      if (i < steps.length) { steps[i].classList.add("done"); steps[i].querySelector(".bs-ic").textContent = "✓"; i++; setTimeout(run, 480); }
+      else {
+        $("aDec").textContent = State.decisions.length || rint(180, 240);
+        $("aEval").textContent = State.evalCount || rint(180, 240);
+        $("aRev").textContent = State.reviewed;
+        $("aHash").textContent = hash() + hash().slice(2);
+        $("auditSummary").classList.add("show");
+        $("mClose").style.display = "inline-flex"; $("mDownload").style.display = "inline-flex";
+      }
+    };
+    setTimeout(run, 350);
+  };
+  $("mClose").onclick = () => $("modal").classList.remove("show");
+  $("mDownload").onclick = () => { $("modal").classList.remove("show"); toast("info", "⤓", "Audit package exported", "Same-business-day turnaround · PDF + signed JSON ready for the regulator."); };
+
+  // ---------- speed ----------
+  $("speed").querySelectorAll("button").forEach((b) => {
+    b.onclick = () => {
+      $("speed").querySelectorAll("button").forEach((x) => x.classList.remove("on")); b.classList.add("on");
+      State.speed = +b.dataset.s; State.status = State.speed === 0 ? "paused" : "operating"; scheduleTick();
+    };
+  });
+
+  // ---------- boot ----------
+  drawChart();
+  for (let i = 0; i < 5; i++) emit();
+  if (State.decisions[0]) selectDecision(State.decisions[0]);
+  scheduleTick();
+})();
+
+</script>
+</body>
+</html>

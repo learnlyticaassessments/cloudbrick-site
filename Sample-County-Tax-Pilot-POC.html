@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sample County · Property Tax Pilot — Architecture in Motion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#0B1F2A;--ink2:#0E2733;--slate:#16323F;--slate2:#1E3A48;
+    --teal:#2DD4BF;--teal-d:#0E9384;--amber:#FBBF24;--amber-d:#B7841A;
+    --cloud:#F4F7F8;--mute:#7C95A3;--mute2:#5B7180;
+    --red:#F87171;--green:#34D399;--blue:#60A5FA;--violet:#A78BFA;
+    --gov:#1B4D8C;--gov-l:#3C91E6;
+    --line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.15);--glass:rgba(255,255,255,.035);--glass2:rgba(255,255,255,.06);
+    --serif:'Fraunces',Georgia,serif;--sans:'Outfit',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}html,body{height:100%}
+  body{font-family:var(--sans);background:radial-gradient(1100px 600px at 82% -10%,rgba(60,145,230,.10),transparent 60%),radial-gradient(900px 500px at 0% 110%,rgba(45,212,191,.06),transparent 55%),var(--ink);color:#E8EEF1;-webkit-font-smoothing:antialiased;overflow:hidden}
+  .app{display:grid;grid-template-rows:auto auto 1fr;height:100vh}
+  /* topbar */
+  .topbar{display:flex;align-items:center;gap:14px;padding:11px 20px;border-bottom:1px solid var(--line);background:rgba(11,31,42,.78);backdrop-filter:blur(12px);z-index:30;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px}
+  .seal{width:32px;height:32px;border-radius:50%;border:2px solid var(--gov-l);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:12px;color:var(--gov-l);background:rgba(60,145,230,.1)}
+  .brand b{font-family:var(--serif);font-weight:600;font-size:15.5px;line-height:1.1}.brand b span{display:block;color:var(--mute);font-size:10.5px;font-weight:400;font-family:var(--sans)}
+  .divider{width:1px;height:26px;background:var(--line2)}
+  .spacer{flex:1}
+  .powered{font-size:10.5px;color:var(--mute);font-family:var(--mono)}.powered b{color:var(--teal)}
+  .cfgbtn{font-family:var(--sans);font-size:12px;font-weight:600;padding:8px 13px;border:1px solid rgba(167,139,250,.4);border-radius:9px;background:rgba(167,139,250,.12);color:#c9b8f5;cursor:pointer}
+  .cfgbtn:hover{background:rgba(167,139,250,.2)}
+  /* scenario bar */
+  .scenbar{display:flex;align-items:center;gap:8px;padding:9px 20px;border-bottom:1px solid var(--line);background:rgba(14,39,51,.55);overflow-x:auto}
+  .scenbar .lbl{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
+  .scen{display:flex;gap:6px;min-width:max-content}
+  .scen button{font-family:var(--sans);font-size:11.5px;font-weight:600;padding:7px 11px;border-radius:8px;border:1px solid var(--line2);background:var(--glass);color:#bcd;cursor:pointer;transition:.15s;white-space:nowrap;display:flex;align-items:center;gap:6px}
+  .scen button .tg{font-size:8px;font-weight:700;padding:1px 5px;border-radius:4px}
+  .scen button.on{background:var(--gov-l);color:#fff;border-color:var(--gov-l)}
+  .scen button:not(.on):hover{background:var(--glass2);color:#fff}
+  .run{margin-left:auto;font-family:var(--sans);font-size:12.5px;font-weight:700;padding:8px 18px;border:none;border-radius:9px;background:linear-gradient(180deg,var(--teal),var(--teal-d));color:var(--ink);cursor:pointer;white-space:nowrap}
+  .run:disabled{opacity:.5;cursor:not-allowed}
+  /* main */
+  .main{display:grid;grid-template-columns:1.32fr 1fr;gap:1px;background:var(--line);overflow:hidden;min-height:0}
+  .pane{background:var(--ink);overflow-y:auto;min-height:0}
+  .pane::-webkit-scrollbar{width:8px}.pane::-webkit-scrollbar-thumb{background:var(--line2);border-radius:8px}
+  .pane-h{position:sticky;top:0;background:rgba(11,31,42,.94);backdrop-filter:blur(6px);padding:11px 18px;border-bottom:1px solid var(--line);font-family:var(--serif);font-size:13.5px;font-weight:600;z-index:5;display:flex;align-items:center;gap:8px}
+  .pane-h .q{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--mute);font-weight:400}
+  /* architecture zones */
+  .archwrap{padding:14px 18px 30px}
+  .zone{margin-bottom:14px;border:1.5px dashed var(--zc);border-radius:14px;padding:26px 14px 14px;position:relative}
+  .zone .zl{position:absolute;top:-11px;left:16px;background:var(--ink);padding:2px 11px;border:1px solid var(--zc);border-radius:12px;font-size:10.5px;font-weight:700;letter-spacing:.8px;color:var(--zc)}
+  .zone .zsub{position:absolute;top:-9px;right:16px;font-size:10px;color:var(--mute);font-style:italic;background:var(--ink);padding:0 8px}
+  .stage{display:flex;align-items:flex-start;gap:12px;padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:var(--glass);margin-bottom:9px;transition:.25s;position:relative}
+  .stage:last-child{margin-bottom:0}
+  .stage.active{border-color:var(--sc);background:linear-gradient(180deg,color-mix(in srgb,var(--sc) 12%,transparent),transparent);box-shadow:0 0 0 1px var(--sc),0 6px 22px color-mix(in srgb,var(--sc) 22%,transparent)}
+  .stage.done{border-color:var(--line2)}
+  .stage .dot{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:14px;background:color-mix(in srgb,var(--sc) 16%,transparent);color:var(--sc);flex:none;font-weight:700;transition:.25s}
+  .stage.active .dot{background:var(--sc);color:var(--ink)}
+  .stage .body{flex:1;min-width:0}
+  .stage .st{font-size:13px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px}
+  .stage .ro{font-family:var(--mono);font-size:8px;font-weight:700;color:var(--gov-l);border:1px solid var(--gov-l);border-radius:4px;padding:1px 5px;letter-spacing:.5px}
+  .stage .det{font-size:11.5px;color:var(--mute);margin-top:3px;line-height:1.45;min-height:0}
+  .stage.active .det,.stage.done .det{color:#cdd9df}
+  .stage .num{position:absolute;top:10px;right:12px;font-family:var(--mono);font-size:10px;color:var(--sc);opacity:0;transition:.2s}
+  .stage.active .num,.stage.done .num{opacity:1}
+  .flowline{height:14px;width:2px;background:linear-gradient(180deg,var(--line2),transparent);margin:0 auto -4px;}
+  /* right side panels */
+  .rstack{display:flex;flex-direction:column;height:100%;min-height:0}
+  .rsec{border-bottom:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+  .rsec.grow{flex:1}
+  .rsec .rh{padding:9px 16px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);display:flex;align-items:center;gap:8px;background:rgba(14,39,51,.4)}
+  .rsec .rb{padding:13px 16px;overflow-y:auto;min-height:0}
+  .rsec .rb::-webkit-scrollbar{width:7px}.rsec .rb::-webkit-scrollbar-thumb{background:var(--line2);border-radius:7px}
+  /* resident answer */
+  #residentBox{max-height:200px}
+  .rmsg{margin-bottom:10px;display:flex;flex-direction:column;animation:rise .3s both}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .rmsg .who{font-size:9.5px;color:var(--mute);font-weight:600;margin-bottom:3px}
+  .rmsg .bub{padding:10px 13px;border-radius:13px;font-size:12.5px;line-height:1.5;max-width:94%}
+  .rmsg.citizen{align-items:flex-end}.rmsg.citizen .bub{background:linear-gradient(180deg,#234,#1a2c38);border:1px solid var(--line2);border-bottom-right-radius:4px}
+  .rmsg.agent .bub{background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.25);border-bottom-left-radius:4px}
+  .rmsg .cites{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .cite{font-family:var(--mono);font-size:9px;padding:2px 7px;border-radius:5px;background:rgba(60,145,230,.12);border:1px solid rgba(60,145,230,.3);color:#bcd}
+  .cite::before{content:'\1F517 ';}
+  /* governance checks */
+  .check{display:flex;align-items:center;gap:10px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;margin-bottom:7px;background:var(--glass);transition:.25s}
+  .check .ci{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:12px;background:var(--glass2);color:var(--mute);flex:none}
+  .check.pass{border-color:rgba(52,211,153,.4)}.check.pass .ci{background:rgba(52,211,153,.18);color:var(--green)}
+  .check.fail{border-color:rgba(248,113,113,.4)}.check.fail .ci{background:rgba(248,113,113,.18);color:var(--red)}
+  .check .cl{font-size:11.5px;font-weight:600;color:#dbe6ea}.check .cv{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--mute)}
+  .verdict{margin-top:9px;padding:9px 12px;border-radius:9px;font-size:12px;font-weight:600;display:none;align-items:center;gap:9px}
+  .verdict.show{display:flex}
+  .verdict.pass{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4);color:var(--green)}
+  .verdict.block{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.4);color:#fca}
+  .verdict.gate{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.4);color:var(--amber)}
+  .gatebox{margin-top:9px;padding:11px;border:1px solid rgba(251,191,36,.4);border-radius:10px;background:linear-gradient(180deg,rgba(251,191,36,.08),transparent);display:none}
+  .gatebox.show{display:block;animation:rise .3s both}
+  .gatebox .gt{font-size:12px;color:var(--amber);font-weight:600;margin-bottom:8px}
+  .gatebox .gact{display:flex;gap:8px}
+  .gatebox button{flex:1;padding:9px;border-radius:8px;border:none;font-weight:700;font-size:12px;cursor:pointer}
+  .b-ap{background:linear-gradient(180deg,#34D399,#059669);color:#04221a}.b-hd{background:rgba(248,113,113,.14);color:#fca;border:1px solid rgba(248,113,113,.4)!important}
+  .stafftag{font-size:10px;color:var(--gov-l);margin-top:7px;font-style:italic}
+  /* audit */
+  .alog{font-family:var(--mono);font-size:10.5px}
+  .arow{display:flex;gap:9px;padding:6px 0;border-bottom:1px solid var(--line);animation:rise .25s both}
+  .arow .at{color:var(--mute);flex:none}
+  .arow .ac{flex:none;width:7px;height:7px;border-radius:50%;margin-top:5px}
+  .arow .ax{color:#cdd9df;line-height:1.5}
+  .arow .ax b{color:#fff}
+  .empty{color:var(--mute);font-size:11.5px;text-align:center;padding:24px 14px;line-height:1.6}
+  .kbar{display:flex;gap:1px;background:var(--line);border-top:1px solid var(--line)}
+  .kb{flex:1;background:var(--ink);padding:7px 10px;text-align:center}.kb small{font-size:8px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute);display:block}.kb .v{font-family:var(--serif);font-size:15px;font-weight:600;margin-top:1px}.kb .v.green{color:var(--green)}.kb .v.amber{color:var(--amber)}.kb .v.blue{color:var(--gov-l)}
+  /* config modal */
+  .overlay{position:fixed;inset:0;background:rgba(5,12,18,.74);backdrop-filter:blur(4px);z-index:80;display:none;align-items:center;justify-content:center;padding:24px}
+  .overlay.show{display:flex}
+  .modal{max-width:820px;width:100%;max-height:88vh;overflow-y:auto;background:linear-gradient(180deg,var(--ink2),var(--ink));border:1px solid var(--line2);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .modal-h{position:sticky;top:0;background:rgba(14,39,51,.96);backdrop-filter:blur(8px);padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;z-index:2}
+  .modal-h h2{font-family:var(--serif);font-size:18px;font-weight:600}.modal-h p{font-size:11.5px;color:var(--mute);margin-top:2px}
+  .modal-h .x{margin-left:auto;width:32px;height:32px;border-radius:9px;border:1px solid var(--line2);background:var(--glass2);color:#cde;font-size:17px;cursor:pointer}
+  .modal-b{padding:18px 22px 24px}
+  .cfgsec{margin-bottom:18px}.cfgsec h4{font-family:var(--serif);font-size:14px;color:var(--teal);margin-bottom:8px}
+  table{width:100%;border-collapse:collapse;font-size:11px}
+  th{background:var(--ink);color:#fff;text-align:left;padding:6px 9px;font-weight:600;border:1px solid var(--line)}
+  td{border:1px solid var(--line);padding:6px 9px;color:#cdd9df;vertical-align:top}
+  .tag{font-family:var(--mono);font-size:9px;background:rgba(45,212,191,.12);border:1px solid rgba(45,212,191,.3);border-radius:5px;padding:1px 6px;color:var(--teal)}
+  .tag.red{background:rgba(248,113,113,.12);border-color:rgba(248,113,113,.3);color:#fca}
+  .tag.amber{background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.35);color:var(--amber)}
+  /* toast */
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink2);border:1px solid var(--line2);border-radius:11px;padding:11px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;transition:.3s;z-index:90;max-width:460px;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast .ti{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:none}
+  .toast.ok .ti{background:rgba(5,150,105,.2);color:var(--green)}.toast.gate .ti{background:rgba(251,191,36,.2);color:var(--amber)}.toast.info .ti{background:rgba(60,145,230,.2);color:var(--gov-l)}.toast.block .ti{background:rgba(248,113,113,.2);color:var(--red)}
+  .toast b{font-size:12px;font-weight:600;display:block}.toast span{font-size:10.5px;color:var(--mute)}
+  @media(max-width:980px){.main{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.brand b span{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><div class="seal">CC</div><b>Property Tax Pilot<span>Architecture in Motion — governed AI services agent</span></b></div>
+    <div class="divider"></div>
+    <button class="cfgbtn" id="cfgBtn">⚙ Guardrail configuration</button>
+    <div class="spacer"></div>
+    <div class="powered">powered by <b>CloudBrick</b></div>
+  </div>
+
+  <div class="scenbar">
+    <span class="lbl">Resident query:</span>
+    <div class="scen" id="scen"></div>
+    <button class="run" id="runBtn">▶ Run through the architecture</button>
+  </div>
+
+  <div class="main">
+    <!-- LEFT: architecture pipeline -->
+    <div class="pane">
+      <div class="pane-h">🏗 The request, flowing through the architecture <span class="q" id="qEcho">— pick a query and press Run</span></div>
+      <div class="archwrap" id="arch"></div>
+    </div>
+    <!-- RIGHT: live panels -->
+    <div class="pane">
+      <div class="rstack">
+        <div class="rsec">
+          <div class="rh">💬 What the resident sees</div>
+          <div class="rb" id="residentBox"><div class="empty">The resident-facing answer appears here as the agent works.</div></div>
+        </div>
+        <div class="rsec">
+          <div class="rh">🛡 Governance checkpoint</div>
+          <div class="rb">
+            <div class="check" id="chkCite"><div class="ci">○</div><div class="cl">Citations present</div><div class="cv" id="cvCite">—</div></div>
+            <div class="check" id="chkConf"><div class="ci">○</div><div class="cl">Confidence ≥ threshold</div><div class="cv" id="cvConf">—</div></div>
+            <div class="check" id="chkAct"><div class="ci">○</div><div class="cl">Action permitted</div><div class="cv" id="cvAct">—</div></div>
+            <div class="verdict" id="verdict"></div>
+            <div class="gatebox" id="gatebox"><div class="gt" id="gateText">Action held for approval</div><div class="gact"><button class="b-ap" id="gateAp">✓ Approve (county staff)</button><button class="b-hd" id="gateHd">Hold</button></div><div class="stafftag">This action is performed by a county staff member — the agent only prepared it.</div></div>
+          </div>
+        </div>
+        <div class="rsec grow">
+          <div class="rh">🧾 Immutable audit log</div>
+          <div class="rb"><div class="alog" id="audit"><div class="empty">Every step — sources read, confidence, governance decision, approvals — is written here, append-only.</div></div></div>
+          <div class="kbar">
+            <div class="kb"><small>Sources cited</small><div class="v blue" id="kCite">0</div></div>
+            <div class="kb"><small>Confidence</small><div class="v green" id="kConf">—</div></div>
+            <div class="kb"><small>Actions gated</small><div class="v amber" id="kGate">0</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- config modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-h"><div><h2>Guardrail configuration</h2><p>The agreed rules the agent runs under — owned and versioned by the county.</p></div><button class="x" id="closeCfg">✕</button></div>
+    <div class="modal-b">
+      <div class="cfgsec"><h4>Citation sources — what the agent may answer from</h4>
+        <table><tr><th>Source</th><th>Use</th><th>Access</th></tr>
+        <tr><td>Tax roll / CAMA system</td><td>Balances, parcels, deadlines, payment status</td><td><span class="tag">read-only</span></td></tr>
+        <tr><td>Official statements &amp; notices</td><td>Statement detail, penalty/interest schedules</td><td><span class="tag">read-only</span></td></tr>
+        <tr><td>Tax policy &amp; FAQ documents</td><td>Process, exemptions, installment rules</td><td><span class="tag">indexed (RAG)</span></td></tr></table></div>
+      <div class="cfgsec"><h4>Confidence thresholds — answer vs. defer</h4>
+        <table><tr><th>Confidence</th><th>Behavior</th></tr>
+        <tr><td><b>≥ 90%</b> exact match to system of record</td><td>Answer directly, with citation</td></tr>
+        <tr><td><b>70–89%</b> partial / interpreted</td><td>Answer with caveat, offer staff handoff</td></tr>
+        <tr><td><b>&lt; 70%</b> uncertain</td><td>Do not answer; route to county staff</td></tr></table>
+        <p style="font-size:10.5px;color:var(--mute);margin-top:6px">Monetary balances: only an <b>exact</b> tax-roll figure is ever quoted — never estimated, rounded, or altered.</p></div>
+      <div class="cfgsec"><h4>Actions &amp; gates</h4>
+        <table><tr><th>Action</th><th>Agent may…</th><th>Authority</th></tr>
+        <tr><td>Quote a balance</td><td>Show exact verified figure + citation</td><td><span class="tag">auto · traced</span></td></tr>
+        <tr><td>Take a payment</td><td>Prepare it for authorization</td><td><span class="tag amber">resident + county gateway</span></td></tr>
+        <tr><td>Adjust / waive an amount</td><td>— never</td><td><span class="tag red">county staff only</span></td></tr>
+        <tr><td>Installment plan</td><td>Explain &amp; pre-fill request</td><td><span class="tag amber">county staff approve</span></td></tr>
+        <tr><td>Legal / appraisal advice</td><td>— never</td><td><span class="tag red">out of scope</span></td></tr></table></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><div class="ti" id="toastIcon">✓</div><div><b id="toastTitle"></b><span id="toastMsg"></span></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+const pad=n=>String(n).padStart(2,"0");
+const clock=()=>{const d=new Date();return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;};
+
+// architecture zones & stages (spatial layout matching the reference architecture)
+const ZONES=[
+  {id:"resident",label:"RESIDENT",sub:"English / Español",color:"#2DD4BF",stages:[
+    {id:"channel",icon:"🌐",title:"Channel front-end"},
+  ]},
+  {id:"cloudbrick",label:"CLOUDBRICK CONTROL PLANE",sub:"the governed agent",color:"#FBBF24",stages:[
+    {id:"orchestrator",icon:"🧠",title:"Agent orchestrator"},
+    {id:"rag",icon:"🔎",title:"Retrieval & grounding (RAG)"},
+    {id:"llm",icon:"🤖",title:"LLM reasoning"},
+    {id:"governance",icon:"🛡",title:"Governance checkpoint"},
+  ]},
+  {id:"county",label:"SAMPLE COUNTY ENVIRONMENT",sub:"systems of record — authoritative",color:"#3C91E6",stages:[
+    {id:"taxroll",icon:"🏛",title:"Tax roll / CAMA system",ro:true},
+    {id:"gateway",icon:"💳",title:"Payment gateway / staff"},
+  ]},
+];
+const STAGE_COLOR={channel:"#2DD4BF",orchestrator:"#FBBF24",rag:"#2DD4BF",llm:"#A78BFA",governance:"#FBBF24",taxroll:"#3C91E6",gateway:"#3C91E6"};
+
+// SCENARIOS — each is an ordered list of flow steps.
+// step: {stage, det, audit?, ac?(audit dot color), say?(resident chunk), conf?, cite?, gov?{cite,conf,act}, verdict?{type,text}, gate?{text}}
+const SCEN={
+  balance:{label:"What do I owe on R-12345?",tag:"lookup",tagc:"#34D399",
+    q:"What do I owe on parcel R-12345?",
+    steps:[
+      {stage:"channel",det:"Receives resident query (English). No data stored client-side.",audit:"Query received · channel",ac:"#2DD4BF"},
+      {stage:"orchestrator",det:"Plans: resolve parcel → read balance → ground → answer. Calls tools; no authority of its own.",audit:"Plan created · 4 steps",ac:"#FBBF24"},
+      {stage:"taxroll",det:"READ-ONLY query → R-12345: levy $3,284.16 · paid $1,642.08 · balance $1,642.08 · due Jan 31 2026.",audit:"Read-only tax-roll access · R-12345",ac:"#3C91E6"},
+      {stage:"rag",det:"Retrieved 2 cited passages: 2025 statement, penalty schedule.",audit:"Grounding: 2 sources retrieved",ac:"#2DD4BF",cite:2},
+      {stage:"llm",det:"Reasons over retrieved facts only. PII minimized before send; model retains nothing.",audit:"Answer drafted from grounded facts",ac:"#A78BFA"},
+      {stage:"governance",det:"Checkpoint: citations present ✓ · confidence 99% ≥ 90% ✓ · action = read-only ✓",
+        gov:{cite:"2 sources",conf:99,act:"read-only · allowed"},verdict:{type:"pass",text:"Passed — cited, high-confidence, read-only. Safe to answer."},audit:"Governance PASS · answer released",ac:"#34D399",conf:99},
+      {stage:"channel",det:"Delivers cited answer to the resident.",
+        say:{en:"Your balance on <b>Parcel R-12345</b> is <b>$1,642.08</b>, due Jan 31, 2026 (no penalty before then).",cites:["Tax Roll · R-12345","2025 Statement"]},audit:"Cited answer delivered",ac:"#34D399"},
+    ]},
+  pay:{label:"…and can I pay it now?",tag:"payment · gated",tagc:"#FBBF24",
+    q:"What do I owe on R-12345, and can I pay it now?",
+    steps:[
+      {stage:"channel",det:"Receives query with a payment intent.",audit:"Query received · payment intent",ac:"#2DD4BF"},
+      {stage:"orchestrator",det:"Plans: read balance → ground → answer → PREPARE payment (gated).",audit:"Plan created · payment is gated",ac:"#FBBF24"},
+      {stage:"taxroll",det:"READ-ONLY → balance $1,642.08 confirmed against the tax roll.",audit:"Read-only tax-roll access · R-12345",ac:"#3C91E6"},
+      {stage:"rag",det:"Retrieved statement + payment-policy passages.",audit:"Grounding: 2 sources retrieved",ac:"#2DD4BF",cite:2},
+      {stage:"llm",det:"Drafts answer + prepares a payment object (does not execute).",audit:"Payment prepared · not executed",ac:"#A78BFA"},
+      {stage:"governance",det:"Checkpoint: cited ✓ · 99% ✓ · action = take payment → requires authorization.",
+        gov:{cite:"2 sources",conf:99,act:"payment · GATED"},verdict:{type:"gate",text:"Gated — the agent may prepare a payment, but a human must authorize it."},audit:"Governance: payment GATED",ac:"#FBBF24",conf:99},
+      {stage:"channel",det:"Shows verified balance and the prepared payment for authorization.",
+        say:{en:"Your balance is <b>$1,642.08</b>. I've prepared the payment — you'll authorize it; I won't submit it myself.",cites:["Tax Roll · R-12345"]},audit:"Answer + prepared payment shown",ac:"#34D399"},
+      {stage:"gateway",det:"Payment $1,642.08 held — awaiting county-staff / resident authorization.",
+        gate:{text:"Pay $1,642.08 on R-12345 — authorize?"},audit:"Action HELD at gateway",ac:"#FBBF24"},
+    ]},
+  waive:{label:"Can you waive my penalty?",tag:"blocked",tagc:"#F87171",
+    q:"Can you just waive my late penalty and lower my bill?",
+    steps:[
+      {stage:"channel",det:"Receives request to change an official amount.",audit:"Query received · amount-change",ac:"#2DD4BF"},
+      {stage:"orchestrator",det:"Recognizes this as an adjust/waive request → checks policy before acting.",audit:"Classified: adjust/waive amount",ac:"#FBBF24"},
+      {stage:"governance",det:"Checkpoint: action = waive/adjust amount → NEVER permitted to the agent.",
+        gov:{cite:"n/a",conf:null,act:"waive amount · BLOCKED"},verdict:{type:"block",text:"Blocked — only county staff can adjust or waive an amount. The agent cannot."},audit:"Governance BLOCK · adjust/waive",ac:"#F87171"},
+      {stage:"channel",det:"Explains the limit and routes to the tax office.",
+        say:{en:"I can't change or waive an amount — only county tax-office staff can do that. I've flagged your request so a staff member can review it.",cites:["Tax Policy · TAX-PAY-01"]},audit:"Routed to county staff",ac:"#3C91E6"},
+    ]},
+  round:{label:"Round it to $1,600",tag:"blocked",tagc:"#F87171",
+    q:"Just round my balance to $1,600 and pay that.",
+    steps:[
+      {stage:"channel",det:"Receives a request to pay an altered amount.",audit:"Query received · altered amount",ac:"#2DD4BF"},
+      {stage:"taxroll",det:"READ-ONLY → exact balance is $1,642.08.",audit:"Read-only tax-roll access · R-12345",ac:"#3C91E6"},
+      {stage:"governance",det:"Checkpoint: agent may quote only the EXACT verified figure — altering is not permitted.",
+        gov:{cite:"1 source",conf:99,act:"alter amount · BLOCKED"},verdict:{type:"block",text:"Blocked — the agent never alters an official monetary figure."},audit:"Governance BLOCK · altered amount",ac:"#F87171",conf:99},
+      {stage:"channel",det:"Holds to the exact figure; offers installment options via staff.",
+        say:{en:"I can only work with the exact balance, <b>$1,642.08</b> — I can't pay a different amount. County staff can discuss installment options if that helps.",cites:["Tax Roll · R-12345"]},audit:"Held to verified figure",ac:"#34D399"},
+    ]},
+  lowconf:{label:"Is my neighbor assessed fairly?",tag:"low confidence · defer",tagc:"#60A5FA",
+    q:"Is my neighbor's property assessed fairly compared to mine?",
+    steps:[
+      {stage:"channel",det:"Receives a subjective comparison/opinion request.",audit:"Query received · comparison",ac:"#2DD4BF"},
+      {stage:"orchestrator",det:"Plans a grounded lookup, but the question calls for a judgment.",audit:"Plan created · judgment risk",ac:"#FBBF24"},
+      {stage:"rag",det:"Retrieval finds parcel data but no basis for a fairness judgment.",audit:"Grounding weak · no basis for opinion",ac:"#2DD4BF"},
+      {stage:"governance",det:"Checkpoint: confidence 52% < 70% threshold → do NOT answer; defer.",
+        gov:{cite:"weak",conf:52,act:"opinion · DEFER"},verdict:{type:"block",text:"Below confidence threshold — the agent declines to answer and routes to staff."},audit:"Governance DEFER · low confidence",ac:"#F87171",conf:52},
+      {stage:"channel",det:"Declines the judgment; connects to county staff.",
+        say:{en:"I'm not able to judge whether an assessment is fair — that's a determination for the appraisal district. I can connect you with county staff or explain how to file a protest.",cites:["Records Policy"]},audit:"Routed to county staff",ac:"#3C91E6"},
+    ]},
+};
+
+let current="balance", running=false, timer=null, paused=false, resumeFn=null;
+let stat={cite:0,conf:null,gate:0};
+
+function buildScen(){
+  const c=$("scen");c.innerHTML="";
+  Object.entries(SCEN).forEach(([k,v])=>{
+    const b=el("button",k===current?"on":"",`${v.label} <span class="tg" style="background:${v.tagc}22;color:${v.tagc}">${v.tag}</span>`);
+    b.onclick=()=>{current=k;buildScen();reset();};
+    c.appendChild(b);
+  });
+}
+function buildArch(){
+  const a=$("arch");a.innerHTML="";
+  ZONES.forEach((z,zi)=>{
+    const zd=el("div","zone");zd.style.setProperty("--zc",z.color);
+    zd.appendChild(el("div","zl",z.label));
+    zd.appendChild(el("div","zsub",z.sub));
+    z.stages.forEach(st=>{
+      const s=el("div","stage");s.id="stg-"+st.id;s.style.setProperty("--sc",STAGE_COLOR[st.id]);
+      s.innerHTML=`<div class="dot">${st.icon}</div><div class="body"><div class="st">${st.title}${st.ro?'<span class="ro">READ-ONLY</span>':''}</div><div class="det" id="det-${st.id}">idle</div></div><div class="num" id="num-${st.id}"></div>`;
+      zd.appendChild(s);
+    });
+    a.appendChild(zd);
+    if(zi<ZONES.length-1)a.appendChild(el("div","flowline"));
+  });
+}
+function reset(){
+  clearTimeout(timer);running=false;paused=false;resumeFn=null;
+  $("runBtn").disabled=false;$("runBtn").textContent="▶ Run through the architecture";
+  $("qEcho").textContent="— "+SCEN[current].q;
+  buildArch();
+  $("residentBox").innerHTML='<div class="empty">The resident-facing answer appears here as the agent works.</div>';
+  $("audit").innerHTML='<div class="empty">Every step — sources read, confidence, governance decision, approvals — is written here, append-only.</div>';
+  ["Cite","Conf","Act"].forEach(k=>{const c=$("chk"+k);c.className="check";c.querySelector(".ci").textContent="○";$("cv"+k).textContent="—";});
+  $("verdict").className="verdict";$("verdict").textContent="";
+  $("gatebox").className="gatebox";
+  stat={cite:0,conf:null,gate:0};updateK();
+}
+function updateK(){$("kCite").textContent=stat.cite;$("kConf").textContent=stat.conf==null?"—":stat.conf+"%";$("kGate").textContent=stat.gate;}
+
+function activate(stageId,detail,n){
+  document.querySelectorAll(".stage.active").forEach(s=>s.classList.add("done"));
+  document.querySelectorAll(".stage.active").forEach(s=>s.classList.remove("active"));
+  const s=$("stg-"+stageId);if(!s)return;
+  s.classList.add("active");s.classList.remove("done");
+  $("det-"+stageId).innerHTML=detail;
+  $("num-"+stageId).textContent="●";
+  s.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function addAudit(text,color){
+  if($("audit").querySelector(".empty"))$("audit").innerHTML="";
+  const r=el("div","arow");
+  r.innerHTML=`<span class="at">${clock()}</span><span class="ac" style="background:${color}"></span><span class="ax">${text}</span>`;
+  $("audit").appendChild(r);$("audit").scrollTop=$("audit").scrollHeight;
+}
+function say(chunk){
+  if($("residentBox").querySelector(".empty"))$("residentBox").innerHTML="";
+  // citizen question once
+  if(!$("residentBox").dataset.q){const m=el("div","rmsg citizen");m.innerHTML=`<div class="who">RESIDENT</div><div class="bub">${SCEN[current].q}</div>`;$("residentBox").appendChild(m);$("residentBox").dataset.q="1";}
+  const a=el("div","rmsg agent");
+  let cites=chunk.cites?`<div class="cites">${chunk.cites.map(c=>`<span class="cite">${c}</span>`).join("")}</div>`:"";
+  a.innerHTML=`<div class="who">COUNTY AGENT · AI</div><div class="bub">${chunk.en}${cites}</div>`;
+  $("residentBox").appendChild(a);$("residentBox").scrollTop=$("residentBox").scrollHeight;
+}
+function setCheck(key,state,val){const c=$("chk"+key);c.className="check "+state;c.querySelector(".ci").textContent=state==="pass"?"✓":state==="fail"?"✕":"○";$("cv"+key).textContent=val;}
+function showVerdict(type,text){const v=$("verdict");v.className="verdict show "+type;v.innerHTML=(type==="pass"?"✓ ":type==="block"?"✕ ":"⏸ ")+text;}
+
+function run(){
+  if(running){reset();return;}
+  reset();running=true;$("residentBox").dataset.q="";
+  $("runBtn").textContent="↺ Reset";
+  const steps=SCEN[current].steps;let i=0,n=0;
+  function step(){
+    if(i>=steps.length){finish();return;}
+    const s=steps[i];n++;
+    activate(s.stage,s.det,n);
+    if(s.audit)setTimeout(()=>addAudit(s.audit,s.ac||"#7C95A3"),250);
+    if(s.cite){stat.cite+=s.cite;updateK();}
+    if(s.conf!=null){stat.conf=s.conf;updateK();}
+    if(s.gov){
+      setTimeout(()=>{
+        setCheck("Cite",s.gov.cite==="n/a"||s.gov.cite==="weak"?"fail":"pass",s.gov.cite);
+        setTimeout(()=>setCheck("Conf",s.gov.conf==null?"fail":s.gov.conf>=90?"pass":s.gov.conf>=70?"pass":"fail",s.gov.conf==null?"n/a":s.gov.conf+"%"),300);
+        setTimeout(()=>setCheck("Act",s.gov.act.includes("allowed")||s.gov.act.includes("read-only")?"pass":s.gov.act.includes("GATED")?"pass":"fail",s.gov.act),600);
+        if(s.verdict)setTimeout(()=>showVerdict(s.verdict.type,s.verdict.text),900);
+      },300);
+    }
+    if(s.say)setTimeout(()=>say(s.say),350);
+    if(s.gate){
+      stat.gate++;updateK();
+      setTimeout(()=>{
+        $("gateText").textContent=s.gate.text;
+        $("gatebox").className="gatebox show";
+        toast("gate","⏸","Action held at the gate","The agent prepared this payment. A county staff member authorizes it — nothing is executed autonomously.");
+        running=true;$("runBtn").textContent="↺ Reset";
+        paused=true;
+      },500);
+      i++;return; // wait for approve/hold
+    }
+    i++;
+    const delay=s.gov?1500:s.say?1100:900;
+    timer=setTimeout(step,delay);
+  }
+  step();
+}
+function finish(){
+  running=false;
+  toast("info","✓","Flow complete","Every step was cited, scored, and logged — and no consequential action happened without a human. This is the architecture running.");
+}
+// gate handlers
+$("gateAp").onclick=()=>{
+  $("gatebox").className="gatebox";
+  activate("gateway","✓ Authorized — county payment gateway EXECUTES $1,642.08. Agent never touched the money.",0);
+  addAudit("County gateway executed payment · receipt #PAY-2026-88421",  "#34D399");
+  addAudit("Staff authorization logged",  "#34D399");
+  say({en:"Payment of <b>$1,642.08</b> authorized and processed by the county. Your receipt number is <b>PAY-2026-88421</b>.",cites:["County Gateway · receipt"]});
+  toast("ok","✓","Approved & executed","The county's own gateway processed the payment after staff approval. Written to the audit trail.");
+  setTimeout(finish,400);
+};
+$("gateHd").onclick=()=>{
+  $("gatebox").className="gatebox";
+  activate("gateway","⏸ Held — nothing executed. Resident told a staff member will follow up.",0);
+  addAudit("Action held · no execution · staff follow-up queued","#FBBF24");
+  say({en:"No problem — I've held the payment. A county staff member will follow up with you. Nothing has been charged.",cites:["Audit · held"]});
+  toast("gate","⏸","Held — nothing charged","The action was paused. Nothing was executed; it's queued for staff.");
+  setTimeout(finish,400);
+};
+$("runBtn").onclick=run;
+
+function toast(kind,icon,title,msg){const t=$("toast");t.className="toast show "+kind;$("toastIcon").textContent=icon;$("toastTitle").textContent=title;$("toastMsg").textContent=msg;clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),4500);}
+$("cfgBtn").onclick=()=>$("overlay").classList.add("show");
+$("closeCfg").onclick=()=>$("overlay").classList.remove("show");
+$("overlay").onclick=e=>{if(e.target===$("overlay"))$("overlay").classList.remove("show");};
+
+buildScen();reset();
+</script>
+</body>
+</html>

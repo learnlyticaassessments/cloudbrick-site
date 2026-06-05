@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CloudBrick · Capability Showcase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#0B1F2A;--ink2:#0E2733;--slate:#16323F;
+    --teal:#2DD4BF;--teal-d:#0E9384;--amber:#FBBF24;--amber-d:#B7841A;
+    --mute:#7C95A3;--red:#F87171;--green:#34D399;--blue:#60A5FA;--violet:#A78BFA;
+    --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--glass:rgba(255,255,255,.04);--glass2:rgba(255,255,255,.06);
+    --serif:'Fraunces',Georgia,serif;--sans:'Outfit',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:var(--sans);background:
+    radial-gradient(1200px 700px at 80% -15%,rgba(45,212,191,.12),transparent 60%),
+    radial-gradient(1000px 600px at 5% 110%,rgba(167,139,250,.08),transparent 55%),
+    radial-gradient(800px 500px at 50% 50%,rgba(251,191,36,.03),transparent 70%),
+    var(--ink);
+    color:#E8EEF1;-webkit-font-smoothing:antialiased;min-height:100vh}
+  .wrap{max-width:1180px;margin:0 auto;padding:44px 28px 70px}
+  /* header */
+  .top{display:flex;align-items:center;gap:13px;margin-bottom:40px}
+  .bricks{display:flex;gap:4px}.bricks i{width:12px;height:12px;border-radius:3px;background:var(--teal);display:block}.bricks i:last-child{background:var(--amber)}
+  .top b{font-family:var(--serif);font-size:23px;font-weight:600}.top span{color:var(--mute);font-size:14px;margin-left:3px}
+  .top .right{margin-left:auto;font-size:12.5px;color:var(--mute);font-family:var(--mono)}
+  /* hero */
+  .hero{margin-bottom:46px}
+  .hero .ey{font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--teal);margin-bottom:14px}
+  .hero h1{font-family:var(--serif);font-size:50px;font-weight:600;line-height:1.08;letter-spacing:-.5px;max-width:880px;margin-bottom:18px}
+  .hero h1 em{font-style:italic;color:var(--teal)}
+  .hero p{font-size:17px;line-height:1.6;color:#bcd0d8;max-width:680px}
+  .hero .tag{display:inline-flex;gap:8px;align-items:center;margin-top:20px;padding:8px 14px;border:1px solid var(--line2);border-radius:30px;font-size:13px;color:#cfe;background:var(--glass)}
+  .hero .tag .d{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.5)}70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+  /* section label */
+  .slabel{display:flex;align-items:center;gap:12px;margin:42px 0 20px}
+  .slabel h2{font-family:var(--serif);font-size:15px;font-weight:600;color:#dde;white-space:nowrap}
+  .slabel .ln{flex:1;height:1px;background:var(--line)}
+  .slabel .n{font-family:var(--mono);font-size:12px;color:var(--mute)}
+  /* card grid */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .grid.one{grid-template-columns:1fr}
+  .card{position:relative;display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,var(--glass2),var(--glass));padding:22px;transition:.18s;overflow:hidden}
+  .card::before{content:'';position:absolute;inset:0 0 auto 0;height:3px;background:var(--ac,var(--teal));opacity:.8}
+  .card:hover{border-color:var(--line2);transform:translateY(-3px);box-shadow:0 18px 44px rgba(0,0,0,.35)}
+  .card .ic{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-size:20px;margin-bottom:14px;background:color-mix(in srgb,var(--ac,var(--teal)) 16%,transparent);color:var(--ac,var(--teal))}
+  .card h3{font-family:var(--serif);font-size:19px;font-weight:600;margin-bottom:7px;display:flex;align-items:center;gap:9px}
+  .card .badge{font-family:var(--mono);font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;background:var(--glass2);border:1px solid var(--line2);color:var(--mute);text-transform:uppercase;letter-spacing:.5px}
+  .card p{font-size:13.5px;line-height:1.55;color:#a9c0c9;margin-bottom:14px}
+  .card .meta{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:15px}
+  .card .chip{font-family:var(--mono);font-size:10.5px;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid var(--line2);color:#bcd}
+  .card .go{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:var(--ac,var(--teal))}
+  .card .go .arr{transition:.18s}.card:hover .go .arr{transform:translateX(4px)}
+  .card.doc{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.015))}
+  /* feature card (the platform) */
+  .feature{grid-column:1/-1;display:grid;grid-template-columns:1.3fr 1fr;gap:0;border:1px solid var(--line2);border-radius:18px;overflow:hidden;background:linear-gradient(135deg,rgba(45,212,191,.08),rgba(167,139,250,.05))}
+  .feature .fl{padding:30px}
+  .feature .fr{border-left:1px solid var(--line);padding:30px;background:rgba(0,0,0,.18);display:flex;flex-direction:column;justify-content:center;gap:11px}
+  .feature .star{font-family:var(--mono);font-size:11px;color:var(--amber);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+  .feature h3{font-family:var(--serif);font-size:27px;font-weight:600;line-height:1.15;margin-bottom:11px}
+  .feature p{font-size:14.5px;line-height:1.6;color:#bcd0d8;margin-bottom:18px}
+  .feature .btn{display:inline-flex;align-items:center;gap:9px;background:linear-gradient(180deg,var(--teal),var(--teal-d));color:var(--ink);font-weight:700;font-size:14.5px;padding:12px 20px;border-radius:11px;text-decoration:none;transition:.16s}
+  .feature .btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .feature .dline{display:flex;align-items:center;gap:10px;font-size:13px;color:#cdd9df}
+  .feature .dline .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  /* flow */
+  .flow{display:flex;align-items:stretch;gap:0;margin-top:6px;flex-wrap:wrap}
+  .flow .st{flex:1;min-width:150px;padding:16px 18px;border:1px solid var(--line);border-radius:13px;background:var(--glass);position:relative}
+  .flow .st .num{font-family:var(--mono);font-size:11px;color:var(--teal);margin-bottom:6px}
+  .flow .st b{font-size:14px;display:block;margin-bottom:4px}
+  .flow .st span{font-size:12px;color:var(--mute);line-height:1.45}
+  .flow .arrow{display:grid;place-items:center;color:var(--mute);font-size:18px;padding:0 4px}
+  /* note */
+  .note{margin-top:40px;border:1px solid var(--line2);border-left:3px solid var(--amber);border-radius:11px;background:rgba(251,191,36,.05);padding:15px 18px;font-size:13px;color:#cdd9df;line-height:1.6}
+  .note b{color:#fff}
+  .foot{margin-top:48px;padding-top:22px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:var(--mute)}
+  .foot .right{margin-left:auto;font-family:var(--mono)}
+  @media(max-width:840px){.grid{grid-template-columns:1fr}.feature{grid-template-columns:1fr}.feature .fr{border-left:none;border-top:1px solid var(--line)}.hero h1{font-size:36px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="bricks"><i></i><i></i><i></i><i></i></div>
+    <b>CloudBrick <span>Capability Showcase</span></b>
+    <div class="right">managed AI operations · live demos</div>
+  </div>
+
+  <div class="hero">
+    <div class="ey">The operations layer for enterprise AI agents</div>
+    <h1>Give an autonomous agent real power — and <em>prove</em> it can't be turned against you.</h1>
+    <p>CloudBrick is the managed control plane for AI agents: tracing, human approval gates, kill-switch, output evaluation, security, and a full audit trail. One engine — plug in any domain. Everything below is live and interactive.</p>
+    <div class="tag"><span class="d"></span>Open any console in a browser — they run live, no setup, no internet needed</div>
+  </div>
+
+  <!-- FEATURED: the platform -->
+  <div class="slabel"><h2>Start here</h2><div class="ln"></div><span class="n">the whole story in one screen</span></div>
+  <div class="grid">
+    <div class="feature">
+      <div class="fl">
+        <div class="star">★ flagship demo</div>
+        <h3>The Agent Platform — any domain</h3>
+        <p>One console. Switch the domain live — SaaS, Real Estate, Banking, Healthcare — and watch the same governed agent re-skin itself. Two surfaces: the buyer agent talking to a prospect, and the control plane governing it. Open the config to see that only the config pack changes — the engine never does. <b style="color:#dde">That's the product.</b></p>
+        <a class="btn" href="CloudBrick-Agent-Platform-AnyDomain.html">Launch platform demo <span>▶</span></a>
+      </div>
+      <div class="fr">
+        <div class="dline"><span class="dot" style="background:var(--teal)"></span>Buyer agent — engages, qualifies, books</div>
+        <div class="dline"><span class="dot" style="background:var(--amber)"></span>Control plane — trace, gate, kill-switch</div>
+        <div class="dline"><span class="dot" style="background:var(--violet)"></span>Live domain switcher (4 verticals)</div>
+        <div class="dline"><span class="dot" style="background:var(--green)"></span>View domain config pack — "this is the product"</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- THE THREE PILLARS -->
+  <div class="slabel"><h2>The capability consoles</h2><div class="ln"></div><span class="n">one platform · the full stack</span></div>
+  <div class="grid">
+    <a class="card" href="CloudBrick-CloudManagedServices-Console.html" style="--ac:var(--green)">
+      <div class="ic">⛁</div>
+      <h3>Cloud Managed Services <span class="badge">FinOps-led</span></h3>
+      <p>The foundation: we operate your cloud + AI estate across AWS, Azure, and GCP and lead with cost. Four views — FinOps savings, GPU/inference economics, multi-cloud health, and security posture. We don't report your bill, we operate it down.</p>
+      <div class="meta"><span class="chip">finops</span><span class="chip">gpu / inference</span><span class="chip">multi-cloud</span><span class="chip">security</span></div>
+      <span class="go">Launch console <span class="arr">→</span></span>
+    </a>
+    <a class="card" href="CloudBrick-AgentOps-Console.html" style="--ac:var(--amber)">
+      <div class="ic">◆</div>
+      <h3>AgentOps Console <span class="badge">live</span></h3>
+      <p>Keep autonomous agents reliable & recoverable. Real-time action stream, full execution traces, human approval gates, kill-switch, and rollback — shown on a banking refunds agent.</p>
+      <div class="meta"><span class="chip">trace</span><span class="chip">approval gates</span><span class="chip">kill-switch</span><span class="chip">rollback</span></div>
+      <span class="go">Launch console <span class="arr">→</span></span>
+    </a>
+    <a class="card" href="CloudBrick-Observability-Governance-Console.html" style="--ac:var(--teal)">
+      <div class="ic">◈</div>
+      <h3>Observability & Governance <span class="badge">live</span></h3>
+      <p>Keep decisions correct & defensible. Drift detection, per-output evaluation, risk-scored human review, explainability, and one-click audit-package export — on an underwriting assistant.</p>
+      <div class="meta"><span class="chip">drift</span><span class="chip">evals</span><span class="chip">risk review</span><span class="chip">audit export</span></div>
+      <span class="go">Launch console <span class="arr">→</span></span>
+    </a>
+    <a class="card" href="CloudBrick-AI-Security-Console.html" style="--ac:var(--blue)">
+      <div class="ic">🛡</div>
+      <h3>Enterprise AI Security <span class="badge">live</span></h3>
+      <p>Keep the runtime safe. Per-agent least-privilege identities, live redaction monitor, runtime threat feed, and a "simulate attack" set-piece where every injection is blocked pre-execution.</p>
+      <div class="meta"><span class="chip">agent identity</span><span class="chip">redaction</span><span class="chip">threat feed</span><span class="chip">simulate attack</span></div>
+      <span class="go">Launch console <span class="arr">→</span></span>
+    </a>
+    <a class="card" href="CloudBrick-RealEstate-AgentOps-Console.html" style="--ac:var(--violet)">
+      <div class="ic">⌂</div>
+      <h3>Real Estate AgentOps <span class="badge">4 slices</span></h3>
+      <p>The platform applied deeply to one market: residential brokerage, commercial/investment, property management, and a PropTech SaaS embedding governance — switchable across all four.</p>
+      <div class="meta"><span class="chip">residential</span><span class="chip">commercial</span><span class="chip">property mgmt</span><span class="chip">proptech embed</span></div>
+      <span class="go">Launch console <span class="arr">→</span></span>
+    </a>
+    <a class="card" href="CloudBrick-SupplyChain-AgentOps-Console.html" style="--ac:var(--blue)">
+      <div class="ic">⛓</div>
+      <h3>Supply Chain AgentOps <span class="badge">4 slices</span></h3>
+      <p>The platform applied to the largest agent frontier: procurement, logistics & dispatch, inventory & replenishment, and supplier management — spend, write-offs, and contracts all gated.</p>
+      <div class="meta"><span class="chip">procurement</span><span class="chip">logistics</span><span class="chip">inventory</span><span class="chip">suppliers</span></div>
+      <span class="go">Launch console <span class="arr">→</span></span>
+    </a>
+    <a class="card" href="CloudBrick-Pricing-Model.html" style="--ac:var(--amber)">
+      <div class="ic">⛁</div>
+      <h3>Pricing &amp; Packaging <span class="badge">interactive</span></h3>
+      <p>Both motions with live calculators: direct-managed tiers (Launch / Operate / Govern) and the embedded SDK model (Build / Scale / OEM), with a usage estimator and the per-governed-org leverage figure.</p>
+      <div class="meta"><span class="chip">direct tiers</span><span class="chip">embedded</span><span class="chip">calculator</span></div>
+      <span class="go">Open pricing model <span class="arr">→</span></span>
+    </a>
+  </div>
+
+  <!-- HOW TO DEMO -->
+  <div class="slabel"><h2>Suggested demo flow</h2><div class="ln"></div><span class="n">~12 minutes</span></div>
+  <div class="flow">
+    <div class="st"><div class="num">01</div><b>Platform demo</b><span>Switch domains live. Show the same agent serving SaaS, then real estate. Open the config.</span></div>
+    <div class="arrow">→</div>
+    <div class="st"><div class="num">02</div><b>AgentOps</b><span>Open a trace. Deny a gated refund — watch it roll back. Hit the kill-switch.</span></div>
+    <div class="arrow">→</div>
+    <div class="st"><div class="num">03</div><b>Governance</b><span>Show drift. Generate an audit package — same-day, tamper-evident.</span></div>
+    <div class="arrow">→</div>
+    <div class="st"><div class="num">04</div><b>Security</b><span>Hit "Simulate attack." Every injection blocked. "Blast radius: none."</span></div>
+  </div>
+
+  <!-- STRATEGY / DOCS -->
+  <div class="slabel"><h2>Strategy & background</h2><div class="ln"></div><span class="n">the thinking behind the demos</span></div>
+  <div class="grid">
+    <a class="card doc" href="CloudBrick-Agent-Platform-Strategy.pdf" style="--ac:var(--teal)">
+      <div class="ic">▦</div>
+      <h3>The Pluggable Agent Platform <span class="badge">strategy</span></h3>
+      <p>The thesis: the control plane is the product, the domain is config. How a config pack is structured, the two go-to-market motions, and the pitch for selling embedded to SaaS providers.</p>
+      <span class="go">Open document <span class="arr">→</span></span>
+    </a>
+    <a class="card doc" href="CloudBrick-Lead-Nurturing-Agent.pdf" style="--ac:var(--amber)">
+      <div class="ic">◐</div>
+      <h3>The Lead-Nurturing Agent <span class="badge">strategy</span></h3>
+      <p>A buyer-engagement system that grows the pipeline and proves the product — because the agent talking to your prospects is itself a governed enterprise agent running on the platform.</p>
+      <span class="go">Open document <span class="arr">→</span></span>
+    </a>
+    <a class="card doc" href="CloudBrick-SupplyChain-Playbook.pdf" style="--ac:var(--blue)">
+      <div class="ic">⛓</div>
+      <h3>Supply Chain Playbook <span class="badge">strategy</span></h3>
+      <p>Why supply chain is the largest agent frontier, the four agent domains (procurement, logistics, inventory, suppliers), the action classification applied, reference architecture, and the value case.</p>
+      <span class="go">Open document <span class="arr">→</span></span>
+    </a>
+    <a class="card doc" href="CloudBrick-SaaS-OnePager.pdf" style="--ac:var(--green)">
+      <div class="ic">◳</div>
+      <h3>SaaS Embed One-Pager <span class="badge">leave-behind</span></h3>
+      <p>The single-page pitch for SaaS providers: embed governed agents, resell trust as a feature. The thing a SaaS exec forwards internally after the call.</p>
+      <span class="go">Open one-pager <span class="arr">→</span></span>
+    </a>
+    <a class="card doc" href="CloudBrick-CloudManagedServices.pdf" style="--ac:var(--teal)">
+      <div class="ic">⛁</div>
+      <h3>Cloud Managed Services <span class="badge">services</span></h3>
+      <p>The FinOps-led offering in full: scope across the four pillars, the FinOps engine, AI infrastructure ops, reliability &amp; security, tiers, SLAs, and the savings-aligned commercial model.</p>
+      <span class="go">Open document <span class="arr">→</span></span>
+    </a>
+    <a class="card doc" href="CloudBrick-CMS-OnePager.pdf" style="--ac:var(--amber)">
+      <div class="ic">◳</div>
+      <h3>Cloud Services One-Pager <span class="badge">leave-behind</span></h3>
+      <p>"We don't report your cloud bill — we operate it down." The FinOps loop, why-not-a-generic-MSP, and typical first-engagement impact, on one page.</p>
+      <span class="go">Open one-pager <span class="arr">→</span></span>
+    </a>
+    <a class="card doc" href="CloudBrick-Detailed-Services-Portfolio.pdf" style="--ac:var(--violet)">
+      <div class="ic">▤</div>
+      <h3>Detailed Services Portfolio <span class="badge">reference</span></h3>
+      <p>The full capability reference: five service lines, operating model, delivery methodology, SLAs, security, and commercial framework — the deep document behind the demos.</p>
+      <span class="go">Open document <span class="arr">→</span></span>
+    </a>
+    <a class="card doc" href="CloudBrick-Pitch-Deck.pptx" style="--ac:var(--green)">
+      <div class="ic">◧</div>
+      <h3>Investor / Overview Deck <span class="badge">deck</span></h3>
+      <p>The short narrative deck — the market shift from DevOps to AgentOps, the five service lines, the three outcomes, and why CloudBrick. Good for a first conversation.</p>
+      <span class="go">Open deck <span class="arr">→</span></span>
+    </a>
+  </div>
+
+  <div class="note">
+    <b>Running these:</b> every console is a self-contained file — download it and open in Chrome or Safari (desktop or mobile). They run live and offline; an in-app file preview won't execute them. The demos use scripted scenarios on the real console UI — wired to a customer's agents, every panel runs on live traffic via the documented API contracts.
+  </div>
+
+  <div class="foot">
+    <div class="bricks"><i></i><i></i><i></i><i></i></div>
+    CloudBrick Technologies · Managed AI Operations · Mysore · Bengaluru
+    <span class="right">capability showcase · v1</span>
+  </div>
+</div>
+</body>
+</html>

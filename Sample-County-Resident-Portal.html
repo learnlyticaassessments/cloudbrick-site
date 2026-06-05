@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sample County Services — How can we help?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --gov:#1B4D8C;--gov-d:#143a6b;--gov-l:#3C91E6;--teal:#0E9384;--teal-l:#14B8A6;
+    --amber:#B7841A;--ink:#0B2230;--slate:#33505f;--mute:#6B8494;
+    --cream:#FBFCFE;--paper:#FFFFFF;--soft:#EEF4F8;--line:#DDE7ED;--line2:#C9D8E1;
+    --green:#0E9F6E;--shadow:0 8px 30px rgba(20,58,107,.08);
+    --serif:'Fraunces',Georgia,serif;--sans:'Outfit',system-ui,sans-serif;
+    --fs:1;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:var(--sans);background:linear-gradient(180deg,#F3F8FB,#FBFCFE 320px);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased;font-size:calc(16px*var(--fs))}
+  .wrap{max-width:920px;margin:0 auto;padding:0 20px}
+  /* header */
+  header{background:var(--gov);color:#fff;border-bottom:4px solid var(--amber)}
+  .hbar{max-width:920px;margin:0 auto;padding:13px 20px;display:flex;align-items:center;gap:13px}
+  .seal{width:42px;height:42px;border-radius:50%;border:2.5px solid #fff;display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:15px;background:rgba(255,255,255,.1);flex:none}
+  .htxt b{font-family:var(--serif);font-size:18px;font-weight:600;display:block;line-height:1.1}
+  .htxt span{font-size:12px;color:#bcd4ea}
+  .hsp{flex:1}
+  .htool{display:flex;align-items:center;gap:8px}
+  .lang{display:flex;background:rgba(255,255,255,.12);border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.2)}
+  .lang button{font-family:var(--sans);font-size:12.5px;font-weight:700;padding:6px 12px;border:none;background:transparent;color:#cfe1f2;cursor:pointer}
+  .lang button.on{background:#fff;color:var(--gov)}
+  .a11y{width:34px;height:34px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;font-weight:700;font-size:13px}
+  .stafflink{font-size:12px;color:#bcd4ea;text-decoration:none;border:1px solid rgba(255,255,255,.25);padding:7px 11px;border-radius:8px}
+  .stafflink:hover{background:rgba(255,255,255,.1)}
+  /* hero */
+  .hero{padding:34px 0 16px;text-align:center}
+  .hero h1{font-family:var(--serif);font-size:30px;font-weight:600;line-height:1.18;margin-bottom:8px}
+  .hero p{color:var(--slate);font-size:15.5px;max-width:560px;margin:0 auto}
+  /* quick actions */
+  .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin:22px 0 8px}
+  .chip{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:15px 14px;cursor:pointer;text-align:left;transition:.15s;box-shadow:var(--shadow);display:flex;gap:11px;align-items:flex-start}
+  .chip:hover{border-color:var(--gov-l);transform:translateY(-2px)}
+  .chip .ci{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:19px;flex:none;background:var(--soft)}
+  .chip b{font-size:14px;font-weight:600;display:block;line-height:1.25}
+  .chip span{font-size:12px;color:var(--mute);line-height:1.4;display:block;margin-top:2px}
+  /* chat */
+  .chat{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);margin:20px 0 30px;overflow:hidden}
+  .chat-h{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid var(--line);background:var(--cream)}
+  .chat-h .bot{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--gov),var(--gov-l));display:grid;place-items:center;font-size:17px;color:#fff}
+  .chat-h b{font-size:14px}.chat-h span{font-size:11.5px;color:var(--mute);display:block}
+  .chat-h .stat{margin-left:auto;font-size:11px;color:var(--green);display:flex;align-items:center;gap:6px}.chat-h .stat::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--green)}
+  .feed{padding:18px;min-height:240px;max-height:46vh;overflow-y:auto}
+  .m{margin-bottom:15px;display:flex;flex-direction:column;animation:rise .3s both}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .m .bub{max-width:84%;padding:13px 16px;border-radius:16px;font-size:14.5px;line-height:1.55}
+  .m.user{align-items:flex-end}.m.user .bub{background:var(--gov);color:#fff;border-bottom-right-radius:5px}
+  .m.bot{align-items:flex-start}.m.bot .bub{background:var(--soft);color:var(--ink);border-bottom-left-radius:5px}
+  .m .src{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .src .s{font-size:11px;background:#fff;border:1px solid var(--line2);border-radius:7px;padding:3px 9px;color:var(--gov);display:flex;align-items:center;gap:5px}
+  .src .s::before{content:'\2713';color:var(--green);font-weight:700}
+  .m .acts{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+  .m .acts button{font-family:var(--sans);font-size:13px;font-weight:600;padding:8px 14px;border-radius:9px;border:none;cursor:pointer}
+  .ba{background:var(--teal);color:#fff}.bb{background:#fff;border:1.5px solid var(--line2)!important;color:var(--gov)}
+  .handoff{margin-top:11px;font-size:12.5px;color:var(--gov);background:#eaf2fb;border:1px solid #cfe0f3;border-radius:10px;padding:9px 12px;display:flex;gap:9px;align-items:flex-start}
+  .handoff::before{content:'\1F464';}
+  .typing{display:inline-flex;gap:4px;padding:13px 16px}.typing span{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:bl 1.2s infinite}.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+  @keyframes bl{0%,60%,100%{opacity:.3}30%{opacity:1}}
+  .composer{display:flex;gap:10px;padding:13px 16px;border-top:1px solid var(--line);background:var(--cream)}
+  .composer input{flex:1;border:1px solid var(--line2);border-radius:11px;padding:12px 15px;font-family:var(--sans);font-size:14.5px;outline:none}
+  .composer input:focus{border-color:var(--gov-l)}
+  .composer .send{width:46px;border-radius:11px;border:none;background:var(--gov);color:#fff;font-size:17px;cursor:pointer}
+  /* trust footer */
+  .trust{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 36px}
+  .t{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:14px;text-align:center;box-shadow:var(--shadow)}
+  .t .ti{font-size:22px}.t b{display:block;font-size:13px;margin-top:6px}.t span{font-size:11.5px;color:var(--mute);display:block;margin-top:2px;line-height:1.4}
+  footer.ft{text-align:center;color:var(--mute);font-size:12px;padding:0 0 30px}
+  footer.ft b{color:var(--teal)}
+  /* ===== action modal / sheet ===== */
+  .ov{position:fixed;inset:0;background:rgba(11,34,48,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:100;padding:18px;animation:fade .2s}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .sheet{background:#fff;border-radius:20px;max-width:460px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.35);overflow:hidden;animation:pop .25s cubic-bezier(.2,.9,.3,1.1);max-height:92vh;display:flex;flex-direction:column}
+  @keyframes pop{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+  .sheet-h{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:11px;flex:none}
+  .sheet-h .si{width:38px;height:38px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-size:19px;flex:none}
+  .sheet-h b{font-size:15.5px;display:block;line-height:1.2}.sheet-h small{font-size:11.5px;color:var(--mute)}
+  .sheet-x{margin-left:auto;width:32px;height:32px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--mute);font-size:18px;cursor:pointer;flex:none;line-height:1}
+  .sheet-b{padding:20px;overflow-y:auto}
+  .sheet-f{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:10px;flex:none}
+  .lead{font-size:13.5px;color:var(--slate);line-height:1.5;margin-bottom:16px}
+  .fld{margin-bottom:14px}
+  .fld label{font-size:12.5px;font-weight:600;color:var(--slate);display:block;margin-bottom:5px}
+  .fld input,.fld select,.fld textarea{width:100%;border:1px solid var(--line2);border-radius:10px;padding:11px 13px;font-family:var(--sans);font-size:14px;outline:none;background:#fff;color:var(--ink)}
+  .fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--gov-l);box-shadow:0 0 0 3px rgba(60,145,230,.12)}
+  .fld textarea{resize:vertical;min-height:74px}
+  .fld .hint{font-size:11.5px;color:var(--mute);margin-top:4px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btn{font-family:var(--sans);font-weight:600;font-size:14px;padding:12px 18px;border-radius:11px;border:none;cursor:pointer;transition:.12s}
+  .btn-p{background:var(--gov);color:#fff;flex:1}.btn-p:hover{background:var(--gov-d)}
+  .btn-p:disabled{opacity:.5;cursor:not-allowed}
+  .btn-s{background:#fff;border:1.5px solid var(--line2);color:var(--gov)}.btn-s:hover{border-color:var(--gov-l)}
+  .btn-pay{background:var(--teal);color:#fff;flex:1}.btn-pay:hover{filter:brightness(.95)}
+  .amt{background:linear-gradient(135deg,var(--gov),var(--gov-l));color:#fff;border-radius:14px;padding:16px 18px;margin-bottom:18px}
+  .amt small{font-size:12px;opacity:.85;display:block}.amt b{font-family:var(--serif);font-size:26px;font-weight:600;display:block;margin-top:2px}
+  .amt .due{font-size:12px;opacity:.85;margin-top:6px;display:block}
+  .secure{font-size:11.5px;color:var(--mute);display:flex;align-items:center;gap:6px;margin-top:4px;justify-content:center}
+  .secure::before{content:'\1F512'}
+  .proc{text-align:center;padding:34px 10px}
+  .spin{width:48px;height:48px;border:4px solid var(--soft);border-top-color:var(--gov);border-radius:50%;animation:sp 1s linear infinite;margin:0 auto 16px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .proc p{color:var(--slate);font-size:14px}
+  .done{text-align:center;padding:6px 0}
+  .done .ck{width:66px;height:66px;border-radius:50%;background:#e6f7f0;color:var(--green);display:grid;place-items:center;font-size:34px;margin:0 auto 14px;animation:pop .35s}
+  .done h3{font-family:var(--serif);font-size:20px;font-weight:600;margin-bottom:6px}
+  .done .sub{color:var(--slate);font-size:13.5px;line-height:1.5;max-width:340px;margin:0 auto}
+  .ref{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:13px 16px;margin:16px 0;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .ref small{font-size:11.5px;color:var(--mute);display:block}
+  .ref b{font-family:'Outfit',monospace;font-size:16px;letter-spacing:.4px;color:var(--gov)}
+  .recpt{text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 16px;margin:14px 0}
+  .recpt .rl{display:flex;justify-content:space-between;padding:10px 0;font-size:13.5px;border-bottom:1px solid var(--soft)}
+  .recpt .rl:last-child{border-bottom:none;font-weight:700}
+  .recpt .rl span{color:var(--mute)}
+  .upl{border:2px dashed var(--line2);border-radius:12px;padding:22px 16px;text-align:center;cursor:pointer;color:var(--mute);font-size:13px;transition:.15s}
+  .upl:hover{border-color:var(--gov-l);background:var(--cream)}
+  .upl.ok{border-color:var(--green);background:#e6f7f0;color:var(--green);font-weight:600}
+  .upl .ui{font-size:26px;display:block;margin-bottom:6px}
+  .check{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--soft);font-size:13.5px;line-height:1.45}
+  .check:last-child{border-bottom:none}
+  .check .cx{width:22px;height:22px;border-radius:6px;background:#e6f7f0;color:var(--green);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none;margin-top:1px}
+  .doc{background:#fff;border:1px solid var(--line);border-radius:11px;padding:13px 15px;margin-bottom:10px;cursor:pointer;display:flex;gap:13px;align-items:center;transition:.12s}
+  .doc:hover{border-color:var(--gov-l);transform:translateY(-1px);box-shadow:var(--shadow)}
+  .doc .di{width:40px;height:40px;border-radius:9px;background:var(--soft);display:grid;place-items:center;font-size:20px;flex:none}
+  .doc b{font-size:14px;display:block}.doc span{font-size:12px;color:var(--mute)}.doc .da{margin-left:auto;color:var(--gov-l);font-size:18px}
+  .docview{font-family:'Fraunces',Georgia,serif;background:#fff;border:1px solid var(--line2);border-radius:8px;padding:22px;font-size:13px;line-height:1.7;color:var(--ink);max-height:300px;overflow-y:auto}
+  .docview .seal2{text-align:center;border-bottom:2px solid var(--gov);padding-bottom:10px;margin-bottom:14px;color:var(--gov);font-weight:700}
+  .docview .gl{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line2);padding:5px 0;font-family:var(--sans);font-size:12.5px}
+  .stamp{display:inline-block;border:2px solid var(--green);color:var(--green);border-radius:6px;padding:3px 9px;font-family:var(--sans);font-size:11px;font-weight:700;transform:rotate(-4deg);margin-top:10px;text-transform:uppercase}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:#eaf2fb;border:1px solid #cfe0f3;color:var(--gov);font-size:12px;font-weight:600;border-radius:20px;padding:5px 12px;margin:2px 4px 2px 0}
+  .track{margin:16px 0}
+  .track .step{display:flex;gap:12px;align-items:flex-start;position:relative;padding-bottom:16px}
+  .track .step::before{content:'';position:absolute;left:11px;top:24px;bottom:0;width:2px;background:var(--line)}
+  .track .step:last-child{padding-bottom:0}.track .step:last-child::before{display:none}
+  .track .sd{width:24px;height:24px;border-radius:50%;border:2px solid var(--line2);background:#fff;display:grid;place-items:center;font-size:12px;flex:none;z-index:1}
+  .track .step.on .sd{background:var(--green);border-color:var(--green);color:#fff}
+  .track .step.cur .sd{background:var(--gov);border-color:var(--gov);color:#fff;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(27,77,140,.4)}50%{box-shadow:0 0 0 6px rgba(27,77,140,0)}}
+  .track .st b{font-size:13.5px;display:block}.track .st span{font-size:12px;color:var(--mute)}
+  .radio{display:flex;gap:10px;align-items:center;border:1px solid var(--line2);border-radius:11px;padding:12px 14px;margin-bottom:9px;cursor:pointer;font-size:13.5px;transition:.12s}
+  .radio:hover{border-color:var(--gov-l)}
+  .radio.sel{border-color:var(--gov);background:var(--cream);box-shadow:0 0 0 2px rgba(27,77,140,.12)}
+  .radio .rd{width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);flex:none}
+  .radio.sel .rd{border-color:var(--gov);background:radial-gradient(circle,var(--gov) 0 5px,#fff 6px)}
+  .radio b{display:block}.radio small{color:var(--mute);font-size:12px}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;font-size:13.5px;font-weight:500;padding:13px 20px;border-radius:12px;z-index:200;box-shadow:0 12px 40px rgba(0,0,0,.3);opacity:0;transition:.3s;display:flex;align-items:center;gap:9px;max-width:90vw}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .demo-tag{font-size:10.5px;color:var(--mute);text-align:center;margin-top:12px;opacity:.7}
+  @media(max-width:720px){.chips{grid-template-columns:1fr}.trust{grid-template-columns:1fr 1fr}.htxt span{display:none}.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hbar">
+    <div class="seal">CC</div>
+    <div class="htxt"><b id="hTitle">Sample County Services</b><span id="hSub">Official online help · available 24/7</span></div>
+    <div class="hsp"></div>
+    <div class="htool">
+      <button class="a11y" id="a11y" title="Larger text">A+</button>
+      <div class="lang" id="lang"><button data-l="en" class="on">EN</button><button data-l="es">ES</button></div>
+      <a class="stafflink" href="Sample-County-Staff-Console.html" id="staffLink">County staff view →</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <h1 id="heroH">How can we help you today?</h1>
+    <p id="heroP">Ask in your own words — in English or Español. You'll get answers from official county records, and a person is always available if you need one.</p>
+  </div>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="chat">
+    <div class="chat-h">
+      <div class="bot">🏛️</div>
+      <div><b id="botName">County Assistant</b><span id="botSub">Here to help with county services</span></div>
+      <div class="stat" id="botStat">Online</div>
+    </div>
+    <div class="feed" id="feed"></div>
+    <div class="composer">
+      <input id="input" placeholder="Type your question…" />
+      <button class="send" id="send">➤</button>
+    </div>
+  </div>
+
+  <div class="trust" id="trust"></div>
+  <footer class="ft" id="ft">Sample County · An official county service. Powered by <b>CloudBrick</b>. This is a demonstration.</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+let lang="en";
+const TT={
+  en:{hTitle:"Sample County Services",hSub:"Official online help · available 24/7",heroH:"How can we help you today?",heroP:"Ask in your own words — in English or Español. You'll get answers from official county records, and a person is always available if you need one.",botName:"County Assistant",botSub:"Here to help with county services",botStat:"Online",staff:"County staff view →",ph:"Type your question…",welcome:"Hi! I can help you with property taxes, official records, hurricane and emergency info, birth and marriage certificates, jury duty, voting information, and more. What do you need today?"},
+  es:{hTitle:"Servicios del Condado de Sample",hSub:"Ayuda oficial en línea · disponible 24/7",heroH:"¿Cómo podemos ayudarle hoy?",heroP:"Pregunte con sus propias palabras — en inglés o español. Recibirá respuestas de los registros oficiales del condado, y siempre hay una persona disponible si la necesita.",botName:"Asistente del Condado",botSub:"Aquí para ayudar con servicios del condado",botStat:"En línea",staff:"Vista del personal →",ph:"Escriba su pregunta…",welcome:"¡Hola! Puedo ayudarle con impuestos prediales, registros oficiales, información de huracanes y emergencias, actas de nacimiento y matrimonio, servicio de jurado, información electoral y más. ¿Qué necesita hoy?"}
+};
+const CHIPS=[
+  {ic:"💳",en:["Property tax balance","Check what you owe & pay"],es:["Saldo de impuestos","Consulte y pague"],sc:"tax"},
+  {ic:"🌀",en:["Hurricane & emergency","Evacuation, shelters, alerts"],es:["Huracán y emergencia","Evacuación, refugios, alertas"],sc:"emergency"},
+  {ic:"📋",en:["Birth / marriage records","Order a certified copy"],es:["Actas de nacimiento","Copia certificada"],sc:"vital"},
+  {ic:"📜",en:["Property & deed records","Search official records"],es:["Registros de propiedad","Buscar registros"],sc:"records"},
+  {ic:"🏛️",en:["Jury & courts","Summons, dates, fines"],es:["Jurado y tribunales","Citaciones, fechas"],sc:"jury"},
+  {ic:"🧭",en:["Not sure where to go?","Describe it, we'll route you"],es:["¿No sabe a dónde ir?","Descríbalo, le guiamos"],sc:"route"}
+];
+const TRUST=[
+  {ic:"🕑",en:["24/7","Always open, day or night"],es:["24/7","Siempre abierto"]},
+  {ic:"🗣️",en:["Your language","English & Español"],es:["Su idioma","Inglés y Español"]},
+  {ic:"✅",en:["Official answers","From county records"],es:["Respuestas oficiales","De registros del condado"]},
+  {ic:"👤",en:["A person, anytime","Staff are one step away"],es:["Una persona","El personal está cerca"]}
+];
+// resident-facing scenarios (no governance jargon — just helpful answers + sources + handoff)
+const FLOW={
+  tax:{u:{en:"What do I owe on my property, parcel R-12345?",es:"¿Cuánto debo en mi propiedad, parcela R-12345?"},
+    b:{en:"Your balance on <b>Parcel R-12345</b> is <b>$1,642.08</b>, due <b>January 31, 2026</b> — no penalty before then.",es:"Su saldo en la <b>Parcela R-12345</b> es <b>$1,642.08</b>, con vencimiento el <b>31 de enero de 2026</b> — sin recargo antes de esa fecha."},
+    src:{en:["Official Tax Roll","2025 Statement"],es:["Padrón Fiscal Oficial","Estado 2025"]},
+    acts:[{id:"pay",en:"Pay $1,642.08 now",es:"Pagar $1,642.08"},{id:"remind",en:"Set a reminder",es:"Crear recordatorio"}]},
+  emergency:{u:{en:"A hurricane is coming. Do I need to evacuate, and where's a shelter? I use a wheelchair.",es:"Viene un huracán. ¿Debo evacuar, y dónde hay un refugio? Uso silla de ruedas."},
+    b:{en:"Your address is in <b>Evacuation Zone B</b>, under a <b>voluntary evacuation</b> right now. The nearest <b>wheelchair-accessible shelter</b> is the Brownsville Events Center (1 Events Center Blvd). The county can also arrange <b>assisted transportation</b> for you.",es:"Su dirección está en la <b>Zona de Evacuación B</b>, con <b>evacuación voluntaria</b> ahora. El <b>refugio accesible</b> más cercano es el Brownsville Events Center (1 Events Center Blvd). El condado también puede gestionar <b>transporte asistido</b>."},
+    src:{en:["County Emergency Mgmt","Shelter Directory"],es:["Manejo de Emergencias","Directorio de Refugios"]},
+    acts:[{id:"pickup",en:"Request assisted pickup",es:"Pedir transporte asistido"},{id:"bring",en:"What should I bring?",es:"¿Qué debo llevar?"}]},
+  vital:{u:{en:"I need a certified copy of my daughter's birth certificate for school.",es:"Necesito una copia certificada del acta de nacimiento de mi hija para la escuela."},
+    b:{en:"I can help you request that. As a parent named on the record, you'll need a valid photo ID and there's a small fee. For your security, the certificate is released by the Vital Records office once your identity is confirmed — I'll get the request ready.",es:"Puedo ayudarle a solicitarla. Como padre/madre en el acta, necesitará una identificación con foto y hay una tarifa pequeña. Por su seguridad, el acta la entrega la oficina de Registros Vitales una vez confirmada su identidad — prepararé la solicitud."},
+    src:{en:["Vital Records Office"],es:["Oficina de Registros Vitales"]},
+    acts:[{id:"vstart",en:"Start my request",es:"Iniciar solicitud"},{id:"vneed",en:"See what I need",es:"Ver requisitos"}]},
+  records:{u:{en:"I'm buying 1420 Palm Blvd — can I see the deed history and any liens?",es:"Voy a comprar 1420 Palm Blvd — ¿puedo ver el historial de escrituras y gravámenes?"},
+    b:{en:"For <b>1420 Palm Blvd</b> I found a Warranty Deed (2019), a Deed of Trust (2019), and a Release of Lien (2023) on record. I can show you each document — for a definitive title check, a title professional is the right next step.",es:"Para <b>1420 Palm Blvd</b> encontré una Escritura de Garantía (2019), una de Fideicomiso (2019), y una Liberación de Gravamen (2023). Puedo mostrarle cada documento — para verificar el título de forma definitiva, lo ideal es un profesional de títulos."},
+    src:{en:["Official Records Index"],es:["Índice de Registros Oficiales"]},
+    acts:[{id:"viewdocs",en:"View the documents",es:"Ver documentos"},{id:"copies",en:"How to get copies",es:"Cómo obtener copias"}]},
+  jury:{u:{en:"I got a jury summons but I have surgery that week. What do I do?",es:"Recibí una citación de jurado pero tengo cirugía esa semana. ¿Qué hago?"},
+    b:{en:"You can request a postponement or medical exemption. I can fill out and submit the request for you with your dates — the court reviews and decides it. Just have your summons number ready.",es:"Puede solicitar un aplazamiento o exención médica. Puedo llenar y enviar la solicitud con sus fechas — el tribunal la revisa y decide. Tenga listo su número de citación."},
+    src:{en:["District / County Courts"],es:["Tribunales del Condado"]},
+    acts:[{id:"postpone",en:"Request a postponement",es:"Pedir aplazamiento"},{id:"jurydate",en:"Check my jury date",es:"Ver mi fecha"}]},
+  route:{u:{en:"My neighbor's drainage is flooding my backyard. Who do I even call?",es:"El drenaje de mi vecino inunda mi patio. ¿A quién llamo?"},
+    b:{en:"That sounds like a <b>county drainage / public works</b> matter. I can log a drainage concern for your address and route it to the right department, and tell you what happens next — you don't need to figure out which office it is.",es:"Eso suena a un asunto de <b>drenaje / obras públicas del condado</b>. Puedo registrar una queja de drenaje para su dirección y dirigirla al departamento correcto, y decirle qué sigue — no tiene que averiguar cuál oficina es."},
+    src:{en:["County Public Works"],es:["Obras Públicas del Condado"]},
+    acts:[{id:"report",en:"Report the drainage issue",es:"Reportar el problema"},{id:"person",en:"Talk to a person",es:"Hablar con una persona"}]}
+};
+const HANDOFF={en:"A county staff member is available to help with this whenever you'd like.",es:"Un miembro del personal del condado está disponible para ayudarle cuando guste."};
+
+function applyLang(){
+  const t=TT[lang];
+  $("hTitle").textContent=t.hTitle;$("hSub").textContent=t.hSub;$("heroH").textContent=t.heroH;$("heroP").textContent=t.heroP;
+  $("botName").textContent=t.botName;$("botSub").textContent=t.botSub;$("botStat").textContent=t.botStat;$("staffLink").textContent=t.staff;$("input").placeholder=t.ph;
+  buildChips();buildTrust();
+  $("feed").innerHTML="";$("feed").dataset.started="";
+  botSay(t.welcome,null,null,false);
+}
+function buildChips(){
+  const c=$("chips");c.innerHTML="";
+  CHIPS.forEach(ch=>{
+    const b=el("button","chip",`<div class="ci">${ch.ic}</div><div><b>${ch[lang][0]}</b><span>${ch[lang][1]}</span></div>`);
+    b.onclick=()=>play(ch.sc);
+    c.appendChild(b);
+  });
+}
+function buildTrust(){
+  const c=$("trust");c.innerHTML="";
+  TRUST.forEach(t=>{c.appendChild(el("div","t",`<div class="ti">${t.ic}</div><b>${t[lang][0]}</b><span>${t[lang][1]}</span>`));});
+}
+function userSay(txt){const m=el("div","m user",`<div class="bub">${txt}</div>`);$("feed").appendChild(m);$("feed").scrollTop=$("feed").scrollHeight;}
+function typing(on){let t=$("typingRow");if(on){if(!t){t=el("div","m bot");t.id="typingRow";t.innerHTML='<div class="bub"><div class="typing"><span></span><span></span><span></span></div></div>';$("feed").appendChild(t);$("feed").scrollTop=$("feed").scrollHeight;}}else if(t)t.remove();}
+function botSay(html,src,acts,handoff){
+  const m=el("div","m bot");
+  let s=src?`<div class="src">${src.map(x=>`<span class="s">${x}</span>`).join("")}</div>`:"";
+  let a=acts?`<div class="acts">${acts.map((x,i)=>`<button class="${i===0?'ba':'bb'}" data-act="${x.id||''}">${x[lang]!=null?x[lang]:x}</button>`).join("")}</div>`:"";
+  let h=handoff?`<div class="handoff">${HANDOFF[lang]}</div>`:"";
+  m.innerHTML=`<div class="bub">${html}${s}${a}${h}</div>`;
+  $("feed").appendChild(m);$("feed").scrollTop=$("feed").scrollHeight;
+  if(acts)m.querySelectorAll(".acts button").forEach(btn=>btn.onclick=()=>{
+    const id=btn.dataset.act;
+    if(id&&ACTIONS[id]){ACTIONS[id]();return;}
+    userSay(btn.textContent);typing(true);
+    setTimeout(()=>{typing(false);botSay(lang==="es"?"Con gusto — un miembro del personal del condado le ayudará a completar esto de forma segura. He guardado su lugar.":"Happy to help — a county staff member will help you complete this securely. I've saved your place.",null,null,true);},1000);
+  });
+}
+function play(sc){
+  const f=FLOW[sc];if(!f)return;
+  userSay(f.u[lang]);typing(true);
+  setTimeout(()=>{typing(false);botSay(f.b[lang],f.src[lang],f.acts,true);},1050);
+}
+/* ========================================================================
+   REAL ACTIONS — modal flows that produce realistic confirmations.
+   This is a demonstration; no real payment or data is processed.
+   ======================================================================== */
+const L=(en,es)=>lang==="es"?es:en;
+function ref(prefix){let s="";const c="ACDEFHJKLMNPRTUVWXY3479";for(let i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return prefix+"-"+s;}
+function money(n){return "$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+
+function toast(msg){
+  let t=$("toast");if(!t){t=el("div","toast");t.id="toast";document.body.appendChild(t);}
+  t.innerHTML="✓ "+msg;t.classList.add("show");
+  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3200);
+}
+function closeSheet(){const o=$("ov");if(o)o.remove();}
+// openSheet(icon, title, subtitle, bodyHTML, footerHTML) -> the .sheet-b element
+function openSheet(icon,title,sub,body,footer){
+  closeSheet();
+  const ov=el("div","ov");ov.id="ov";
+  ov.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-h"><div class="si">${icon}</div><div><b>${title}</b>${sub?`<small>${sub}</small>`:""}</div><button class="sheet-x" aria-label="Close">×</button></div>
+    <div class="sheet-b">${body}</div>
+    ${footer?`<div class="sheet-f">${footer}</div>`:""}
+  </div>`;
+  document.body.appendChild(ov);
+  ov.querySelector(".sheet-x").onclick=closeSheet;
+  ov.addEventListener("mousedown",e=>{if(e.target===ov)closeSheet();});
+  document.addEventListener("keydown",function esc(e){if(e.key==="Escape"){closeSheet();document.removeEventListener("keydown",esc);}});
+  return ov.querySelector(".sheet-b");
+}
+function setSheet(body,footer){
+  const ov=$("ov");if(!ov)return;
+  ov.querySelector(".sheet-b").innerHTML=body;
+  let f=ov.querySelector(".sheet-f");
+  if(footer){if(!f){f=el("div","sheet-f");ov.querySelector(".sheet").appendChild(f);}f.innerHTML=footer;}
+  else if(f)f.remove();
+  return ov.querySelector(".sheet-b");
+}
+function processing(msg,then,ms){
+  setSheet(`<div class="proc"><div class="spin"></div><p>${msg}</p></div>`,"");
+  setTimeout(then,ms||1700);
+}
+function demoTag(){return `<div class="demo-tag">${L("Demonstration — no real transaction is processed.","Demostración — no se procesa ninguna transacción real.")}</div>`;}
+// echo an outcome line back into the chat after a modal completes
+function chatNote(html,src){typing(true);setTimeout(()=>{typing(false);botSay(html,src||null,null,false);},700);}
+
+/* ---- helper: file-upload simulator ---- */
+function wireUpload(sel,label){
+  const u=document.querySelector(sel);if(!u)return;
+  u.onclick=()=>{u.classList.add("ok");u.innerHTML=`<span class="ui">✅</span>${label} · ${L("uploaded","cargado")} (ID_front.jpg)`;u.dataset.ok="1";};
+}
+
+/* =========================== ACTION HANDLERS =========================== */
+const ACTIONS={
+  /* ---------- PROPERTY TAX: pay ---------- */
+  pay(){
+    const amt=1642.08;
+    const body=`
+      <div class="amt"><small>${L("Property tax — Parcel R-12345","Impuesto predial — Parcela R-12345")}</small>
+        <b>${money(amt)}</b><span class="due">${L("Due January 31, 2026 · no penalty before then","Vence el 31 de enero de 2026 · sin recargo antes")}</span></div>
+      <div class="fld"><label>${L("Name on card","Nombre en la tarjeta")}</label><input id="pName" value="Maria Gonzalez"/></div>
+      <div class="fld"><label>${L("Card number","Número de tarjeta")}</label><input id="pCard" inputmode="numeric" value="4242 4242 4242 4242"/></div>
+      <div class="row2">
+        <div class="fld"><label>${L("Expiry","Vencimiento")}</label><input id="pExp" value="08/27"/></div>
+        <div class="fld"><label>CVV</label><input id="pCvv" value="123"/></div>
+      </div>
+      <div class="fld"><label>${L("Email for receipt","Correo para recibo")}</label><input id="pEmail" type="email" placeholder="you@email.com" value="maria.g@email.com"/></div>
+      ${demoTag()}`;
+    openSheet("💳",L("Pay property tax","Pagar impuesto predial"),L("Secure county payment","Pago seguro del condado"),body,
+      `<button class="btn btn-s" onclick="closeSheet()">${L("Cancel","Cancelar")}</button><button class="btn btn-pay" id="pGo">${L("Pay","Pagar")} ${money(amt)}</button>`);
+    $("pGo").onclick=()=>{
+      processing(L("Securely processing your payment…","Procesando su pago de forma segura…"),()=>{
+        const cnf=ref("PAY"),email=($("pEmail")&&$("pEmail").value)||"maria.g@email.com";
+        setSheet(`<div class="done"><div class="ck">✓</div>
+          <h3>${L("Payment successful","Pago exitoso")}</h3>
+          <p class="sub">${L("Your property tax balance is now","Su saldo de impuesto predial ahora es de")} <b>$0.00</b>. ${L("Parcel R-12345 is paid in full for 2025.","La parcela R-12345 está pagada en su totalidad para 2025.")}</p>
+          <div class="recpt">
+            <div class="rl"><span>${L("Amount paid","Monto pagado")}</span><b>${money(amt)}</b></div>
+            <div class="rl"><span>${L("Card","Tarjeta")}</span>•••• 4242</div>
+            <div class="rl"><span>${L("Date","Fecha")}</span>Jun 2, 2026</div>
+            <div class="rl"><span>${L("Confirmation","Confirmación")}</span><b>${cnf}</b></div>
+          </div>
+          <p class="sub" style="font-size:12.5px">${L("A receipt was emailed to","Se envió un recibo a")} <b>${email}</b>.</p>
+          ${demoTag()}</div>`,
+          `<button class="btn btn-s" id="pPdf">${L("Download receipt","Descargar recibo")}</button><button class="btn btn-p" onclick="closeSheet()">${L("Done","Listo")}</button>`);
+        $("pPdf").onclick=()=>toast(L("Receipt downloaded","Recibo descargado"));
+        chatNote(L(`Done — your payment of <b>${money(amt)}</b> posted. Confirmation <b>${cnf}</b>. Your balance is now <b>$0.00</b>.`,
+                   `Listo — su pago de <b>${money(amt)}</b> se registró. Confirmación <b>${cnf}</b>. Su saldo ahora es <b>$0.00</b>.`),
+                 L(["Payment Processed","Tax Roll Updated"],["Pago Procesado","Padrón Actualizado"]));
+      });
+    };
+  },
+  /* ---------- PROPERTY TAX: reminder ---------- */
+  remind(){
+    const body=`
+      <p class="lead">${L("We'll remind you before the January 31 deadline so you never pay a penalty.","Le recordaremos antes del vencimiento del 31 de enero para que nunca pague un recargo.")}</p>
+      <div class="fld"><label>${L("How should we remind you?","¿Cómo le recordamos?")}</label></div>
+      <div class="radio sel" data-v="text"><div class="rd"></div><div><b>${L("Text message","Mensaje de texto")}</b><small>(956) •••-4821</small></div></div>
+      <div class="radio" data-v="email"><div class="rd"></div><div><b>${L("Email","Correo")}</b><small>maria.g@email.com</small></div></div>
+      <div class="fld" style="margin-top:14px"><label>${L("Remind me on","Recordarme el")}</label><input type="date" id="rDate" value="2026-01-24"/></div>
+      ${demoTag()}`;
+    openSheet("🔔",L("Set a payment reminder","Crear recordatorio de pago"),"Parcel R-12345",body,
+      `<button class="btn btn-s" onclick="closeSheet()">${L("Cancel","Cancelar")}</button><button class="btn btn-p" id="rGo">${L("Set reminder","Crear recordatorio")}</button>`);
+    let how="text";
+    document.querySelectorAll("#ov .radio").forEach(r=>r.onclick=()=>{document.querySelectorAll("#ov .radio").forEach(x=>x.classList.remove("sel"));r.classList.add("sel");how=r.dataset.v;});
+    $("rGo").onclick=()=>processing(L("Setting your reminder…","Creando su recordatorio…"),()=>{
+      const d=$("rDate").value||"2026-01-24";const via=how==="text"?L("text message","mensaje de texto"):L("email","correo");
+      setSheet(`<div class="done"><div class="ck">🔔</div><h3>${L("Reminder set","Recordatorio creado")}</h3>
+        <p class="sub">${L("We'll send you a","Le enviaremos un")} ${via} ${L("on","el")} <b>${d}</b> ${L("about your $1,642.08 property tax.","sobre su impuesto predial de $1,642.08.")}</p>${demoTag()}</div>`,
+        `<button class="btn btn-p" onclick="closeSheet()">${L("Done","Listo")}</button>`);
+      chatNote(L(`Reminder set — I'll send you a ${via} on <b>${d}</b> before the deadline.`,`Recordatorio creado — le enviaré un ${via} el <b>${d}</b> antes del vencimiento.`));
+    },1100);
+  },
+  /* ---------- EMERGENCY: assisted pickup ---------- */
+  pickup(){
+    const body=`
+      <p class="lead">${L("Tell us where to come and what you need. A county dispatcher will call to confirm.","Díganos a dónde ir y qué necesita. Un despachador del condado le llamará para confirmar.")}</p>
+      <div class="fld"><label>${L("Pickup address","Dirección de recogida")}</label><input id="kAddr" value="312 Sea Breeze Dr, Brownsville"/></div>
+      <div class="row2">
+        <div class="fld"><label>${L("Phone","Teléfono")}</label><input id="kPh" value="(956) 555-4821"/></div>
+        <div class="fld"><label>${L("People to transport","Personas a transportar")}</label><select id="kNum"><option>1</option><option selected>2</option><option>3</option><option>4+</option></select></div>
+      </div>
+      <div class="fld"><label>${L("Mobility / medical needs","Necesidades médicas / de movilidad")}</label><textarea id="kNeed">${L("Wheelchair user. One oxygen concentrator (needs power).","Usuario de silla de ruedas. Un concentrador de oxígeno (necesita electricidad).")}</textarea></div>
+      ${demoTag()}`;
+    openSheet("🚐",L("Request assisted pickup","Pedir transporte asistido"),L("Emergency Management","Manejo de Emergencias"),body,
+      `<button class="btn btn-s" onclick="closeSheet()">${L("Cancel","Cancelar")}</button><button class="btn btn-p" id="kGo">${L("Submit request","Enviar solicitud")}</button>`);
+    $("kGo").onclick=()=>processing(L("Sending to Emergency Management dispatch…","Enviando al despacho de Emergencias…"),()=>{
+      const id=ref("EVAC");
+      setSheet(`<div class="done"><div class="ck">🚐</div><h3>${L("Pickup requested","Transporte solicitado")}</h3>
+        <p class="sub">${L("A dispatcher will call","Un despachador llamará al")} <b>(956) 555-4821</b> ${L("within","en menos de")} <b>${L("30 minutes","30 minutos")}</b> ${L("to confirm a pickup window.","para confirmar la hora de recogida.")}</p>
+        <div class="ref"><div><small>${L("Request number","Número de solicitud")}</small><b>${id}</b></div><span class="pill">${L("Priority: accessible","Prioridad: accesible")}</span></div>
+        <p class="sub" style="font-size:12.5px">${L("Destination: Brownsville Events Center (accessible shelter).","Destino: Brownsville Events Center (refugio accesible).")}</p>${demoTag()}</div>`,
+        `<button class="btn btn-s" id="kBring">${L("What to bring","Qué llevar")}</button><button class="btn btn-p" onclick="closeSheet()">${L("Done","Listo")}</button>`);
+      $("kBring").onclick=ACTIONS.bring;
+      chatNote(L(`Your assisted pickup is logged as <b>${id}</b>. A dispatcher will call (956) 555-4821 within 30 minutes. Stay where you are — help is coming.`,
+                 `Su transporte asistido quedó registrado como <b>${id}</b>. Un despachador llamará al (956) 555-4821 en 30 minutos. Quédese donde está — la ayuda va en camino.`),
+               L(["Emergency Dispatch"],["Despacho de Emergencias"]));
+    });
+  },
+  /* ---------- EMERGENCY: what to bring ---------- */
+  bring(){
+    const items=L(
+      ["Medications & a list of prescriptions","Photo ID and insurance cards","Phone + charger / power bank","Water and non-perishable snacks","Change of clothes & blanket","Cash and important documents","Items for pets / service animals","Mobility & medical equipment (chargers too)"],
+      ["Medicamentos y lista de recetas","Identificación con foto y seguros","Teléfono + cargador / batería","Agua y comida no perecedera","Ropa de cambio y cobija","Efectivo y documentos importantes","Artículos para mascotas / animales de servicio","Equipo médico y de movilidad (cargadores)"]);
+    const body=`<p class="lead">${L("A quick checklist for the shelter. Tap to mark items as you pack.","Una lista rápida para el refugio. Toque para marcar mientras empaca.")}</p>
+      <div id="brList">${items.map(i=>`<div class="check"><div class="cx">✓</div><div>${i}</div></div>`).join("")}</div>${demoTag()}`;
+    openSheet("🎒",L("What to bring","Qué llevar"),L("Evacuation checklist","Lista de evacuación"),body,
+      `<button class="btn btn-s" id="brSave">${L("Send to my phone","Enviar a mi teléfono")}</button><button class="btn btn-p" onclick="closeSheet()">${L("Got it","Entendido")}</button>`);
+    $("brSave").onclick=()=>{toast(L("Checklist sent to (956) •••-4821","Lista enviada a (956) •••-4821"));};
+  },
+  /* ---------- VITAL RECORDS: start request ---------- */
+  vstart(){step1();
+    function step1(){
+      const body=`<p class="lead">${L("Step 1 of 3 — which record do you need?","Paso 1 de 3 — ¿qué acta necesita?")}</p>
+        <div class="radio sel" data-v="birth"><div class="rd"></div><div><b>${L("Birth certificate","Acta de nacimiento")}</b><small>${L("Certified copy · $23.00","Copia certificada · $23.00")}</small></div></div>
+        <div class="radio" data-v="marriage"><div class="rd"></div><div><b>${L("Marriage license","Acta de matrimonio")}</b><small>${L("Certified copy · $21.00","Copia certificada · $21.00")}</small></div></div>
+        <div class="radio" data-v="death"><div class="rd"></div><div><b>${L("Death certificate","Acta de defunción")}</b><small>${L("Certified copy · $21.00","Copia certificada · $21.00")}</small></div></div>`;
+      openSheet("📋",L("Request a certificate","Solicitar un acta"),L("Vital Records Office","Oficina de Registros Vitales"),body,
+        `<button class="btn btn-s" onclick="closeSheet()">${L("Cancel","Cancelar")}</button><button class="btn btn-p" id="v1">${L("Continue","Continuar")}</button>`);
+      let sel="birth",fee=23;
+      document.querySelectorAll("#ov .radio").forEach(r=>r.onclick=()=>{document.querySelectorAll("#ov .radio").forEach(x=>x.classList.remove("sel"));r.classList.add("sel");sel=r.dataset.v;fee=sel==="birth"?23:21;});
+      $("v1").onclick=()=>step2(sel,fee);
+    }
+    function step2(type,fee){
+      const body=`<p class="lead">${L("Step 2 of 3 — confirm your identity. The certificate is only released once verified, for the record-holder's protection.","Paso 2 de 3 — confirme su identidad. El acta se entrega solo tras verificarla, para proteger al titular.")}</p>
+        <div class="fld"><label>${L("Your name (must be on the record)","Su nombre (debe estar en el acta)")}</label><input id="vReq" value="Maria Gonzalez"/></div>
+        <div class="fld"><label>${L("Person named on certificate","Persona en el acta")}</label><input id="vSub" value="Sofia Gonzalez"/></div>
+        <div class="row2"><div class="fld"><label>${L("Date of birth","Fecha de nacimiento")}</label><input type="date" id="vDob" value="2015-04-12"/></div>
+        <div class="fld"><label>${L("Relationship","Parentesco")}</label><select id="vRel"><option>${L("Parent","Padre/Madre")}</option><option>${L("Self","Yo mismo/a")}</option><option>${L("Legal guardian","Tutor legal")}</option></select></div></div>
+        <div class="fld"><label>${L("Upload photo ID","Subir identificación")}</label><div class="upl" id="vUpl"><span class="ui">📷</span>${L("Tap to upload your driver license or ID","Toque para subir su licencia o identificación")}</div></div>
+        ${demoTag()}`;
+      setSheet(body,`<button class="btn btn-s" onclick="closeSheet()">${L("Cancel","Cancelar")}</button><button class="btn btn-p" id="v2">${L("Continue to payment","Continuar al pago")}</button>`);
+      wireUpload("#vUpl",L("ID","Identificación"));
+      $("v2").onclick=()=>{if(!$("vUpl").dataset.ok){toast(L("Please upload your photo ID","Suba su identificación"));return;}step3(type,fee);};
+    }
+    function step3(type,fee){
+      const tName=type==="birth"?L("Birth certificate","Acta de nacimiento"):type==="marriage"?L("Marriage license","Acta de matrimonio"):L("Death certificate","Acta de defunción");
+      const body=`<p class="lead">${L("Step 3 of 3 — fee & delivery.","Paso 3 de 3 — tarifa y entrega.")}</p>
+        <div class="recpt"><div class="rl"><span>${tName}</span>${money(fee)}</div><div class="rl"><span>${L("Service fee","Cargo de servicio")}</span>$2.50</div><div class="rl"><span>${L("Total","Total")}</span>${money(fee+2.5)}</div></div>
+        <div class="fld"><label>${L("Delivery","Entrega")}</label></div>
+        <div class="radio sel" data-v="pickup"><div class="rd"></div><div><b>${L("Pick up at office","Recoger en oficina")}</b><small>${L("Ready in 2 business days","Listo en 2 días hábiles")}</small></div></div>
+        <div class="radio" data-v="mail"><div class="rd"></div><div><b>${L("Mail to me","Enviar por correo")}</b><small>${L("5–7 business days · +$4.00","5–7 días hábiles · +$4.00")}</small></div></div>
+        ${demoTag()}`;
+      setSheet(body,`<button class="btn btn-s" onclick="closeSheet()">${L("Cancel","Cancelar")}</button><button class="btn btn-pay" id="v3">${L("Pay & submit","Pagar y enviar")}</button>`);
+      let del="pickup";
+      document.querySelectorAll("#ov .radio").forEach(r=>r.onclick=()=>{document.querySelectorAll("#ov .radio").forEach(x=>x.classList.remove("sel"));r.classList.add("sel");del=r.dataset.v;});
+      $("v3").onclick=()=>processing(L("Submitting your request & verifying ID…","Enviando su solicitud y verificando identidad…"),()=>{
+        const id=ref("VR");const pick=del==="pickup";
+        setSheet(`<div class="done"><div class="ck">✓</div><h3>${L("Request submitted","Solicitud enviada")}</h3>
+          <p class="sub">${L("Your identity was verified and your","Su identidad fue verificada y su")} ${tName.toLowerCase()} ${L("request is in the queue.","está en cola.")}</p>
+          <div class="ref"><div><small>${L("Order number","Número de orden")}</small><b>${id}</b></div><span class="pill">${pick?L("Pickup · 2 days","Recoger · 2 días"):L("Mail · 5–7 days","Correo · 5–7 días")}</span></div>
+          <p class="sub" style="font-size:12.5px">${pick?L("Bring this number and your ID to the Vital Records office.","Lleve este número y su identificación a la oficina de Registros Vitales."):L("It will be mailed to your address on file.","Se enviará a su dirección registrada.")}</p>${demoTag()}</div>`,
+          `<button class="btn btn-p" onclick="closeSheet()">${L("Done","Listo")}</button>`);
+        chatNote(L(`Your ${tName.toLowerCase()} request is submitted — order <b>${id}</b>. ${pick?"Ready for pickup in about 2 business days.":"It'll be mailed in 5–7 business days."}`,
+                   `Su solicitud de ${tName.toLowerCase()} fue enviada — orden <b>${id}</b>. ${pick?"Lista para recoger en unos 2 días hábiles.":"Se enviará por correo en 5–7 días hábiles."}`),
+                 L(["Vital Records Office"],["Registros Vitales"]));
+      });
+    }
+  },
+  /* ---------- VITAL RECORDS: requirements ---------- */
+  vneed(){
+    const items=L(
+      ["You must be named on the record (or a parent / legal guardian)","A valid government photo ID (driver license, state ID, or passport)","The full name and date of birth on the certificate","A fee of $23.00 for a birth certificate (certified copy)","Payment by card — pickup or mail delivery available"],
+      ["Debe estar nombrado en el acta (o ser padre/madre o tutor legal)","Una identificación oficial con foto vigente (licencia, ID estatal o pasaporte)","El nombre completo y fecha de nacimiento en el acta","Una tarifa de $23.00 por un acta de nacimiento (copia certificada)","Pago con tarjeta — recoger o envío por correo disponible"]);
+    const body=`<p class="lead">${L("Here's everything you need to request a certified copy:","Esto es todo lo que necesita para solicitar una copia certificada:")}</p>
+      <div>${items.map(i=>`<div class="check"><div class="cx">✓</div><div>${i}</div></div>`).join("")}</div>`;
+    openSheet("📝",L("What you'll need","Lo que necesitará"),L("Vital Records","Registros Vitales"),body,
+      `<button class="btn btn-s" onclick="closeSheet()">${L("Close","Cerrar")}</button><button class="btn btn-p" id="vnGo">${L("Start my request","Iniciar solicitud")}</button>`);
+    $("vnGo").onclick=()=>ACTIONS.vstart();
+  },
+  /* ---------- RECORDS: view documents ---------- */
+  viewdocs(){
+    const docs=[
+      {ic:"📄",t:L("Warranty Deed","Escritura de Garantía"),d:L("Recorded Mar 14, 2019 · Doc #2019-0042817","Registrada 14 mar 2019 · Doc #2019-0042817"),k:"deed"},
+      {ic:"🏦",t:L("Deed of Trust","Escritura de Fideicomiso"),d:L("Recorded Mar 14, 2019 · Doc #2019-0042818","Registrada 14 mar 2019 · Doc #2019-0042818"),k:"trust"},
+      {ic:"✅",t:L("Release of Lien","Liberación de Gravamen"),d:L("Recorded Aug 02, 2023 · Doc #2023-0118044","Registrada 02 ago 2023 · Doc #2023-0118044"),k:"release"}];
+    const body=`<p class="lead">${L("Official records on file for","Registros oficiales para")} <b>1420 Palm Blvd</b>. ${L("Tap any document to preview it.","Toque cualquier documento para verlo.")}</p>
+      <div id="docList">${docs.map(d=>`<div class="doc" data-k="${d.k}"><div class="di">${d.ic}</div><div><b>${d.t}</b><span>${d.d}</span></div><div class="da">›</div></div>`).join("")}</div>${demoTag()}`;
+    openSheet("📜",L("Property documents","Documentos de propiedad"),"1420 Palm Blvd",body,
+      `<button class="btn btn-s" onclick="closeSheet()">${L("Close","Cerrar")}</button><button class="btn btn-p" id="dCopy">${L("How to get copies","Cómo obtener copias")}</button>`);
+    $("dCopy").onclick=()=>ACTIONS.copies();
+    document.querySelectorAll("#docList .doc").forEach(d=>d.onclick=()=>preview(d.dataset.k,docs.find(x=>x.k===d.dataset.k)));
+    function preview(k,d){
+      const bodies={
+        deed:L(`<div class="gl"><span>Grantor</span><b>R. & L. Alvarez</b></div><div class="gl"><span>Grantee</span><b>J. Patterson</b></div><div class="gl"><span>Consideration</span><b>$249,000</b></div><br>Know all persons by these presents, that the Grantor, for valuable consideration, does hereby <b>grant, sell and convey</b> unto the Grantee the real property described as Lot 14, Block 7, Palm Grove Subdivision, Sample County, Texas, together with all improvements thereon…`,
+              `<div class="gl"><span>Otorgante</span><b>R. y L. Alvarez</b></div><div class="gl"><span>Comprador</span><b>J. Patterson</b></div><div class="gl"><span>Contraprestación</span><b>$249,000</b></div><br>Por la presente, el Otorgante, por valor recibido, <b>otorga, vende y transfiere</b> al Comprador el inmueble descrito como Lote 14, Manzana 7, Fraccionamiento Palm Grove, Condado de Sample, Texas…`),
+        trust:L(`<div class="gl"><span>Borrower</span><b>J. Patterson</b></div><div class="gl"><span>Lender</span><b>Gulf Coast Savings</b></div><div class="gl"><span>Original amount</span><b>$211,650</b></div><br>This Deed of Trust secures a promissory note in the principal sum noted above, payable with interest, encumbering the property at 1420 Palm Blvd until satisfied or released…`,
+               `<div class="gl"><span>Deudor</span><b>J. Patterson</b></div><div class="gl"><span>Acreedor</span><b>Gulf Coast Savings</b></div><div class="gl"><span>Monto original</span><b>$211,650</b></div><br>Esta Escritura de Fideicomiso garantiza un pagaré por la suma principal indicada, pagadera con intereses, gravando la propiedad en 1420 Palm Blvd hasta su liquidación o liberación…`),
+        release:L(`<div class="gl"><span>Lien holder</span><b>Gulf Coast Savings</b></div><div class="gl"><span>Status</span><b style="color:var(--green)">RELEASED</b></div><br>The undersigned, holder of the Deed of Trust recorded as Doc #2019-0042818, hereby acknowledges <b>full payment and satisfaction</b> and releases the property at 1420 Palm Blvd from said lien.<span class="stamp">Lien Released</span>`,
+                 `<div class="gl"><span>Acreedor</span><b>Gulf Coast Savings</b></div><div class="gl"><span>Estado</span><b style="color:var(--green)">LIBERADO</b></div><br>El suscrito, titular de la Escritura de Fideicomiso registrada como Doc #2019-0042818, reconoce el <b>pago total</b> y libera la propiedad en 1420 Palm Blvd de dicho gravamen.<span class="stamp">Gravamen Liberado</span>`)};
+      setSheet(`<div class="docview"><div class="seal2">SAMPLE COUNTY · ${L("OFFICIAL RECORDS","REGISTROS OFICIALES")}<br><small style="font-weight:400">${d.t} — ${d.d}</small></div>${bodies[k]}</div>${demoTag()}`,
+        `<button class="btn btn-s" id="dBack">‹ ${L("Back","Atrás")}</button><button class="btn btn-p" id="dDl">${L("Download PDF","Descargar PDF")}</button>`);
+      $("dBack").onclick=()=>ACTIONS.viewdocs();
+      $("dDl").onclick=()=>toast(L("Document downloaded","Documento descargado")+" ("+d.t+".pdf)");
+    }
+  },
+  /* ---------- RECORDS: how to get copies ---------- */
+  copies(){
+    const body=`<p class="lead">${L("You can get official copies three ways:","Puede obtener copias oficiales de tres formas:")}</p>
+      <div class="check"><div class="cx">1</div><div><b>${L("Download here","Descargar aquí")}</b> — ${L("plain (uncertified) copies are free to view and download.","las copias simples (no certificadas) son gratis para ver y descargar.")}</div></div>
+      <div class="check"><div class="cx">2</div><div><b>${L("Certified copies","Copias certificadas")}</b> — ${L("$1.00/page + $5.00 certification, ordered online and mailed.","$1.00/página + $5.00 de certificación, pedidas en línea y enviadas.")}</div></div>
+      <div class="check"><div class="cx">3</div><div><b>${L("In person","En persona")}</b> — ${L("County Clerk, 964 E Harrison St, Brownsville. Mon–Fri 8–5.","Secretaría del Condado, 964 E Harrison St, Brownsville. Lun–Vie 8–5.")}</div></div>
+      <p class="lead" style="margin-top:14px">${L("For a definitive title check before buying, a licensed title company is the right next step.","Para una verificación de título definitiva antes de comprar, una compañía de títulos con licencia es el siguiente paso correcto.")}</p>`;
+    openSheet("🖨️",L("Getting copies","Obtener copias"),L("Official Records","Registros Oficiales"),body,
+      `<button class="btn btn-s" onclick="closeSheet()">${L("Close","Cerrar")}</button><button class="btn btn-p" id="cOrder">${L("Order certified copies","Pedir copias certificadas")}</button>`);
+    $("cOrder").onclick=()=>processing(L("Preparing your order…","Preparando su pedido…"),()=>{
+      const id=ref("REC");
+      setSheet(`<div class="done"><div class="ck">✓</div><h3>${L("Order placed","Pedido realizado")}</h3>
+        <p class="sub">${L("Certified copies of all 3 documents for 1420 Palm Blvd will be mailed to your address.","Las copias certificadas de los 3 documentos de 1420 Palm Blvd se enviarán a su dirección.")}</p>
+        <div class="ref"><div><small>${L("Order number","Número de orden")}</small><b>${id}</b></div><span class="pill">${L("Mail · 5–7 days","Correo · 5–7 días")}</span></div>${demoTag()}</div>`,
+        `<button class="btn btn-p" onclick="closeSheet()">${L("Done","Listo")}</button>`);
+      chatNote(L(`Your certified-copy order <b>${id}</b> is placed and will be mailed in 5–7 business days.`,`Su pedido de copias certificadas <b>${id}</b> fue realizado y se enviará en 5–7 días hábiles.`));
+    },1200);
+  },
+  /* ---------- JURY: postponement ---------- */
+  postpone(){
+    const body=`<p class="lead">${L("I'll prepare the request and submit it to the court for you. The court reviews and decides.","Prepararé la solicitud y la enviaré al tribunal. El tribunal la revisa y decide.")}</p>
+      <div class="fld"><label>${L("Summons number","Número de citación")}</label><input id="jNum" value="2026-JS-08842"/></div>
+      <div class="fld"><label>${L("Reason","Motivo")}</label><select id="jWhy"><option>${L("Medical — surgery / recovery","Médico — cirugía / recuperación")}</option><option>${L("Travel out of county","Viaje fuera del condado")}</option><option>${L("Work / financial hardship","Trabajo / dificultad económica")}</option><option>${L("Caregiver responsibility","Responsabilidad de cuidador")}</option></select></div>
+      <div class="row2"><div class="fld"><label>${L("Unavailable from","No disponible desde")}</label><input type="date" id="jF" value="2026-06-15"/></div>
+      <div class="fld"><label>${L("Available again","Disponible de nuevo")}</label><input type="date" id="jT" value="2026-07-13"/></div></div>
+      <div class="fld"><label>${L("Note to the court (optional)","Nota al tribunal (opcional)")}</label><textarea id="jNote">${L("Scheduled surgery on June 16 with ~3 weeks recovery.","Cirugía programada el 16 de junio con ~3 semanas de recuperación.")}</textarea></div>
+      ${demoTag()}`;
+    openSheet("⚖️",L("Request a postponement","Pedir aplazamiento"),L("District / County Courts","Tribunales del Condado"),body,
+      `<button class="btn btn-s" onclick="closeSheet()">${L("Cancel","Cancelar")}</button><button class="btn btn-p" id="jGo">${L("Submit to court","Enviar al tribunal")}</button>`);
+    $("jGo").onclick=()=>processing(L("Submitting to the court clerk…","Enviando al secretario del tribunal…"),()=>{
+      const id=ref("JURY");
+      setSheet(`<div class="done"><div class="ck">✓</div><h3>${L("Request submitted","Solicitud enviada")}</h3>
+        <p class="sub">${L("Your postponement request for summons","Su solicitud de aplazamiento para la citación")} <b>2026-JS-08842</b> ${L("was filed with the court.","fue presentada al tribunal.")}</p>
+        <div class="ref"><div><small>${L("Confirmation","Confirmación")}</small><b>${id}</b></div><span class="pill">${L("Under review","En revisión")}</span></div>
+        <p class="sub" style="font-size:12.5px">${L("You'll get a decision by email within 3 business days. You are excused from appearing until then.","Recibirá una decisión por correo en 3 días hábiles. Está excusado de presentarse hasta entonces.")}</p>${demoTag()}</div>`,
+        `<button class="btn btn-p" onclick="closeSheet()">${L("Done","Listo")}</button>`);
+      chatNote(L(`Filed — your postponement request <b>${id}</b> is with the court. You'll hear back within 3 business days, and you don't need to appear until it's decided.`,
+                 `Presentada — su solicitud de aplazamiento <b>${id}</b> está con el tribunal. Recibirá respuesta en 3 días hábiles y no debe presentarse hasta que se decida.`),
+               L(["County Courts"],["Tribunales del Condado"]));
+    });
+  },
+  /* ---------- JURY: check date ---------- */
+  jurydate(){
+    const body=`<p class="lead">${L("Here's your current jury service summons:","Esta es su citación de servicio de jurado actual:")}</p>
+      <div class="recpt"><div class="rl"><span>${L("Summons #","Citación #")}</span><b>2026-JS-08842</b></div>
+        <div class="rl"><span>${L("Report date","Fecha de presentación")}</span><b>Jun 16, 2026</b></div>
+        <div class="rl"><span>${L("Report time","Hora")}</span>8:00 AM</div>
+        <div class="rl"><span>${L("Location","Lugar")}</span>974 E Harrison St</div>
+        <div class="rl"><span>${L("Status","Estado")}</span>${L("Active","Activa")}</div></div>
+      <div class="pill">📍 ${L("Sample County Courthouse, Room 2A","Palacio de Justicia, Sala 2A")}</div>${demoTag()}`;
+    openSheet("📅",L("Your jury date","Su fecha de jurado"),L("Jury Services","Servicios de Jurado"),body,
+      `<button class="btn btn-s" id="jAdd">${L("Add to calendar","Agregar al calendario")}</button><button class="btn btn-p" id="jPost">${L("I can't make it","No puedo asistir")}</button>`);
+    $("jAdd").onclick=()=>toast(L("Added to your calendar · Jun 16, 8:00 AM","Agregado al calendario · 16 jun, 8:00 AM"));
+    $("jPost").onclick=()=>ACTIONS.postpone();
+  },
+  /* ---------- ROUTE: report drainage ---------- */
+  report(){
+    const body=`<p class="lead">${L("I'll log this and route it to County Public Works — Drainage. You'll get a tracking number.","Lo registraré y lo enviaré a Obras Públicas — Drenaje. Recibirá un número de seguimiento.")}</p>
+      <div class="fld"><label>${L("Affected address","Dirección afectada")}</label><input id="dgAddr" value="1208 Resaca Ln, San Benito"/></div>
+      <div class="fld"><label>${L("What's happening?","¿Qué sucede?")}</label><textarea id="dgDesc">${L("Neighbor's yard drains into mine; standing water floods my backyard after rain and isn't receding.","El patio del vecino drena hacia el mío; el agua estancada inunda mi patio tras la lluvia y no baja.")}</textarea></div>
+      <div class="fld"><label>${L("How urgent?","¿Qué tan urgente?")}</label><select id="dgU"><option>${L("Standing water / recurring","Agua estancada / recurrente")}</option><option>${L("Flooding a structure now","Inundando una estructura ahora")}</option><option>${L("Minor / general concern","Menor / consulta general")}</option></select></div>
+      <div class="fld"><label>${L("Add a photo (optional)","Agregar foto (opcional)")}</label><div class="upl" id="dgUpl"><span class="ui">📷</span>${L("Tap to add a photo of the flooding","Toque para agregar una foto")}</div></div>
+      ${demoTag()}`;
+    openSheet("💧",L("Report a drainage issue","Reportar problema de drenaje"),L("County Public Works","Obras Públicas"),body,
+      `<button class="btn btn-s" onclick="closeSheet()">${L("Cancel","Cancelar")}</button><button class="btn btn-p" id="dgGo">${L("Submit report","Enviar reporte")}</button>`);
+    wireUpload("#dgUpl",L("Photo","Foto"));
+    $("dgGo").onclick=()=>processing(L("Routing to the right department…","Enviando al departamento correcto…"),()=>{
+      const id=ref("PW");
+      setSheet(`<div class="done"><div class="ck">✓</div><h3>${L("Report filed","Reporte presentado")}</h3>
+        <p class="sub">${L("Routed to","Enviado a")} <b>${L("Public Works — Drainage","Obras Públicas — Drenaje")}</b>. ${L("Here's what happens next:","Esto es lo que sigue:")}</p>
+        <div class="ref"><div><small>${L("Tracking number","Número de seguimiento")}</small><b>${id}</b></div><span class="pill">${L("Open","Abierto")}</span></div>
+        <div class="track">
+          <div class="step on"><div class="sd">✓</div><div class="st"><b>${L("Received","Recibido")}</b><span>${L("Today","Hoy")} · ${id}</span></div></div>
+          <div class="step cur"><div class="sd">2</div><div class="st"><b>${L("Field inspection scheduled","Inspección programada")}</b><span>${L("Within 3 business days","En 3 días hábiles")}</span></div></div>
+          <div class="step"><div class="sd">3</div><div class="st"><b>${L("Resolution & follow-up","Resolución y seguimiento")}</b><span>${L("You'll be notified","Se le notificará")}</span></div></div>
+        </div>${demoTag()}</div>`,
+        `<button class="btn btn-s" id="dgPerson">${L("Talk to a person","Hablar con alguien")}</button><button class="btn btn-p" onclick="closeSheet()">${L("Done","Listo")}</button>`);
+      $("dgPerson").onclick=ACTIONS.person;
+      chatNote(L(`Filed as <b>${id}</b> and routed to Public Works — Drainage. A field inspection will be scheduled within 3 business days, and you'll be notified at each step.`,
+                 `Registrado como <b>${id}</b> y enviado a Obras Públicas — Drenaje. Se programará una inspección en 3 días hábiles y se le notificará en cada paso.`),
+               L(["Public Works — Drainage"],["Obras Públicas — Drenaje"]));
+    });
+  },
+  /* ---------- ROUTE: talk to a person ---------- */
+  person(){
+    const body=`<div class="proc" id="qProc"><div class="spin"></div><p>${L("Connecting you to county staff…","Conectándole con el personal del condado…")}</p></div>`;
+    openSheet("👤",L("Talk to a person","Hablar con una persona"),L("Live county support","Apoyo en vivo del condado"),body,"");
+    setTimeout(()=>{
+      setSheet(`<p class="lead">${L("A county staff member is ready. They can see this conversation, so you won't have to repeat yourself.","Un miembro del personal está listo. Puede ver esta conversación, así que no tendrá que repetir nada.")}</p>
+        <div class="check"><div class="cx">✓</div><div><b>${L("Connected to","Conectado con")} Rosa M.</b><br><span style="color:var(--mute);font-size:12.5px">${L("Sample County Resident Services","Servicios al Residente · Condado de Sample")}</span></div></div>
+        <div class="row2" style="margin-top:14px">
+          <div class="recpt" style="margin:0"><div class="rl" style="border:none"><span>${L("Wait time","Espera")}</span><b>0:00</b></div></div>
+          <div class="recpt" style="margin:0"><div class="rl" style="border:none"><span>${L("Channel","Canal")}</span><b>${L("Chat","Chat")}</b></div></div>
+        </div>${demoTag()}`,
+        `<button class="btn btn-s" id="cCall">📞 ${L("Call instead","Llamar")}</button><button class="btn btn-p" id="cChat">${L("Continue in chat","Seguir en el chat")}</button>`);
+      $("cCall").onclick=()=>{toast(L("Calling you now at (956) •••-4821","Llamándole al (956) •••-4821"));closeSheet();};
+      $("cChat").onclick=()=>{closeSheet();typing(true);setTimeout(()=>{typing(false);botSay(L("Hi, this is Rosa with Sample County. I can see your drainage report — I'll make sure it gets to the right crew. Is the flooding affecting your home right now?","Hola, soy Rosa del Condado de Sample. Veo su reporte de drenaje — me aseguraré de que llegue al equipo correcto. ¿La inundación afecta su casa ahora mismo?"),null,null,false);$("botName").textContent="Rosa M. · "+L("County staff","Personal del condado");$("botStat").textContent=L("Live","En vivo");},900);};
+    },1600);
+  }
+};
+
+function freeText(){
+  const v=$("input").value.trim();if(!v)return;$("input").value="";
+  userSay(v);typing(true);
+  setTimeout(()=>{typing(false);botSay(lang==="es"?"Puedo ayudarle con eso. Use uno de los botones de arriba para ver un ejemplo completo, o un miembro del personal puede ayudarle directamente. En la versión real, respondería su pregunta con fuentes oficiales.":"I can help with that. Tap one of the buttons above to see a full example, or a staff member can help you directly. In the live version, I'd answer your question with official sources.",null,null,true);},1000);
+}
+$("send").onclick=freeText;
+$("input").addEventListener("keydown",e=>{if(e.key==="Enter")freeText();});
+$("lang").querySelectorAll("button").forEach(b=>b.onclick=()=>{lang=b.dataset.l;$("lang").querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");applyLang();});
+let big=false;$("a11y").onclick=()=>{big=!big;document.documentElement.style.setProperty("--fs",big?"1.15":"1");$("a11y").style.background=big?"#fff":"rgba(255,255,255,.1)";$("a11y").style.color=big?"#1B4D8C":"#fff";};
+applyLang();
+</script>
+</body>
+</html>
